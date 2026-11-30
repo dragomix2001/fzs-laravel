@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
@@ -20,7 +21,7 @@ class StudentController extends Controller
 
     public function __construct(protected UpisService $upisService)
     {
-        $this->middleware('auth');
+        $this->middleware(['auth', 'role:admin,secretary']);
 
         $this->status = Config::get('constants.statusi');
     }
@@ -62,7 +63,8 @@ class StudentController extends Controller
     // Status studenta
     public function upisStudenta($id)
     {
-        $kandidat = Kandidat::find($id);
+        $kandidat = Kandidat::findOrFail($id);
+        $this->authorize('view', $kandidat);
         $studijskiProgram = StudijskiProgram::where(['tipStudija_id' => 2])->get();
         $skolskaGodinaUpisa = SkolskaGodUpisa::all();
         $osnovneStudije = UpisGodine::where(['kandidat_id' => $id, 'tipStudija_id' => 1])
@@ -78,14 +80,29 @@ class StudentController extends Controller
 
     public function upisiStudenta($id, Request $request)
     {
+        $this->authorize('update', Kandidat::findOrFail($id));
+
         if (empty($id) || empty($request->godina)) {
             Session::flash('flash-error', 'upis');
 
             return redirect("student/{$id}/upis");
         }
 
+        $validated = $request->validate([
+            'godina' => ['required', 'integer', 'between:1,10'],
+            'pokusaj' => ['required', 'integer', 'min:1'],
+        ]);
+        $upisExists = UpisGodine::where('kandidat_id', $id)
+            ->where('godina', $validated['godina'])
+            ->where('pokusaj', $validated['pokusaj'])
+            ->exists();
+
+        if (! $upisExists) {
+            abort(404);
+        }
+
         try {
-            $this->upisService->upisiStudentaGodinu($id, $request->godina, $request->pokusaj);
+            $this->upisService->upisiStudentaGodinu($id, $validated['godina'], $validated['pokusaj']);
         } catch (\RuntimeException $e) {
             Session::flash('flash-error', 'upis');
             Session::flash('error', $e->getMessage());
@@ -98,47 +115,90 @@ class StudentController extends Controller
 
     public function obnoviGodinu($id, Request $request)
     {
+        $kandidat = Kandidat::findOrFail($id);
+        $this->authorize('update', $kandidat);
+
         if (empty($id) || empty($request->godina)) {
             Session::flash('flash-error', 'upis');
 
             return redirect("student/{$id}/upis");
         }
 
-        $this->upisService->obnoviGodinu($id, $request->godina, $request->tipStudijaId);
+        $validated = $request->validate([
+            'godina' => ['required', 'integer', 'between:1,10'],
+            'tipStudijaId' => ['required', 'integer', Rule::in([$kandidat->tipStudija_id])],
+        ]);
+        $upisExists = UpisGodine::where('kandidat_id', $id)
+            ->where('godina', $validated['godina'])
+            ->where('tipStudija_id', $validated['tipStudijaId'])
+            ->exists();
+
+        if (! $upisExists) {
+            abort(404);
+        }
+
+        $this->upisService->obnoviGodinu($id, $validated['godina'], $validated['tipStudijaId']);
 
         return redirect("student/{$id}/upis");
     }
 
     public function obrisiObnovuGodine($id, Request $request)
     {
+        $this->authorize('update', Kandidat::findOrFail($id));
+
         if (empty($id) || empty($request->upisId)) {
             Session::flash('flash-error', 'upis');
 
             return redirect("student/{$id}/upis");
         }
 
-        $this->upisService->obrisiObnovuGodine($request->upisId);
+        $validated = $request->validate([
+            'upisId' => ['required', 'integer', 'exists:upis_godine,id'],
+        ]);
+        $upis = UpisGodine::where('kandidat_id', $id)->findOrFail($validated['upisId']);
+        abort_unless($upis->pokusaj > 1, 403);
+        $this->upisService->obrisiObnovuGodine($validated['upisId']);
 
         return redirect("student/{$id}/upis");
     }
 
     public function ponistiUpis($id, Request $request)
     {
+        $this->authorize('update', Kandidat::findOrFail($id));
+
         if (empty($id) || empty($request->upisId)) {
             Session::flash('flash-error', 'upis');
 
             return redirect("student/{$id}/upis");
         }
 
-        $this->upisService->ponistiUpis($request->upisId);
+        $validated = $request->validate([
+            'upisId' => ['required', 'integer', 'exists:upis_godine,id'],
+        ]);
+        UpisGodine::where('kandidat_id', $id)->findOrFail($validated['upisId']);
+        $this->upisService->ponistiUpis($validated['upisId']);
 
         return redirect("student/{$id}/upis");
     }
 
-    public function promeniStatus($id, $statusId, $godinaId)
+    public function promeniStatus(Request $request, $id, $statusId, $godinaId)
     {
+        $this->authorize('update', Kandidat::findOrFail($id));
+
+        $request->merge([
+            'statusId' => $statusId,
+            'godinaId' => $godinaId,
+        ]);
+        $validated = $request->validate([
+            'statusId' => ['required', 'integer', Rule::in(array_values($this->status))],
+            'godinaId' => ['required', 'integer', Rule::in(array_merge(
+                [0],
+                UpisGodine::where('kandidat_id', $id)->pluck('id')->all()
+            ))],
+        ]);
+
         try {
-            $this->upisService->promeniStatus($id, $statusId, $godinaId, $this->status);
+            $this->upisService->promeniStatus($id, $validated['statusId'], $validated['godinaId'], $this->status);
         } catch (\RuntimeException $e) {
             Session::flash('flash-error', 'upis');
             Session::flash('error', $e->getMessage());
@@ -151,12 +211,23 @@ class StudentController extends Controller
 
     public function masovniUpis(Request $request)
     {
+        $validated = $request->validate([
+            'odabir' => ['required', 'array', 'min:1'],
+            'odabir.*' => ['required', 'integer', 'distinct', 'exists:kandidat,id'],
+        ]);
+
+        $kandidati = [];
+        foreach ($validated['odabir'] as $kandidatId) {
+            $kandidat = Kandidat::findOrFail($kandidatId);
+            $this->authorize('update', $kandidat);
+            $kandidati[] = $kandidat;
+        }
+
         try {
-            foreach ($request->odabir as $kandidatId) {
-                $kandidat = Kandidat::find($kandidatId);
+            foreach ($kandidati as $kandidat) {
                 $godina = $kandidat->godinaStudija_id + 1;
 
-                $this->upisService->upisiGodinu($kandidatId, $godina, $kandidat->skolskaGodinaUpisa_id);
+                $this->upisService->upisiGodinu($kandidat->id, $godina, $kandidat->skolskaGodinaUpisa_id);
             }
         } catch (\RuntimeException $e) {
             Session::flash('flash-error', 'upis');
@@ -170,8 +241,16 @@ class StudentController extends Controller
 
     public function upisMasterStudija(Request $request)
     {
+        $kandidat = Kandidat::findOrFail($request->kandidat_id);
+        $this->authorize('update', $kandidat);
+        $validated = $request->validate([
+            'kandidat_id' => ['required', 'integer', Rule::in([$kandidat->id])],
+            'StudijskiProgram' => ['required', 'integer', 'exists:studijski_program,id'],
+            'SkolskaGodinaUpisa' => ['required', 'integer', 'exists:skolska_god_upisa,id'],
+        ]);
+
         try {
-            $result = $this->upisService->upisMasterPostojeciKandidat($request->kandidat_id, $request->StudijskiProgram, $request->SkolskaGodinaUpisa);
+            $result = $this->upisService->upisMasterPostojeciKandidat($validated['kandidat_id'], $validated['StudijskiProgram'], $validated['SkolskaGodinaUpisa']);
         } catch (\RuntimeException $e) {
             Session::flash('flash-error', 'upis');
             Session::flash('error', $e->getMessage());
@@ -193,7 +272,8 @@ class StudentController extends Controller
 
     public function izmenaGodine($id)
     {
-        $upisGodine = UpisGodine::find($id);
+        $upisGodine = UpisGodine::with('kandidat')->findOrFail($id);
+        $this->authorize('update', $upisGodine->kandidat);
         $statusGodine = StatusGodine::all();
         $skolskaGodina = SkolskaGodUpisa::all();
 
@@ -202,15 +282,27 @@ class StudentController extends Controller
 
     public function storeIzmenaGodine(Request $request)
     {
+        $validated = $request->validate([
+            'id' => ['required', 'integer', 'exists:upis_godine,id'],
+            'statusGodine_id' => ['required', 'integer', 'exists:status_godine,id'],
+            'skolskaGodina_id' => ['required', 'integer', 'exists:skolska_god_upisa,id'],
+            'datumUpisa' => ['nullable', 'date'],
+            'datumPromene' => ['nullable', 'date'],
+            'datumUpisa_format' => ['nullable', 'string', 'max:20'],
+            'datumPromene_format' => ['nullable', 'string', 'max:20'],
+        ]);
+        $upisGodine = UpisGodine::with('kandidat')->findOrFail($validated['id']);
+        $this->authorize('update', $upisGodine->kandidat);
+
         try {
             $kandidatId = $this->upisService->sacuvajIzmenuGodine(
-                $request->id,
-                $request->statusGodine_id,
-                $request->skolskaGodina_id,
-                $request->datumUpisa,
-                $request->datumUpisa_format,
-                $request->datumPromene,
-                $request->datumPromene_format,
+                $validated['id'],
+                $validated['statusGodine_id'],
+                $validated['skolskaGodina_id'],
+                $validated['datumUpisa'] ?? null,
+                $validated['datumUpisa_format'] ?? null,
+                $validated['datumPromene'] ?? null,
+                $validated['datumPromene_format'] ?? null,
             );
         } catch (\RuntimeException $e) {
             Session::flash('error', $e->getMessage());

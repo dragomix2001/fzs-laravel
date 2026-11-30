@@ -58,6 +58,43 @@ test.describe('Functional application flows', () => {
     await expect(page.locator('body')).toContainText('001/2025');
   });
 
+  test('OAS student links open applications, tuition, and passed-exam PDF', async ({ authenticatedPage: page }) => {
+    await page.goto('/student/index/1?godina=1');
+
+    const studentRow = page.locator('#tabela tbody tr').filter({ hasText: '001/2025' });
+    await expect(studentRow).toHaveCount(1);
+
+    const applicationsLink = studentRow.locator('a[href*="/prijava/zaStudenta/"]');
+    const applicationsUrl = await applicationsLink.getAttribute('href');
+    expect(applicationsUrl).toBeTruthy();
+    await applicationsLink.click();
+
+    await expect(page).toHaveURL(new URL(applicationsUrl!).pathname);
+    await expect(page.locator('body')).toContainText('Положени испити');
+
+    const pdfLink = page.locator('a[href*="/izvestaji/polozeniStampa/"]');
+    await expect(pdfLink).toBeVisible();
+    await pdfLink.evaluate((link) => {
+      (link as HTMLAnchorElement).target = '_self';
+    });
+    const pdfResponsePromise = page.waitForResponse((response) =>
+      response.url().includes('/izvestaji/polozeniStampa/') && response.request().method() === 'GET'
+    );
+    await pdfLink.click();
+    const pdfResponse = await pdfResponsePromise;
+    expect(pdfResponse.ok()).toBeTruthy();
+    expect(pdfResponse.headers()['content-type']).toContain('application/pdf');
+
+    await page.goto('/student/index/1?godina=1');
+    const tuitionLink = page.locator('#tabela tbody tr')
+      .filter({ hasText: '001/2025' })
+      .locator('a[href*="/skolarina/"]');
+    await tuitionLink.click();
+
+    await expect(page).toHaveURL(/\/skolarina\/\d+$/);
+    await expect(page.locator('body')).toContainText('Школарина');
+  });
+
   test('candidate registration form exposes required fields and validation', async ({ authenticatedPage: page }) => {
     await page.goto('/kandidat/create');
 

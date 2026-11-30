@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -24,16 +25,7 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
-        // Ensure DB-backed tests that do not use RefreshDatabase always run
-        // against a fully migrated, seeded schema.
-        if (! $this->usesRefreshDatabase() && ! self::$databasePrepared) {
-            Artisan::call('migrate:fresh', [
-                '--force' => true,
-            ]);
-            self::$databasePrepared = true;
-        }
-
-        // Keep FK prerequisites stable for tests/factories that assume status_godine id=1 exists.
+        // Factories rely on the baseline status ID being present.
         if (Schema::hasTable('status_godine') && ! DB::table('status_godine')->where('id', 1)->exists()) {
             $this->seed(StatusGodineTableSeeder::class);
         }
@@ -51,6 +43,27 @@ abstract class TestCase extends BaseTestCase
         }
 
         parent::tearDown();
+    }
+
+    protected function setUpTraits()
+    {
+        if (DB::connection()->getDatabaseName() !== 'fzs_testing') {
+            throw new RuntimeException('Refusing to run tests against a database other than fzs_testing.');
+        }
+
+        if (! $this->usesRefreshDatabase() && ! self::$databasePrepared) {
+            $exitCode = Artisan::call('migrate:fresh', [
+                '--force' => true,
+            ]);
+            if ($exitCode !== 0) {
+                throw new RuntimeException(Artisan::output() ?: 'Failed to prepare the PHPUnit database.');
+            }
+        }
+
+        $traits = parent::setUpTraits();
+        self::$databasePrepared = true;
+
+        return $traits;
     }
 
     private function usesRefreshDatabase(): bool

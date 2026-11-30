@@ -21,8 +21,6 @@ class ApiIspitControllerTest extends TestCase
 
     protected function setUp(): void
     {
-        static::$databasePrepared = true;
-
         parent::setUp();
 
         $this->user = User::create([

@@ -38,8 +38,6 @@ class RasporedControllerTest extends TestCase
 
     protected function setUp(): void
     {
-        static::$databasePrepared = true;
-
         parent::setUp();
 
         Model::unguard();

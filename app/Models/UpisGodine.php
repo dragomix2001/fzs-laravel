@@ -35,6 +35,11 @@ class UpisGodine extends Model
         return $this->belongsTo(StatusGodine::class, 'statusGodine_id');
     }
 
+    public function kandidat(): BelongsTo
+    {
+        return $this->belongsTo(Kandidat::class, 'kandidat_id');
+    }
+
     public static function uplatiGodinu(int $kandidatId, int $statusGodineId): void
     {
         static::query()

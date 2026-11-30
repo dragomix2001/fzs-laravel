@@ -10,6 +10,7 @@ use App\Http\Requests\StorePrijavaIspitaRequest;
 use App\Http\Requests\UpdateDiplomskiOdbranaRequest;
 use App\Http\Requests\UpdateDiplomskiPolaganjeRequest;
 use App\Http\Requests\UpdateDiplomskiTemaRequest;
+use App\Models\Kandidat;
 use App\Models\PrijavaIspita;
 use App\Services\DiplomskiPrijavaService;
 use App\Services\PrijavaService;
@@ -22,7 +23,14 @@ class PrijavaController extends Controller
     public function __construct(
         protected PrijavaService $prijavaService,
         protected DiplomskiPrijavaService $diplomskiPrijavaService,
-    ) {}
+    ) {
+        $this->middleware('auth');
+        $this->middleware('role:admin,secretary,professor')->except([
+            'svePrijaveIspitaZaStudenta',
+            'createPrijavaIspitaStudent',
+            'storePrijavaIspita',
+        ]);
+    }
 
     // region PRIJAVA ISPITA - PREDMET
 
@@ -68,11 +76,16 @@ class PrijavaController extends Controller
 
     public function svePrijaveIspitaZaStudenta($id)
     {
+        $this->authorizeStudentExamAccess((int) $id);
+
         return view('prijava.index', $this->prijavaService->getSvePrijaveZaStudenta((int) $id));
     }
 
     public function createPrijavaIspitaStudent($id)
     {
+        $kandidat = Kandidat::findOrFail($id);
+        $this->authorize('create', [PrijavaIspita::class, $kandidat]);
+
         return view('prijava.create', $this->prijavaService->getCreatePrijavaIspitaStudentData((int) $id));
     }
 
@@ -82,7 +95,8 @@ class PrijavaController extends Controller
 
     public function storePrijavaIspita(StorePrijavaIspitaRequest $request)
     {
-        $this->authorize('create', PrijavaIspita::class);
+        $kandidat = Kandidat::findOrFail($request->integer('kandidat_id'));
+        $this->authorize('create', [PrijavaIspita::class, $kandidat]);
 
         $prijava = $this->prijavaService->storePrijavaIspita($request->only([
             'kandidat_id',
@@ -109,7 +123,7 @@ class PrijavaController extends Controller
 
     public function deletePrijavaIspita($id, Request $request)
     {
-        $prijava = PrijavaIspita::find($id);
+        $prijava = PrijavaIspita::findOrFail($id);
         $this->authorize('delete', $prijava);
 
         $result = $this->prijavaService->deletePrijavaIspita((int) $id);
@@ -119,6 +133,19 @@ class PrijavaController extends Controller
         } else {
             return redirect("/prijava/zaStudenta/{$result['kandidat_id']}");
         }
+    }
+
+    private function authorizeStudentExamAccess(int $kandidatId): void
+    {
+        $user = request()->user();
+
+        if ($user->hasRole('student')) {
+            abort_unless($user->kandidat?->id === $kandidatId, 403);
+
+            return;
+        }
+
+        $this->authorize('viewAny', PrijavaIspita::class);
     }
 
     public function vratiKandidataPrijava(Request $request)

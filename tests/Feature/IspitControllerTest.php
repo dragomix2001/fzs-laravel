@@ -59,8 +59,6 @@ class IspitControllerTest extends TestCase
 
     protected function setUp(): void
     {
-        static::$databasePrepared = true;
-
         parent::setUp();
 
         Model::unguard();
@@ -383,6 +381,88 @@ class IspitControllerTest extends TestCase
         $this->assertDatabaseHas('polozeni_ispiti', [
             'id' => $polozeniIspit->id,
             'konacnaOcena' => 7,
+        ]);
+    }
+
+    public function test_polozeni_ispit_rejects_out_of_range_grade_values(): void
+    {
+        $polozeniIspit = PolozeniIspiti::create([
+            'kandidat_id' => $this->kandidat->id,
+            'predmet_id' => $this->predmetProgram->id,
+            'zapisnik_id' => $this->zapisnik->id,
+            'konacnaOcena' => 0,
+            'statusIspita' => 1,
+            'indikatorAktivan' => 1,
+        ]);
+
+        $this->post('/zapisnik/polozeniIspit', [
+            'ispit_id' => [$polozeniIspit->id],
+            'konacnaOcena' => [11],
+        ])->assertSessionHasErrors('konacnaOcena.0');
+
+        $this->assertDatabaseHas('polozeni_ispiti', [
+            'id' => $polozeniIspit->id,
+            'konacnaOcena' => 0,
+        ]);
+    }
+
+    public function test_student_cannot_change_exam_results(): void
+    {
+        $polozeniIspit = PolozeniIspiti::create([
+            'kandidat_id' => $this->kandidat->id,
+            'predmet_id' => $this->predmetProgram->id,
+            'zapisnik_id' => $this->zapisnik->id,
+            'konacnaOcena' => 0,
+            'statusIspita' => 1,
+            'indikatorAktivan' => 1,
+        ]);
+
+        $student = User::create([
+            'name' => 'Student User',
+            'email' => 'student_'.uniqid().'@test.com',
+            'password' => bcrypt('password'),
+            'role' => 'student',
+        ]);
+
+        $this->actingAs($student)->postJson('/zapisnik/polozeniIspit', [
+            'ispit_id' => [$polozeniIspit->id],
+            'konacnaOcena' => [8],
+        ])->assertForbidden();
+
+        $this->assertDatabaseHas('polozeni_ispiti', [
+            'id' => $polozeniIspit->id,
+            'konacnaOcena' => 0,
+        ]);
+    }
+
+    public function test_record_owner_professor_can_change_exam_results(): void
+    {
+        $professorUser = User::create([
+            'name' => 'Professor User',
+            'email' => 'professor_'.uniqid().'@test.com',
+            'password' => bcrypt('password'),
+            'role' => 'professor',
+        ]);
+        $this->profesor->mail = $professorUser->email;
+        $this->profesor->save();
+
+        $polozeniIspit = PolozeniIspiti::create([
+            'kandidat_id' => $this->kandidat->id,
+            'predmet_id' => $this->predmetProgram->id,
+            'zapisnik_id' => $this->zapisnik->id,
+            'konacnaOcena' => 0,
+            'statusIspita' => 1,
+            'indikatorAktivan' => 1,
+        ]);
+
+        $this->actingAs($professorUser)->post('/zapisnik/polozeniIspit', [
+            'ispit_id' => [$polozeniIspit->id],
+            'konacnaOcena' => [8],
+        ])->assertRedirect('/zapisnik/pregled/'.$this->zapisnik->id);
+
+        $this->assertDatabaseHas('polozeni_ispiti', [
+            'id' => $polozeniIspit->id,
+            'konacnaOcena' => 8,
         ]);
     }
 

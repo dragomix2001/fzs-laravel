@@ -113,15 +113,22 @@ class Handler extends ExceptionHandler
 
         if ($e instanceof ValidationException) {
             $statusCode = $e->status;
+        } elseif ($e instanceof AuthorizationException) {
+            $statusCode = $e->status() ?? 403;
         } elseif ($e instanceof HttpException) {
             $statusCode = $e->getStatusCode();
         }
 
+        $message = match (true) {
+            $e instanceof ValidationException => 'The given data was invalid.',
+            $e instanceof AuthorizationException => 'This action is unauthorized.',
+            $this->isHttpException($e) => $e->getMessage(),
+            default => 'Server Error',
+        };
+
         $response = [
             'error' => [
-                'message' => $e instanceof ValidationException
-                    ? 'The given data was invalid.'
-                    : ($this->isHttpException($e) ? $e->getMessage() : 'Server Error'),
+                'message' => $message,
                 'code' => $statusCode,
             ],
         ];

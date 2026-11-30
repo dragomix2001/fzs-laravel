@@ -38,8 +38,6 @@ class SkolarinaControllerTest extends TestCase
 
     protected function setUp(): void
     {
-        static::$databasePrepared = true;
-
         parent::setUp();
 
         Model::unguard();
@@ -404,6 +402,28 @@ class SkolarinaControllerTest extends TestCase
         $response->assertViewHas('sveSkolarine', function ($skolarine) use ($skolarina) {
             return $skolarine->contains('id', $skolarina->id);
         });
+    }
+
+    public function test_guest_cannot_view_tuition_records(): void
+    {
+        auth()->logout();
+
+        $this->get('/skolarina/'.$this->kandidat->id)
+            ->assertRedirect('/login');
+    }
+
+    public function test_student_cannot_view_financial_records(): void
+    {
+        $student = User::create([
+            'name' => 'Student User',
+            'email' => 'student_'.uniqid().'@test.com',
+            'password' => bcrypt('password'),
+            'role' => 'student',
+        ]);
+
+        $this->actingAs($student)
+            ->get('/skolarina/'.$this->kandidat->id)
+            ->assertRedirect('/');
     }
 
     public function test_view_returns_selected_tuition_summary(): void

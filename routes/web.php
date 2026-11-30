@@ -408,10 +408,10 @@ Route::get('/prisustvo/report', 'PrisustvoController@report')->name('prisustvo.r
 Route::get('/aktivnost', 'AktivnostController@index')->name('aktivnost.index');
 Route::get('/aktivnost/create', 'AktivnostController@create')->name('aktivnost.create');
 Route::post('/aktivnost', 'AktivnostController@store')->name('aktivnost.store');
+Route::get('/aktivnost/rezime', 'AktivnostController@rezime')->name('aktivnost.rezime');
 Route::get('/aktivnost/{aktivnost}', 'AktivnostController@show')->name('aktivnost.show');
 Route::get('/aktivnost/{aktivnost}/ocenjivanje', 'AktivnostController@ocenjivanje')->name('aktivnost.ocenjivanje');
 Route::post('/aktivnost/{aktivnost}/ocenjivanje', 'AktivnostController@saveOcenjivanje')->name('aktivnost.saveOcenjivanje');
-Route::get('/aktivnost/rezime', 'AktivnostController@rezime')->name('aktivnost.rezime');
 
 Route::get('/raspored', 'RasporedController@index')->name('raspored.index');
 Route::get('/raspored/create', 'RasporedController@create')->name('raspored.create');

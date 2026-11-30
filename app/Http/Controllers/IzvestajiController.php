@@ -26,7 +26,16 @@ class IzvestajiController extends Controller
         protected DiplomaService $diplomaService,
         protected DiplomskiRadService $diplomskiRadService,
         protected IspitPdfService $ispitPdfService,
-    ) {}
+    ) {
+        $this->middleware('auth');
+        $this->middleware('role:admin,secretary,professor')->except([
+            'potvrdeStudent',
+            'diplomaStampa',
+            'komisijaStampa',
+            'polozeniStampa',
+            'zapisnikDiplomski',
+        ]);
+    }
 
     public function spisakPoSmerovima()
     {
@@ -80,17 +89,24 @@ class IzvestajiController extends Controller
 
     public function potvrdeStudent(Kandidat $student)
     {
+        $this->authorize('view', $student);
+
         return $this->diplomaService->potvrdeStudent($student);
     }
 
     public function diplomaUnos(Kandidat $student)
     {
+        $this->authorize('update', $student);
+
         return $this->diplomaService->diplomaUnos($student);
     }
 
     public function diplomaAdd(Request $request)
     {
-        return $this->diplomaService->diplomaAdd(DiplomaAddData::fromRequest($request));
+        $data = DiplomaAddData::fromRequest($request);
+        $this->authorize('update', Kandidat::findOrFail($data->kandidatId));
+
+        return $this->diplomaService->diplomaAdd($data);
     }
 
     public function spisakPoPredmetima(ReportPredmetRequest $request)
@@ -100,26 +116,37 @@ class IzvestajiController extends Controller
 
     public function diplomaStampa(Kandidat $student)
     {
+        $this->authorize('view', $student);
+
         return $this->diplomaService->diplomaStampa($student);
     }
 
     public function diplomskiUnos(Kandidat $student)
     {
+        $this->authorize('update', $student);
+
         return $this->diplomskiRadService->diplomskiUnos($student);
     }
 
     public function diplomskiAdd(Request $request)
     {
-        return $this->diplomskiRadService->diplomskiAdd(DiplomskiAddData::fromRequest($request));
+        $data = DiplomskiAddData::fromRequest($request);
+        $this->authorize('update', Kandidat::findOrFail($data->kandidatId));
+
+        return $this->diplomskiRadService->diplomskiAdd($data);
     }
 
     public function komisijaStampa(Kandidat $student)
     {
+        $this->authorize('view', $student);
+
         return $this->diplomskiRadService->komisijaStampa($student);
     }
 
     public function polozeniStampa($id)
     {
+        $this->authorize('view', Kandidat::findOrFail($id));
+
         return $this->ispitPdfService->polozeniStampa($id);
     }
 
@@ -140,6 +167,8 @@ class IzvestajiController extends Controller
 
     public function zapisnikDiplomski(Kandidat $student)
     {
+        $this->authorize('view', $student);
+
         return $this->diplomskiRadService->zapisnikDiplomski($student);
     }
 

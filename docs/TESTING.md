@@ -70,10 +70,12 @@ DB_PASSWORD=fzs123 \
 ./vendor/bin/phpunit --no-coverage --testdox --do-not-fail-on-warning --do-not-fail-on-deprecation
 ```
 
-The test harness migrates a clean database for tests that do not use Laravel's
-`RefreshDatabase` or `DatabaseTransactions` traits. The development demo data
-is not loaded into every PHPUnit test. `DemoDataSeederTest` seeds the demo data
-explicitly when it tests the seeder itself.
+The PHPUnit test harness prepares the dedicated `fzs_testing` database once
+before the first test transaction. It refuses to run `migrate:fresh` against a
+different database. Tests use Laravel's database traits or the base test case's
+transaction to isolate their changes. The development demo data is not loaded
+into every PHPUnit test; `DemoDataSeederTest` seeds it explicitly when testing
+the seeder itself.
 
 The repeatable demo dataset is loaded by the normal seeding command and by the
 E2E CI job. To recreate it locally in the app database, run this only when it is

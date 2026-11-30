@@ -9,12 +9,17 @@ class KandidatPolicy
 {
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->hasAnyRole(['admin', 'secretary', 'professor']);
     }
 
     public function view(User $user, Kandidat $kandidat): bool
     {
-        return true;
+        if ($user->hasAnyRole(['admin', 'secretary', 'professor'])) {
+            return true;
+        }
+
+        return $user->hasRole('student')
+            && $user->kandidat?->is($kandidat) === true;
     }
 
     public function create(User $user): bool

@@ -11,6 +11,11 @@ use Illuminate\Http\Request;
 
 class SkolarinaController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(['auth', 'role:admin,secretary']);
+    }
+
     public function index($id)
     {
         $kandidat = Kandidat::with(['tipStudija', 'program', 'godinaStudija'])->find($id);

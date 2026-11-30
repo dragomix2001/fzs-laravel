@@ -56,8 +56,6 @@ class PrijavaControllerTest extends TestCase
 
     protected function setUp(): void
     {
-        static::$databasePrepared = true;
-
         parent::setUp();
 
         Model::unguard();
@@ -201,6 +199,74 @@ class PrijavaControllerTest extends TestCase
         $response->assertStatus(200);
         $response->assertViewIs('prijava.index');
         $response->assertViewHas('kandidat');
+    }
+
+    public function test_student_can_view_only_their_own_exam_applications(): void
+    {
+        $studentUser = User::create([
+            'name' => 'Student User',
+            'email' => 'student_'.uniqid().'@test.com',
+            'password' => bcrypt('password'),
+            'role' => 'student',
+        ]);
+        $this->kandidat->email = $studentUser->email;
+        $this->kandidat->save();
+        $otherKandidat = Kandidat::factory()->create([
+            'tipStudija_id' => $this->tipStudija->id,
+            'studijskiProgram_id' => $this->program->id,
+            'skolskaGodinaUpisa_id' => $this->skolskaGodina->id,
+            'godinaStudija_id' => $this->godinaStudija->id,
+            'statusUpisa_id' => $this->status->id,
+        ]);
+
+        $this->actingAs($studentUser)
+            ->get("/prijava/zaStudenta/{$this->kandidat->id}")
+            ->assertOk();
+
+        $this->getJson("/prijava/zaStudenta/{$otherKandidat->id}")
+            ->assertForbidden();
+    }
+
+    public function test_guest_cannot_view_exam_applications(): void
+    {
+        auth()->logout();
+
+        $this->get("/prijava/zaStudenta/{$this->kandidat->id}")
+            ->assertRedirect('/login');
+    }
+
+    public function test_student_cannot_register_another_candidates_exam(): void
+    {
+        $studentUser = User::create([
+            'name' => 'Student User',
+            'email' => 'student_'.uniqid().'@test.com',
+            'password' => bcrypt('password'),
+            'role' => 'student',
+        ]);
+        $this->kandidat->email = $studentUser->email;
+        $this->kandidat->save();
+        $otherKandidat = Kandidat::factory()->create([
+            'tipStudija_id' => $this->tipStudija->id,
+            'studijskiProgram_id' => $this->program->id,
+            'skolskaGodinaUpisa_id' => $this->skolskaGodina->id,
+            'godinaStudija_id' => $this->godinaStudija->id,
+            'statusUpisa_id' => $this->status->id,
+        ]);
+
+        $this->actingAs($studentUser)->postJson('/prijava/', [
+            'kandidat_id' => $otherKandidat->id,
+            'predmet_id' => $this->predmetProgram->id,
+            'rok_id' => $this->rok->id,
+            'profesor_id' => $this->profesor->id,
+            'brojPolaganja' => 1,
+            'datum' => now()->toDateString(),
+            'tipPrijave_id' => $this->tipPrijave->id,
+        ])->assertForbidden();
+
+        $this->assertDatabaseMissing('prijava_ispita', [
+            'kandidat_id' => $otherKandidat->id,
+            'predmet_id' => $this->predmetProgram->id,
+        ]);
     }
 
     public function test_sve_prijave_ispita_za_studenta_with_prijave(): void

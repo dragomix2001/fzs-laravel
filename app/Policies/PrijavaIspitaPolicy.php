@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\Kandidat;
 use App\Models\PrijavaIspita;
 use App\Models\User;
 
@@ -9,7 +10,7 @@ class PrijavaIspitaPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasRole('admin') || $user->hasRole('professor');
+        return $user->hasAnyRole(['admin', 'secretary', 'professor']);
     }
 
     public function view(User $user, PrijavaIspita $prijava): bool
@@ -33,9 +34,15 @@ class PrijavaIspitaPolicy
         return false;
     }
 
-    public function create(User $user): bool
+    public function create(User $user, ?Kandidat $kandidat = null): bool
     {
-        return $user->hasRole('admin') || $user->hasRole('student');
+        if ($user->hasRole('admin')) {
+            return true;
+        }
+
+        return $user->hasRole('student')
+            && $kandidat !== null
+            && $user->kandidat?->is($kandidat) === true;
     }
 
     public function update(User $user, PrijavaIspita $prijava): bool

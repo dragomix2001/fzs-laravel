@@ -49,8 +49,6 @@ class KandidatControllerTest extends TestCase
 
     protected function setUp(): void
     {
-        static::$databasePrepared = true;
-
         parent::setUp();
 
         Model::unguard();
@@ -230,6 +228,20 @@ class KandidatControllerTest extends TestCase
         $response->assertStatus(200);
         $response->assertViewIs('kandidat.update');
         $response->assertViewHas('kandidat');
+    }
+
+    public function test_student_cannot_open_another_candidates_edit_form(): void
+    {
+        $studentUser = User::create([
+            'name' => 'Student User',
+            'email' => 'student_'.uniqid().'@test.com',
+            'password' => bcrypt('password'),
+            'role' => 'student',
+        ]);
+
+        $this->actingAs($studentUser)
+            ->getJson('/kandidat/'.$this->kandidat->id.'/edit')
+            ->assertForbidden();
     }
 
     public function test_sport_returns_sports_view(): void

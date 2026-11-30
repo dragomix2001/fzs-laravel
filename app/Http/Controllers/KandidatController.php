@@ -12,6 +12,7 @@ use App\Http\Requests\StoreKandidatRequest;
 use App\Http\Requests\StoreMasterKandidatRequest;
 use App\Http\Requests\UpdateKandidatRequest;
 use App\Http\Requests\UpdateMasterKandidatRequest;
+use App\Models\Kandidat;
 use App\Services\KandidatEnrollmentService;
 use App\Services\KandidatService;
 use Illuminate\Http\Request;
@@ -25,6 +26,7 @@ class KandidatController extends Controller
         protected KandidatEnrollmentService $enrollmentService,
     ) {
         $this->middleware('auth');
+        $this->middleware('role:admin,secretary,professor')->except('show');
     }
 
     public function index(Request $request)
@@ -45,11 +47,15 @@ class KandidatController extends Controller
 
     public function create()
     {
+        $this->authorize('create', Kandidat::class);
+
         return view('kandidat.create_part_1', $this->kandidatService->getDropdownData());
     }
 
     public function store(StoreKandidatRequest $request)
     {
+        $this->authorize('create', Kandidat::class);
+
         if ($request->page == 1) {
 
             $data = KandidatPage1Data::fromRequest($request);
@@ -68,14 +74,16 @@ class KandidatController extends Controller
 
     public function show($id)
     {
-        $kandidat = $this->kandidatService->findByIdOrFail($id)->toArray();
+        $kandidat = $this->kandidatService->findByIdOrFail($id);
+        $this->authorize('view', $kandidat);
 
-        return view('kandidat.details')->with('kandidat', $kandidat);
+        return view('kandidat.details')->with('kandidat', $kandidat->toArray());
     }
 
     public function edit($id)
     {
         $kandidat = $this->kandidatService->findByIdOrFail($id);
+        $this->authorize('update', $kandidat);
         $editData = $this->kandidatService->getEditDropdownData($id);
 
         return view('kandidat.update', array_merge(['kandidat' => $kandidat], $editData));
@@ -83,6 +91,8 @@ class KandidatController extends Controller
 
     public function update(UpdateKandidatRequest $request, $id)
     {
+        $this->authorize('update', Kandidat::findOrFail($id));
+
         $data = KandidatUpdateData::fromRequest($request);
         $kandidat = $this->kandidatService->updateKandidat($id, $data);
 
@@ -110,6 +120,8 @@ class KandidatController extends Controller
 
     public function destroy($id)
     {
+        $this->authorize('delete', Kandidat::findOrFail($id));
+
         $deleted = $this->kandidatService->deleteKandidat($id);
 
         if ($deleted) {
@@ -128,6 +140,8 @@ class KandidatController extends Controller
 
     public function sportStore(KandidatSportRequest $request, $id)
     {
+        $this->authorize('update', Kandidat::findOrFail($id));
+
         $this->kandidatService->storeSport($id, $request->validated());
 
         return redirect()->route('kandidat.sport', $id);
@@ -140,6 +154,8 @@ class KandidatController extends Controller
 
     public function createMaster()
     {
+        $this->authorize('create', Kandidat::class);
+
         $dropdownData = $this->kandidatService->getDropdownDataMaster();
 
         return view('kandidat.create_master', $dropdownData);
@@ -147,6 +163,8 @@ class KandidatController extends Controller
 
     public function storeMaster(StoreMasterKandidatRequest $request)
     {
+        $this->authorize('create', Kandidat::class);
+
         $data = MasterKandidatData::fromRequest($request);
         $kandidat = $this->kandidatService->storeMasterKandidat($data);
 
@@ -156,6 +174,7 @@ class KandidatController extends Controller
     public function editMaster($id)
     {
         $kandidat = $this->kandidatService->findByIdOrFail($id);
+        $this->authorize('update', $kandidat);
         $editData = $this->kandidatService->getEditDropdownDataMaster($id);
 
         return view('kandidat.update_master', array_merge(['kandidat' => $kandidat], $editData));
@@ -163,6 +182,8 @@ class KandidatController extends Controller
 
     public function updateMaster(UpdateMasterKandidatRequest $request, $id)
     {
+        $this->authorize('update', Kandidat::findOrFail($id));
+
         $data = MasterKandidatData::fromRequest($request);
         $kandidat = $this->kandidatService->updateMasterKandidat($id, $data);
         $saved = ! empty($kandidat->id);
@@ -211,6 +232,8 @@ class KandidatController extends Controller
 
     public function destroyMaster($id)
     {
+        $this->authorize('delete', Kandidat::findOrFail($id));
+
         $deleted = $this->kandidatService->deleteMasterKandidat($id);
 
         if ($deleted) {
@@ -226,6 +249,8 @@ class KandidatController extends Controller
 
     public function upisKandidata($id)
     {
+        $this->authorize('update', Kandidat::findOrFail($id));
+
         $result = $this->enrollmentService->upisKandidata($id);
 
         if (! $result['success']) {
@@ -248,6 +273,8 @@ class KandidatController extends Controller
 
     public function masovnaUplata(DodajStudentaRequest $request)
     {
+        $this->authorizeCandidateUpdates($request->input('odabir'));
+
         $this->enrollmentService->masovnaUplata($request->input('odabir'));
 
         return redirect()->route('kandidat.index');
@@ -255,6 +282,8 @@ class KandidatController extends Controller
 
     public function masovniUpis(DodajStudentaRequest $request)
     {
+        $this->authorizeCandidateUpdates($request->input('odabir'));
+
         $success = $this->enrollmentService->masovniUpis($request->input('odabir'));
 
         if (! $success) {
@@ -266,6 +295,8 @@ class KandidatController extends Controller
 
     public function masovnaUplataMaster(DodajStudentaRequest $request)
     {
+        $this->authorizeCandidateUpdates($request->input('odabir'));
+
         $this->enrollmentService->masovnaUplataMaster($request->input('odabir'));
 
         return redirect()->route('master.index');
@@ -273,6 +304,8 @@ class KandidatController extends Controller
 
     public function masovniUpisMaster(DodajStudentaRequest $request)
     {
+        $this->authorizeCandidateUpdates($request->input('odabir'));
+
         $this->enrollmentService->masovniUpisMaster($request->input('odabir'));
 
         return redirect()->route('master.index');
@@ -280,8 +313,17 @@ class KandidatController extends Controller
 
     public function registracijaKandidata($id)
     {
+        $this->authorize('update', Kandidat::findOrFail($id));
+
         $this->enrollmentService->registracijaKandidata($id);
 
         return redirect()->route('kandidat.index');
+    }
+
+    private function authorizeCandidateUpdates(array $candidateIds): void
+    {
+        foreach ($candidateIds as $candidateId) {
+            $this->authorize('update', Kandidat::findOrFail($candidateId));
+        }
     }
 }

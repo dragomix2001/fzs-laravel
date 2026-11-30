@@ -34,8 +34,6 @@ class AktivnostControllerTest extends TestCase
 
     protected function setUp(): void
     {
-        static::$databasePrepared = true;
-
         parent::setUp();
 
         Model::unguard();
@@ -549,51 +547,129 @@ class AktivnostControllerTest extends TestCase
 
     public function test_rezime_aggregates_scores_across_activities(): void
     {
-        $this->markTestSkipped('Routing issue with rezime endpoint');
+        $secondActivity = $this->createActivity('Second activity', 50);
+        Ocenjivanje::create([
+            'student_id' => $this->student1->id,
+            'aktivnost_id' => $this->aktivnost->id,
+            'bodovi' => 70,
+        ]);
+        Ocenjivanje::create([
+            'student_id' => $this->student1->id,
+            'aktivnost_id' => $secondActivity->id,
+            'bodovi' => 20,
+        ]);
+
+        $response = $this->getRezime();
+
+        $response->assertOk()->assertViewIs('aktivnost.rezime');
+        $result = $this->resultForStudent($response['rezultati'], $this->student1);
+        $this->assertSame(90.0, $result['bodovi']);
+        $this->assertSame(150.0, $result['max']);
+        $this->assertSame(60.0, $result['procenat']);
     }
 
-    public function test_rezime_handles_students_with_partial_scores(): void
+    public function test_rezime_keeps_ungraded_activities_in_the_possible_total(): void
     {
-        $this->markTestSkipped('Routing issue with rezime endpoint');
+        $this->createActivity('Second activity', 50);
+        Ocenjivanje::create([
+            'student_id' => $this->student1->id,
+            'aktivnost_id' => $this->aktivnost->id,
+            'bodovi' => 40,
+        ]);
+
+        $response = $this->getRezime();
+        $result = $this->resultForStudent($response['rezultati'], $this->student1);
+
+        $this->assertSame(40.0, $result['bodovi']);
+        $this->assertSame(150.0, $result['max']);
+        $this->assertSame(26.67, $result['procenat']);
     }
 
-    public function test_rezime_handles_student_with_no_scores(): void
+    public function test_rezime_returns_zero_for_students_without_scores(): void
     {
-        $this->markTestSkipped('Routing issue');
-    }
+        $response = $this->getRezime();
 
-    public function SKIP_test_rezime_handles_student_with_no_scores()
-    {
-        $this->markTestSkipped('Routing issue with rezime endpoint');
+        $result = $this->resultForStudent($response['rezultati'], $this->student1);
+        $this->assertEquals(0, $result['bodovi']);
+        $this->assertSame(100.0, $result['max']);
+        $this->assertEquals(0, $result['procenat']);
     }
 
     public function test_rezime_calculates_percentage_correctly(): void
     {
-        $this->markTestSkipped('Routing issue with rezime endpoint');
+        Ocenjivanje::create([
+            'student_id' => $this->student1->id,
+            'aktivnost_id' => $this->aktivnost->id,
+            'bodovi' => 80,
+        ]);
+
+        $response = $this->getRezime();
+
+        $this->assertSame(80.0, $this->resultForStudent($response['rezultati'], $this->student1)['procenat']);
     }
 
-    public function test_rezime_includes_all_enrolled_students(): void
+    public function test_rezime_includes_enrolled_students_and_excludes_other_statuses(): void
     {
-        $this->markTestSkipped('Routing issue with rezime endpoint');
+        $otherStatus = StatusStudiranja::factory()->create();
+        $this->student2->update(['statusUpisa_id' => $otherStatus->id]);
+
+        $response = $this->getRezime();
+
+        $studentIds = collect($response['rezultati'])
+            ->map(fn (array $result) => $result['student']->id)
+            ->all();
+        $this->assertContains($this->student1->id, $studentIds);
+        $this->assertNotContains($this->student2->id, $studentIds);
     }
 
-    public function test_rezime_ignores_students_without_enrollment_status_3(): void
+    public function test_rezime_returns_the_expected_view_data(): void
     {
-        $this->markTestSkipped('Routing issue with rezime endpoint');
+        $response = $this->getRezime();
+
+        $response->assertOk()
+            ->assertViewIs('aktivnost.rezime')
+            ->assertViewHas('predmet', $this->predmet)
+            ->assertViewHas('aktivnosti', fn ($activities) => $activities->contains($this->aktivnost))
+            ->assertViewHas('rezultati', fn ($results) => count($results) === 2);
     }
 
-    public function test_rezime_returns_correct_view_data(): void
+    public function test_rezime_handles_zero_possible_points(): void
     {
-        $this->markTestSkipped('Routing issue with rezime endpoint');
+        $this->aktivnost->update(['max_bodova' => 0]);
+
+        $response = $this->getRezime();
+
+        $result = $this->resultForStudent($response['rezultati'], $this->student1);
+        $this->assertEquals(0, $result['max']);
+        $this->assertEquals(0, $result['procenat']);
     }
 
-    public function test_rezime_handles_zero_max_bodova(): void
+    private function getRezime()
     {
-        $this->markTestSkipped('Routing issue with rezime endpoint');
+        return $this->get('/aktivnost/rezime?predmet_id='.$this->predmet->id);
     }
 
-    public function test_rezime_with_multiple_activities(): void
+    private function resultForStudent(array $results, Kandidat $student): array
     {
-        $this->markTestSkipped('Routing issue with rezime endpoint');
+        $result = collect($results)->first(
+            fn (array $result) => $result['student']->is($student)
+        );
+
+        $this->assertNotNull($result);
+
+        return $result;
+    }
+
+    private function createActivity(string $name, float $maxPoints): Aktivnost
+    {
+        return Aktivnost::create([
+            'predmet_id' => $this->predmet->id,
+            'naziv' => $name,
+            'tip' => 'kolokvijum',
+            'max_bodova' => $maxPoints,
+            'prolaz_bodova' => 50,
+            'datum' => now()->toDateString(),
+            'aktivan' => true,
+        ]);
     }
 }

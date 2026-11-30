@@ -206,6 +206,36 @@ class IzvestajiControllerTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_student_can_view_only_their_own_confirmation_page(): void
+    {
+        $student = $this->createKandidat();
+        $otherStudent = $this->createKandidat();
+        $studentUser = User::create([
+            'name' => 'Student',
+            'email' => 'student_'.uniqid().'@test.com',
+            'password' => bcrypt('password'),
+            'role' => 'student',
+        ]);
+        $student->email = $studentUser->email;
+        $student->save();
+
+        $this->actingAs($studentUser)
+            ->getJson("izvestaji/potvrdeStudent/{$student->id}")
+            ->assertOk();
+
+        $this->getJson("izvestaji/potvrdeStudent/{$otherStudent->id}")
+            ->assertForbidden();
+    }
+
+    public function test_guest_cannot_access_student_reports(): void
+    {
+        $student = $this->createKandidat();
+        auth()->logout();
+
+        $this->get("/izvestaji/potvrdeStudent/{$student->id}")
+            ->assertRedirect('/login');
+    }
+
     public function test_diploma_unos_delegates_to_diploma_service(): void
     {
         $student = $this->createKandidat();

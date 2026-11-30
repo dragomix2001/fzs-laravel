@@ -56,8 +56,6 @@ class StudentControllerTest extends TestCase
 
     protected function setUp(): void
     {
-        static::$databasePrepared = true;
-
         parent::setUp();
 
         Model::unguard();
@@ -276,6 +274,25 @@ class StudentControllerTest extends TestCase
         ]);
     }
 
+    public function test_student_cannot_change_another_students_enrollment(): void
+    {
+        $studentUser = User::create([
+            'name' => 'Student User',
+            'email' => 'student_'.uniqid().'@test.com',
+            'password' => bcrypt('password'),
+            'role' => 'student',
+        ]);
+
+        $this->actingAs($studentUser)
+            ->getJson('/student/'.$this->osnovniStudent->id.'/upisiStudenta?godina=2&pokusaj=1')
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('kandidat', [
+            'id' => $this->osnovniStudent->id,
+            'godinaStudija_id' => 1,
+        ]);
+    }
+
     public function test_upisi_studenta_is_blocked_when_required_documents_are_not_approved(): void
     {
         PrilozenaDokumenta::create([
@@ -377,6 +394,51 @@ class StudentControllerTest extends TestCase
         ]);
     }
 
+    public function test_promeni_status_rejects_unknown_status_ids(): void
+    {
+        $upisGodine = UpisGodine::where('kandidat_id', $this->osnovniStudent->id)->firstOrFail();
+
+        $this->getJson('/student/'.$this->osnovniStudent->id.'/status/999/'.$upisGodine->id)
+            ->assertUnprocessable()
+            ->assertJsonStructure(['error' => ['validation' => ['statusId']]]);
+
+        $this->assertDatabaseHas('kandidat', [
+            'id' => $this->osnovniStudent->id,
+            'statusUpisa_id' => $this->upisanStatus->id,
+        ]);
+    }
+
+    public function test_promeni_status_rejects_another_students_enrollment(): void
+    {
+        $otherStudent = Kandidat::factory()->create([
+            'tipStudija_id' => $this->osnovneStudije->id,
+            'studijskiProgram_id' => $this->osnovniProgram->id,
+            'skolskaGodinaUpisa_id' => $this->skolskaGodina->id,
+            'godinaStudija_id' => 1,
+            'statusUpisa_id' => $this->upisanStatus->id,
+            'indikatorAktivan' => 1,
+        ]);
+        $otherUpis = UpisGodine::create([
+            'kandidat_id' => $otherStudent->id,
+            'godina' => 1,
+            'pokusaj' => 1,
+            'tipStudija_id' => $this->osnovneStudije->id,
+            'studijskiProgram_id' => $this->osnovniProgram->id,
+            'statusGodine_id' => 1,
+            'skolskaGodina_id' => $this->skolskaGodina->id,
+            'datumUpisa' => now(),
+        ]);
+
+        $this->getJson('/student/'.$this->osnovniStudent->id.'/status/7/'.$otherUpis->id)
+            ->assertUnprocessable()
+            ->assertJsonStructure(['error' => ['validation' => ['godinaId']]]);
+
+        $this->assertDatabaseHas('upis_godine', [
+            'id' => $otherUpis->id,
+            'statusGodine_id' => 1,
+        ]);
+    }
+
     public function test_izmena_godine_returns_edit_view(): void
     {
         $upisGodine = UpisGodine::where('kandidat_id', $this->osnovniStudent->id)->firstOrFail();
@@ -407,6 +469,23 @@ class StudentControllerTest extends TestCase
             'id' => $upisGodine->id,
             'statusGodine_id' => 4,
             'skolskaGodina_id' => $this->skolskaGodina->id,
+        ]);
+    }
+
+    public function test_store_izmena_godine_rejects_an_unknown_status(): void
+    {
+        $upisGodine = UpisGodine::where('kandidat_id', $this->osnovniStudent->id)->firstOrFail();
+
+        $this->postJson('/student/'.$this->osnovniStudent->id.'/izmenaGodine', [
+            'id' => $upisGodine->id,
+            'statusGodine_id' => 999,
+            'skolskaGodina_id' => $this->skolskaGodina->id,
+        ])->assertUnprocessable()
+            ->assertJsonStructure(['error' => ['validation' => ['statusGodine_id']]]);
+
+        $this->assertDatabaseHas('upis_godine', [
+            'id' => $upisGodine->id,
+            'statusGodine_id' => 1,
         ]);
     }
 

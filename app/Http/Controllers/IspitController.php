@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\DTOs\ZapisnikData;
 use App\Http\Requests\DodajStudentaRequest;
 use App\Http\Requests\StoreZapisnikRequest;
+use App\Models\PolozeniIspiti;
+use App\Models\StatusIspita;
 use App\Models\ZapisnikOPolaganjuIspita;
 use App\Services\IspitService;
 use Illuminate\Database\QueryException;
@@ -12,12 +14,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class IspitController extends Controller
 {
     public function __construct(protected IspitService $ispitService)
     {
-        $this->middleware('auth');
+        $this->middleware(['auth', 'role:admin,professor']);
     }
 
     public function indexZapisnik(Request $request)
@@ -87,6 +91,8 @@ class IspitController extends Controller
 
     public function pregledZapisnik($zapisnikId)
     {
+        $this->authorize('view', ZapisnikOPolaganjuIspita::findOrFail($zapisnikId));
+
         $data = $this->ispitService->getZapisnikPregled((int) $zapisnikId);
 
         return view('ispit.pregledZapisnik', $data);
@@ -94,13 +100,45 @@ class IspitController extends Controller
 
     public function polozeniIspit(Request $request)
     {
+        $validated = $request->validate([
+            'ispit_id' => ['required', 'array', 'min:1'],
+            'ispit_id.*' => ['required', 'integer', 'distinct', 'exists:polozeni_ispiti,id'],
+            'ocenaPismeni' => ['sometimes', 'array'],
+            'ocenaPismeni.*' => ['nullable', 'integer', 'between:0,100'],
+            'ocenaUsmeni' => ['sometimes', 'array'],
+            'ocenaUsmeni.*' => ['nullable', 'integer', 'between:0,100'],
+            'konacnaOcena' => ['sometimes', 'array'],
+            'konacnaOcena.*' => ['nullable', 'integer', 'between:0,10'],
+            'brojBodova' => ['sometimes', 'array'],
+            'brojBodova.*' => ['nullable', 'integer', 'between:0,100'],
+            'statusIspita' => ['sometimes', 'array'],
+            'statusIspita.*' => [
+                'nullable',
+                'integer',
+                Rule::in(array_merge([0], StatusIspita::query()->pluck('id')->all())),
+            ],
+        ]);
+
+        $ispiti = PolozeniIspiti::whereIn('id', $validated['ispit_id'])->get();
+        $zapisnikIds = $ispiti->pluck('zapisnik_id')->unique();
+
+        if ($ispiti->contains(fn (PolozeniIspiti $ispit): bool => $ispit->zapisnik_id === null) || $zapisnikIds->count() !== 1) {
+            throw ValidationException::withMessages([
+                'ispit_id' => 'Сви испити морају припадати истом записнику.',
+            ]);
+        }
+
+        foreach ($ispiti as $ispit) {
+            $this->authorize('update', $ispit);
+        }
+
         $zapisnikId = $this->ispitService->savePolozeniIspiti(
-            $request->ispit_id,
-            $request->ocenaPismeni ?? [],
-            $request->ocenaUsmeni ?? [],
-            $request->konacnaOcena ?? [],
-            $request->brojBodova ?? [],
-            $request->statusIspita ?? []
+            $validated['ispit_id'],
+            $validated['ocenaPismeni'] ?? [],
+            $validated['ocenaUsmeni'] ?? [],
+            $validated['konacnaOcena'] ?? [],
+            $validated['brojBodova'] ?? [],
+            $validated['statusIspita'] ?? []
         );
 
         return redirect('/zapisnik/pregled/'.$zapisnikId);
@@ -126,6 +164,8 @@ class IspitController extends Controller
 
     public function deletePriznatIspit($id)
     {
+        $this->authorize('delete', PolozeniIspiti::findOrFail($id));
+
         $kandidatId = $this->ispitService->deletePriznatIspit((int) $id);
 
         return redirect("/prijava/zaStudenta/{$kandidatId}");
@@ -133,6 +173,8 @@ class IspitController extends Controller
 
     public function deletePrivremeniIspit($id)
     {
+        $this->authorize('delete', PolozeniIspiti::findOrFail($id));
+
         $this->ispitService->deletePrivremeniIspit((int) $id);
 
         return Redirect::back();
@@ -140,6 +182,8 @@ class IspitController extends Controller
 
     public function deletePolozeniIspit($id, Request $request)
     {
+        $this->authorize('delete', PolozeniIspiti::findOrFail($id));
+
         $this->ispitService->deletePolozeniIspit((int) $id, (int) ($request->brisiZapisnik ?? 0));
 
         return Redirect::back();
@@ -147,6 +191,8 @@ class IspitController extends Controller
 
     public function pregledZapisnikDelete($zapisnikId, $kandidatId)
     {
+        $this->authorize('update', ZapisnikOPolaganjuIspita::findOrFail($zapisnikId));
+
         $zapisnikDeleted = $this->ispitService->removeStudentFromZapisnik((int) $zapisnikId, (int) $kandidatId);
 
         if ($zapisnikDeleted) {
@@ -159,6 +205,7 @@ class IspitController extends Controller
     public function dodajStudenta(DodajStudentaRequest $request)
     {
         $zapisnikId = $request->zapisnikId;
+        $this->authorize('update', ZapisnikOPolaganjuIspita::findOrFail($zapisnikId));
 
         try {
             $this->ispitService->addStudentToZapisnik((int) $zapisnikId, $request->odabir);
@@ -175,6 +222,8 @@ class IspitController extends Controller
 
     public function izmeniPodatke(Request $request)
     {
+        $this->authorize('update', ZapisnikOPolaganjuIspita::findOrFail($request->zapisnikId));
+
         $this->ispitService->updateZapisnikDetails((int) $request->zapisnikId, $request->only(['vreme', 'ucionica', 'datum', 'datum2']));
 
         return Redirect::back();
@@ -199,6 +248,8 @@ class IspitController extends Controller
 
     public function arhivirajZapisnikeZaIspitniRok(Request $requset)
     {
+        abort_unless(request()->user()?->hasRole('admin'), 403);
+
         $this->ispitService->arhivirajZapisnikeZaRok((int) $requset->rok_id);
 
         return Redirect::back();

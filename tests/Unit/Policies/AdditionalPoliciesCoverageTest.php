@@ -29,11 +29,17 @@ class AdditionalPoliciesCoverageTest extends TestCase
         $policy = new KandidatPolicy;
         $admin = $this->user('admin');
         $secretary = $this->user('secretary');
+        $professor = $this->user('professor');
         $student = $this->user('student');
-        $kandidat = new Kandidat;
+        $kandidat = (new Kandidat)->forceFill(['id' => 22]);
+        $student->setRelation('kandidat', $kandidat);
 
-        $this->assertTrue($policy->viewAny($student));
+        $this->assertTrue($policy->viewAny($admin));
+        $this->assertTrue($policy->viewAny($secretary));
+        $this->assertTrue($policy->viewAny($professor));
+        $this->assertFalse($policy->viewAny($student));
         $this->assertTrue($policy->view($student, $kandidat));
+        $this->assertFalse($policy->view($student, new Kandidat));
         $this->assertTrue($policy->create($admin));
         $this->assertTrue($policy->create($secretary));
         $this->assertFalse($policy->create($student));
@@ -62,6 +68,7 @@ class AdditionalPoliciesCoverageTest extends TestCase
 
         $this->assertTrue($policy->viewAny($admin));
         $this->assertTrue($policy->viewAny($professor));
+        $this->assertTrue($policy->viewAny($this->user('secretary')));
         $this->assertFalse($policy->viewAny($student));
 
         $this->assertTrue($policy->view($admin, $prijavaForProfessor));
@@ -70,7 +77,9 @@ class AdditionalPoliciesCoverageTest extends TestCase
         $this->assertFalse($policy->view($guest, $prijavaForProfessor));
 
         $this->assertTrue($policy->create($admin));
-        $this->assertTrue($policy->create($student));
+        $this->assertTrue($policy->create($student, $student->kandidat));
+        $this->assertFalse($policy->create($student, new Kandidat));
+        $this->assertFalse($policy->create($student));
         $this->assertFalse($policy->create($professor));
 
         $this->assertTrue($policy->update($admin, $prijavaForProfessor));
