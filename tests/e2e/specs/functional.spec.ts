@@ -532,7 +532,7 @@ test.describe('Operational pages', () => {
 test('admin can log out and is returned to login', async ({ authenticatedPage: page }) => {
   await page.goto('/dashboard');
   await page.getByText('FZS Admin', { exact: true }).click();
-  await page.locator('form[action$="/logout"] a').click();
+  await page.locator('form[action$="/logout"] button').click();
 
   await expect(page).toHaveURL(/\/(login)?$/);
   await expect(page.locator('input[name="email"]')).toBeVisible();
