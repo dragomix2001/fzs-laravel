@@ -25,7 +25,7 @@
 
     <div class="mt-4">
         @if(!empty($ispitniRokovi))
-            <x-table id="tabela">
+            <x-table id="tabela" data-datatable>
                 <thead>
                 <tr>
                     <th>Основни рок</th>
@@ -51,7 +51,7 @@
                                     <span class="fa fa-edit" title="Измена"></span>
                                 </x-button>
                                 <x-button variant="danger" size="xs" href="/kalendar/deleteRok/{{ $rok->id }}"
-                                   onclick="return confirm('Да ли сте сигурни да желите да обришете испитни рок?');">
+                                   data-confirm="Да ли сте сигурни да желите да обришете испитни рок?">
                                     <span class="fa fa-trash" title="Брисање"></span>
                                 </x-button>
                             </div>
@@ -62,5 +62,4 @@
         @endif
     </div>
 
-    <script type="text/javascript" src="{{ URL::asset('/js/tabela.js') }}"></script>
 @endsection

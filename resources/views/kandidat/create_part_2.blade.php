@@ -2,7 +2,7 @@
 @section('page_heading','Унос кандидата - друга страна')
 @section('section')
     <div class="max-w-5xl mx-auto space-y-6">
-        <form role="form" method="post" action="{{ url('/kandidat') }}" enctype="multipart/form-data" class="space-y-6">
+        <form role="form" method="post" action="{{ url('/kandidat') }}" enctype="multipart/form-data" class="space-y-6" data-prevent-enter>
             @csrf
             <input type="hidden" name="page" value="2"/>
             <input type="hidden" name="insertedId" value="{{ $insertedId }}"/>
@@ -118,7 +118,4 @@
         </form>
     </div>
 
-    @push('scripts')
-    <script src="{{"/"}}js/kandidat-create-part-2.js"></script>
-    @endpush
 @endsection

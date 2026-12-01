@@ -30,7 +30,7 @@
             <x-slot:header>
                 <h3 class="text-lg font-semibold">Пријава теме дипломског рада</h3>
             </x-slot:header>
-            <form role="form" method="post" action="{{ url('/prijava/storeDiplomskiTema') }}">
+            <form role="form" method="post" action="{{ url('/prijava/storeDiplomskiTema') }}" data-prevent-enter>
                 {{ csrf_field() }}
                 <input type="hidden" name="kandidat_id" id="kandidat_id" value="{{ $kandidat->id }}">
                 <input type="hidden" name="tipStudija_id" id="tipStudija_id" value="{{ $kandidat->tipStudija_id }}">
@@ -62,7 +62,7 @@
                     </div>
                     <x-form-input name="formatDatum" label="Датум"
                                   value="{{ Carbon\Carbon::now()->format('d.m.Y.') }}"
-                                  class="dateMask" />
+                                  class="dateMask" data-date-target="datum" />
                     <input type="hidden" name="datum" id="datum" value="{{ Carbon\Carbon::now()->format('Y-m-d') }}">
                 </div>
 
@@ -93,23 +93,5 @@
         </x-card>
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            var formatDatum = document.getElementById('formatDatum');
-            if (formatDatum) {
-                formatDatum.addEventListener('input', function () {
-                    var date = window.toIsoDate(formatDatum.value);
-                    document.getElementById('datum').value = date;
-                });
-            }
 
-            document.addEventListener('keydown', function (event) {
-                if (event.keyCode === 13 && event.target.tagName !== 'TEXTAREA') {
-                    event.preventDefault();
-                    return false;
-                }
-            });
-        });
-    </script>
-    <script type="text/javascript" src="{{"/"}}js/dateMask.js"></script>
 @endsection

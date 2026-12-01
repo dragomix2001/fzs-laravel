@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fortawesome/fontawesome-free/css/all.min.css";
 
 @theme {
   --color-primary-50: #f0f9ff;
@@ -77,55 +78,6 @@ body {
     margin: 0 0 20px 0;
     padding-bottom: 10px;
     border-bottom: 2px solid #dee2e6;
-}
-
-.form-group {
-    background-color: #ffffff !important;
-}
-
-.custom-combobox {
-    background-color: #ffffff !important;
-    display: inline-block !important;
-    width: 100% !important;
-}
-
-.ui-autocomplete-input {
-    background-color: #ffffff !important;
-}
-
-.ui-autocomplete,
-.ui-menu,
-.ui-widget,
-.ui-widget-content {
-    background-color: #ffffff !important;
-    border: 1px solid #ced4da !important;
-    list-style: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    max-width: 100% !important;
-}
-
-.ui-menu-item {
-    background-color: #ffffff !important;
-    list-style: none !important;
-    padding: 5px 10px !important;
-    margin: 0 !important;
-}
-
-.ui-menu-item:hover,
-.ui-state-focus,
-.ui-state-active {
-    background-color: #0d6efd !important;
-    color: #ffffff !important;
-}
-
-.ui-menu .ui-menu-item {
-    list-style-type: none !important;
-}
-
-.ui-autocomplete {
-    width: auto !important;
-    max-width: 400px !important;
 }
 
 /* Card */

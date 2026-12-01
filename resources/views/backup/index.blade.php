@@ -47,7 +47,7 @@
                             <form method="POST" action="{{ route('backup.delete', ['filename' => $backup['name']]) }}" class="inline">
                                 @csrf
                                 @method('DELETE')
-                                <x-button variant="danger" size="xs" type="submit" onclick="return confirm('Да ли сте сигурни?')">
+                                <x-button variant="danger" size="xs" type="submit" data-confirm="Да ли сте сигурни?">
                                     <i class="fas fa-trash mr-1"></i> Обриши
                                 </x-button>
                             </form>

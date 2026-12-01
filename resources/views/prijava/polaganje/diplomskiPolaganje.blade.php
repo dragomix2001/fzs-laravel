@@ -30,7 +30,7 @@
             <x-slot:header>
                 <h3 class="text-lg font-semibold">Пријава полагања дипломског рада</h3>
             </x-slot:header>
-            <form role="form" method="post" action="{{ url('/prijava/storeDiplomskiPolaganje') }}">
+            <form role="form" method="post" action="{{ url('/prijava/storeDiplomskiPolaganje') }}" data-prevent-enter>
                 {{ csrf_field() }}
                 <input type="hidden" name="kandidat_id" id="kandidat_id" value="{{ $kandidat->id }}">
                 <input type="hidden" name="tipStudija_id" id="tipStudija_id" value="{{ $kandidat->tipStudija_id }}">
@@ -61,7 +61,7 @@
                     </div>
                     <x-form-input name="formatDatum" label="Датум"
                                   value="{{ Carbon\Carbon::now()->format('d.m.Y.') }}"
-                                  class="dateMask" />
+                                  class="dateMask" data-date-target="datum" />
                     <input type="hidden" name="datum" id="datum" value="{{ Carbon\Carbon::now()->format('Y-m-d') }}">
                     <x-form-input name="vreme" label="Време" class="timeMask" />
                 </div>
@@ -103,52 +103,5 @@
         </x-card>
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            var formatDatum = document.getElementById('formatDatum');
-            if (formatDatum) {
-                formatDatum.addEventListener('input', function () {
-                    var date = window.toIsoDate(formatDatum.value);
-                    document.getElementById('datum').value = date;
-                });
-            }
 
-            document.addEventListener('keydown', function (event) {
-                if (event.keyCode === 13 && event.target.tagName !== 'TEXTAREA') {
-                    event.preventDefault();
-                    return false;
-                }
-            });
-
-            // Score auto-calculation
-            var brojBodova = document.querySelector('.brojBodova');
-            var konacnaOcena = document.querySelector('.konacnaOcena');
-            var konacnaOcenaSlovima = document.querySelector('.konacnaOcenaSlovima');
-
-            function izracunajOcenu() {
-                var bodovi = parseInt(brojBodova.value) || 0;
-                var ocena = 0;
-                if (bodovi === 0) ocena = 0;
-                else if (bodovi <= 50) ocena = 5;
-                else if (bodovi >= 51 && bodovi <= 60) ocena = 6;
-                else if (bodovi >= 61 && bodovi <= 70) ocena = 7;
-                else if (bodovi >= 71 && bodovi <= 80) ocena = 8;
-                else if (bodovi >= 81 && bodovi <= 90) ocena = 9;
-                else if (bodovi >= 91 && bodovi <= 100) ocena = 10;
-                else ocena = 0;
-                konacnaOcena.value = ocena;
-                konacnaOcenaSlovima.value = ocena;
-            }
-
-            if (brojBodova) {
-                brojBodova.addEventListener('input', izracunajOcenu);
-            }
-            if (konacnaOcena) {
-                konacnaOcena.addEventListener('change', function () {
-                    konacnaOcenaSlovima.value = konacnaOcena.value;
-                });
-            }
-        });
-    </script>
-    <script type="text/javascript" src="{{"/"}}js/dateMask.js"></script>
 @endsection

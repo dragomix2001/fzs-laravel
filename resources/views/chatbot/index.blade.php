@@ -30,7 +30,9 @@
                     </div>
                     
                     <div class="chat-input p-3 border-t border-secondary-200">
-                        <form id="chatForm" class="flex gap-2">
+                        <form id="chatForm" class="flex gap-2"
+                              data-chat-url="{{ route('chatbot.chat') }}"
+                              data-clear-url="{{ route('chatbot.clear') }}">
                             @csrf
                             <input type="text" 
                                    id="messageInput" 
@@ -40,7 +42,7 @@
                             <x-button variant="primary" size="md" type="submit">
                                 <i class="fas fa-paper-plane"></i>
                             </x-button>
-                            <x-button variant="primary" size="md" type="submit">
+                            <x-button variant="primary" size="md" type="button" id="clearHistory">
                                 <i class="fas fa-trash"></i>
                             </x-button>
                         </form>
@@ -148,134 +150,5 @@
 }
 </style>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const chatForm = document.getElementById('chatForm');
-    const messageInput = document.getElementById('messageInput');
-    const chatMessages = document.getElementById('chatMessages');
-    const clearHistoryBtn = document.getElementById('clearHistory');
-    const quickQuestionBtns = document.querySelectorAll('.quick-question');
-    
-    function scrollToBottom() {
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-    }
-    
-    function addMessage(content, isUser = false) {
-        const messageDiv = document.createElement('div');
-        messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'} mb-3`;
-        const avatarIcon = isUser ? 'fa-user' : 'fa-robot';
-        const avatarBg = isUser ? 'bg-secondary' : 'bg-primary';
-        messageDiv.innerHTML = `
-            <div class="flex">
-                <div class="avatar ${avatarBg} text-white rounded-full flex items-center justify-center mr-2 shrink-0" style="width: 40px; height: 40px;">
-                    <i class="fas ${avatarIcon}"></i>
-                </div>
-                <div class="message-content ${isUser ? 'bg-primary text-white' : 'bg-white'} p-3 rounded-lg shadow-sm" style="max-width: 80%;">
-                    <p class="mb-0 text-sm">${content}</p>
-                </div>
-            </div>
-        `;
-        chatMessages.appendChild(messageDiv);
-        scrollToBottom();
-    }
-    
-    function showTypingIndicator() {
-        const typingDiv = document.createElement('div');
-        typingDiv.id = 'typingIndicator';
-        typingDiv.className = 'message bot-message mb-3';
-        typingDiv.innerHTML = `
-            <div class="flex">
-                <div class="avatar bg-primary text-white rounded-full flex items-center justify-center mr-2 shrink-0" style="width: 40px; height: 40px;">
-                    <i class="fas fa-robot"></i>
-                </div>
-                <div class="message-content bg-white p-3 rounded-lg shadow-sm">
-                    <div class="typing-indicator">
-                        <span></span><span></span><span></span>
-                    </div>
-                </div>
-            </div>
-        `;
-        chatMessages.appendChild(typingDiv);
-        scrollToBottom();
-    }
-    
-    function removeTypingIndicator() {
-        const indicator = document.getElementById('typingIndicator');
-        if (indicator) indicator.remove();
-    }
-    
-    async function sendMessage(message) {
-        if (!message.trim()) return;
-        addMessage(message, true);
-        messageInput.value = '';
-        showTypingIndicator();
-        try {
-            const response = await fetch('{{ route("chatbot.chat") }}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                },
-                body: JSON.stringify({ message: message }),
-            });
-            const data = await response.json();
-            removeTypingIndicator();
-            if (data.success) addMessage(data.message, false);
-            else addMessage('Извините, дошло је до грешке. Молимо покушајте поново.', false);
-        } catch (error) {
-            console.error('Error:', error);
-            removeTypingIndicator();
-            addMessage('Извините, дошло је до грешке. Молимо покушајте поново.', false);
-        }
-    }
-    
-    chatForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-        const message = messageInput.value.trim();
-        if (message) sendMessage(message);
-    });
-    
-    messageInput.addEventListener('keypress', function(e) {
-        if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            const message = messageInput.value.trim();
-            if (message) sendMessage(message);
-        }
-    });
-    
-    quickQuestionBtns.forEach(btn => {
-        btn.addEventListener('click', function() {
-            sendMessage(this.getAttribute('data-question'));
-        });
-    });
-    
-    clearHistoryBtn.addEventListener('click', async function() {
-        if (confirm('Да ли сте сигурни да желите да обришете историју разговора?')) {
-            try {
-                const response = await fetch('{{ route("chatbot.clear") }}', {
-                    method: 'POST',
-                    headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content') },
-                });
-                const data = await response.json();
-                if (data.success) {
-                    chatMessages.innerHTML = `
-                        <div class="message bot-message mb-3">
-                            <div class="flex">
-                                <div class="avatar bg-primary text-white rounded-full flex items-center justify-center mr-2 shrink-0" style="width: 40px; height: 40px;">
-                                    <i class="fas fa-robot"></i>
-                                </div>
-                                <div class="message-content bg-white p-3 rounded-lg shadow-sm" style="max-width: 80%;">
-                                    <p class="mb-0 text-sm text-secondary-700">Историја разговора је обрисана. Како могу да вам помогнем?</p>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }
-            } catch (error) { console.error('Error:', error); }
-        }
-    });
-    
-    scrollToBottom();
-});
-</script>
+
 @endsection

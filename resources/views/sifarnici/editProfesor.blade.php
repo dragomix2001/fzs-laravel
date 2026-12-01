@@ -34,17 +34,6 @@
         </form>
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const status = document.querySelector('#status_id');
-            const selectedStatus = document.querySelector('#statusHidden');
 
-            if (status && selectedStatus) {
-                status.value = selectedStatus.value;
-            }
-
-            window.initializeDataTable('#tabela');
-        });
-    </script>
 
 @endsection

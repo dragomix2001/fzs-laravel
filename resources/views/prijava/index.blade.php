@@ -99,7 +99,7 @@
             <hr class="my-4 border-secondary-200">
 
             <div class="overflow-x-auto">
-                <table id="tabela" class="w-full text-sm text-left">
+                <table id="tabela" class="w-full text-sm text-left" data-datatable>
                     <thead>
                     <tr>
                         <th>Кандидат</th>
@@ -122,7 +122,7 @@
                             <td data-order="{{$prijava->datum->timestamp}}">{{$prijava->datum->format('d.m.Y')}}</td>
                             <td>
                                 <a href="{{"/"}}prijava/delete/{{ $prijava->id }}?prijava=student"
-                                   onclick="return confirm('Да ли сте сигурни да желите да обришете ову пријаву?');"
+                                   data-confirm="Да ли сте сигурни да желите да обришете ову пријаву?"
                                    class="inline-flex items-center px-3 py-1.5 bg-danger-600 text-white text-sm font-medium rounded-lg hover:bg-danger-700 transition-colors">
                                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
@@ -179,7 +179,7 @@
                                             </svg>
                                         </a>
                                         <a href="{{"/"}}deleteDiplomskiTema/{{ $kandidat->id }}/delete"
-                                           onclick="return confirm('Да ли сте сигурни да желите да обришете?');"
+                                           data-confirm="Да ли сте сигурни да желите да обришете?"
                                            class="inline-flex items-center p-2 bg-danger-600 text-white rounded-lg hover:bg-danger-700 transition-colors" title="Брисање">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
@@ -211,7 +211,7 @@
                                             </svg>
                                         </a>
                                         <a href="{{"/"}}deleteDiplomskiOdbrana/{{ $kandidat->id }}/delete"
-                                           onclick="return confirm('Да ли сте сигурни да желите да обришете?');"
+                                           data-confirm="Да ли сте сигурни да желите да обришете?"
                                            class="inline-flex items-center p-2 bg-danger-600 text-white rounded-lg hover:bg-danger-700 transition-colors" title="Брисање">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
@@ -241,7 +241,7 @@
                                             </svg>
                                         </a>
                                         <a href="{{"/"}}deleteDiplomskiPolaganje/{{ $kandidat->id }}/delete"
-                                           onclick="return confirm('Да ли сте сигурни да желите да обришете?');"
+                                           data-confirm="Да ли сте сигурни да желите да обришете?"
                                            class="inline-flex items-center p-2 bg-danger-600 text-white rounded-lg hover:bg-danger-700 transition-colors" title="Брисање">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
@@ -309,7 +309,7 @@
                     <h3 class="text-lg font-semibold">Положени испити</h3>
                 </x-slot:header>
                 <div class="overflow-x-auto">
-                    <table id="tabela2" class="w-full text-sm text-left">
+                    <table id="tabela2" class="w-full text-sm text-left" data-datatable>
                         <thead>
                         <tr>
                             <th>Предмет</th>
@@ -327,10 +327,10 @@
                                 <td>
                                     <div class="inline-flex gap-2">
                                         <a href="{{"/"}}ispit/delete/{{ $ispit->id }}?brisiZapisnik=0"
-                                           onclick="return confirm('Ова акција брише само оцену и враћа испит у почетно стање на записнику. Да ли сте сигурни да желите да наставите?');"
+                                           data-confirm="Ова акција брише само оцену и враћа испит у почетно стање на записнику. Да ли сте сигурни да желите да наставите?"
                                            class="inline-flex items-center px-3 py-1.5 bg-danger-600 text-white text-sm font-medium rounded-lg hover:bg-danger-700 transition-colors">Бриши оцену</a>
                                         <a href="{{"/"}}ispit/delete/{{ $ispit->id }}?brisiZapisnik=1"
-                                           onclick="return confirm('Ова акција брише оцену и упис студента на записнику. Да ли сте сигурни да желите да наставите?');"
+                                           data-confirm="Ова акција брише оцену и упис студента на записнику. Да ли сте сигурни да желите да наставите?"
                                            class="inline-flex items-center px-3 py-1.5 bg-danger-600 text-white text-sm font-medium rounded-lg hover:bg-danger-700 transition-colors">Бриши оцену и записник</a>
                                     </div>
                                 </td>
@@ -343,5 +343,4 @@
         @endif
     </div>
 
-    <script type="text/javascript" src="{{ URL::asset('/js/tabela.js') }}"></script>
 @endsection

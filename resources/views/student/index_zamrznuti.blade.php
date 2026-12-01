@@ -52,7 +52,7 @@
         </div>
         <form id="formaKandidatiOdabir" action="" method="post">
             {{ csrf_field() }}
-            <x-table id="tabela">
+            <x-table id="tabela" data-datatable>
                 <thead>
                 <tr>
                     <th>Одабир</th>
@@ -78,7 +78,7 @@
                                 <i class="fas fa-edit"></i>
                             </x-button>
                             <x-button variant="danger" size="xs" href="/student/{{ $kandidat->id }}/delete" title="Брисање"
-                               onclick="return confirm('Да ли сте сигурни да желите да обришете податке овог студента?');">
+                               data-confirm="Да ли сте сигурни да желите да обришете податке овог студента?">
                                 <i class="fas fa-trash"></i>
                             </x-button>
                             <x-button variant="primary" size="xs" href="/student/{{ $kandidat->id }}/upis">
@@ -100,18 +100,5 @@
         <br>
         <hr class="my-4 border-secondary-200">
     </div>
-    <script type="text/javascript" src="{{ URL::asset('/js/tabela.js') }}"></script>
-    <script>
-        var forma = document.getElementById('formaKandidatiOdabir');
 
-        document.getElementById('masovnaUplata').addEventListener('click', function () {
-            forma.action = "{{"/"}}student/masovnaUplata";
-            forma.requestSubmit();
-        });
-
-        document.getElementById('masovniUpis').addEventListener('click', function () {
-            forma.action = "{{"/"}}student/masovniUpis";
-            forma.requestSubmit();
-        });
-    </script>
 @endsection

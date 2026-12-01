@@ -12,7 +12,7 @@
             </x-alert>
         @endif
 
-        <form role="form" method="post" action="{{ url('/kandidat') }}" enctype="multipart/form-data" class="space-y-6">
+        <form role="form" method="post" action="{{ url('/kandidat') }}" enctype="multipart/form-data" class="space-y-6" data-prevent-enter>
             @csrf
             <input type="hidden" name="page" value="1"/>
 
@@ -106,8 +106,4 @@
         </form>
     </div>
 
-    @push('scripts')
-    <script src="{{"/"}}js/kandidat-create-part-1.js"></script>
-    <script src="{{"/"}}js/dateMask.js"></script>
-    @endpush
 @endsection

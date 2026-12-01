@@ -73,7 +73,7 @@
                             <form action="{{ route('raspored.destroy', $r->id) }}" method="POST" class="inline-block">
                                 @csrf
                                 @method('DELETE')
-                                <x-button variant="danger" size="xs" type="submit" onclick="return confirm('Да ли сте сигурни?')">Обриши</x-button>
+                                <x-button variant="danger" size="xs" type="submit" data-confirm="Да ли сте сигурни?">Обриши</x-button>
                             </form>
                         </div>
                     </td>

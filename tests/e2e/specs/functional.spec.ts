@@ -299,7 +299,7 @@ test.describe('Functional application flows', () => {
 
     try {
       await page.goto(`/zapisnik/pregled/${zapisnikId}`);
-      const openModalButton = page.locator('button[onclick="openModal(\'myModal\')"]');
+      const openModalButton = page.locator('button[data-modal-open="myModal"]');
       await expect(openModalButton).toBeVisible();
       await openModalButton.click();
       await expect(page.locator('#myModal')).toBeVisible();
@@ -329,7 +329,7 @@ test.describe('Functional application flows', () => {
 
     try {
       await page.goto(`/zapisnik/pregled/${zapisnikId}`);
-      await page.locator('button[onclick="openModal(\'myModal\')"]').click();
+      await page.locator('button[data-modal-open="myModal"]').click();
       const candidate = page.locator('#addStudentList option:not([value="0"])').first();
       const candidateId = await candidate.getAttribute('value');
       await candidate.evaluate((option) => {
@@ -369,7 +369,7 @@ test.describe('Responsive functional flows', () => {
 
     try {
       await page.goto(`/zapisnik/pregled/${zapisnikId}`);
-      const openModalButton = page.locator('button[onclick="openModal(\'myModal\')"]');
+      const openModalButton = page.locator('button[data-modal-open="myModal"]');
       await expect(openModalButton).toBeVisible();
       await openModalButton.click();
 

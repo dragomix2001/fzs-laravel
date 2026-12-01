@@ -5,8 +5,8 @@
 
     <div class="border-b border-secondary-200">
         <nav class="flex gap-4">
-            <a href="#pdfTab" id="tab-pdf" class="px-4 py-2 text-sm font-medium text-primary-600 border-b-2 border-primary-600" onclick="switchTab('pdf')">PDF</a>
-            <a href="#excelTab" id="tab-excel" class="px-4 py-2 text-sm font-medium text-secondary-500 hover:text-secondary-700 border-b-2 border-transparent" onclick="switchTab('excel')">Excel</a>
+            <a href="#pdfTab" id="tab-pdf" class="px-4 py-2 text-sm font-medium text-primary-600 border-b-2 border-primary-600" data-switch-tab="pdf">PDF</a>
+            <a href="#excelTab" id="tab-excel" class="px-4 py-2 text-sm font-medium text-secondary-500 hover:text-secondary-700 border-b-2 border-transparent" data-switch-tab="excel">Excel</a>
         </nav>
     </div>
 
@@ -255,26 +255,7 @@
             </form>
         </div>
     </div>
-    <script type="text/javascript" src="{{"/"}}js/dateMask.js"></script>
 
-    <script>
-        function switchTab(tab) {
-            document.getElementById('pdfTab').classList.toggle('hidden', tab !== 'pdf');
-            document.getElementById('excelTab').classList.toggle('hidden', tab !== 'excel');
-            document.getElementById('tab-pdf').classList.toggle('border-primary-600', tab === 'pdf');
-            document.getElementById('tab-pdf').classList.toggle('border-transparent', tab !== 'pdf');
-            document.getElementById('tab-pdf').classList.toggle('text-primary-600', tab === 'pdf');
-            document.getElementById('tab-pdf').classList.toggle('text-secondary-500', tab !== 'pdf');
-            document.getElementById('tab-excel').classList.toggle('border-primary-600', tab === 'excel');
-            document.getElementById('tab-excel').classList.toggle('border-transparent', tab !== 'excel');
-            document.getElementById('tab-excel').classList.toggle('text-primary-600', tab === 'excel');
-            document.getElementById('tab-excel').classList.toggle('text-secondary-500', tab !== 'excel');
-        }
 
-        // Activate PDF tab by default
-        document.addEventListener('DOMContentLoaded', function() {
-            switchTab('pdf');
-        });
-    </script>
 
 @endsection

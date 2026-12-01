@@ -27,7 +27,7 @@
                             <form class="inline-block" action="tipPrijave/{{$tip->id}}/edit">
                                 <x-button variant="primary" size="sm">Измени</x-button>
                             </form>
-                            <form class="inline-block" onsubmit="return confirm('Да ли сте сигурни да желите да обришете податке?');" action="tipPrijave/{{$tip->id}}/delete">
+                            <form class="inline-block" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="tipPrijave/{{$tip->id}}/delete">
                                 <x-button variant="danger" size="sm">Обриши</x-button>
                             </form>
                         </div>
@@ -37,6 +37,5 @@
         </x-table>
     </div>
 
-    <script type="text/javascript" src="{{ URL::asset('/js/tabela.js') }}"></script>
 
 @endsection

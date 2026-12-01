@@ -122,7 +122,7 @@
                                         <span class="fa fa-edit"></span>
                                     </x-button>
                                     <x-button variant="danger" size="xs" href="/skolarina/arhiva/{{ $item->id }}"
-                                       onclick="return confirm('Да ли сте сигурни да желите да обришете податке?');"
+                                       data-confirm="Да ли сте сигурни да желите да обришете податке?"
                                        title="Брисање">
                                         <span class="fa fa-trash"></span>
                                     </x-button>
@@ -137,5 +137,4 @@
     </div>
     <br>
     <br>
-    <script type="text/javascript" src="{{ URL::asset('/js/tabela.js') }}"></script>
 @endsection

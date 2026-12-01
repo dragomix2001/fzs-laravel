@@ -1,20 +1,15 @@
 @extends('layouts.layout')
 @section('page_heading','Записник о полагању испита')
 @section('section')
-    <style>
-        .ui-autocomplete {
-            z-index: 2147483647 !important;
-        }
-    </style>
-    <div class="col-span-10">
+    <div class="col-span-10" data-prevent-enter>
         {{--Modal za dodavanje studenata POCETAK--}}
         <div id="myModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="myModalLabel">
             <div class="flex items-center justify-center min-h-screen px-4">
-                <div class="fixed inset-0 bg-black opacity-50" onclick="closeModal('myModal')"></div>
+                <div class="fixed inset-0 bg-black opacity-50" data-modal-close="myModal"></div>
                 <div class="relative bg-white rounded-lg shadow-xl w-full max-w-2xl z-10">
                     <div class="flex items-center justify-between px-6 py-4 border-b border-secondary-200">
                         <h4 class="text-lg font-semibold text-secondary-800">Додавање студената</h4>
-                        <button type="button" class="text-secondary-400 hover:text-secondary-600 text-xl leading-none" onclick="closeModal('myModal')">&times;</button>
+                        <button type="button" class="text-secondary-400 hover:text-secondary-600 text-xl leading-none" data-modal-close="myModal">&times;</button>
                     </div>
                     <div class="px-6 py-4">
                         <form action="{{"/"}}zapisnik/pregled/dodajStudenta" method="post">
@@ -50,7 +45,7 @@
                                 </tbody>
                             </x-table>
                             <div class="flex gap-2 mt-4">
-                                <button type="button" class="px-4 py-2 bg-secondary-100 hover:bg-secondary-200 text-secondary-700 text-sm font-medium rounded-lg transition-colors" onclick="closeModal('myModal')">Затвори</button>
+                                <button type="button" class="px-4 py-2 bg-secondary-100 hover:bg-secondary-200 text-secondary-700 text-sm font-medium rounded-lg transition-colors" data-modal-close="myModal">Затвори</button>
                                 <input type="submit" class="px-4 py-2 bg-success-600 hover:bg-success-500 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer" value="Додај">
                             </div>
                         </form>
@@ -62,11 +57,11 @@
         {{--Modal za izmenu podataka POCETAK--}}
         <div id="myModal2" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="myModalLabel">
             <div class="flex items-center justify-center min-h-screen px-4">
-                <div class="fixed inset-0 bg-black opacity-50" onclick="closeModal('myModal2')"></div>
+                <div class="fixed inset-0 bg-black opacity-50" data-modal-close="myModal2"></div>
                 <div class="relative bg-white rounded-lg shadow-xl w-full max-w-2xl z-10">
                     <div class="flex items-center justify-between px-6 py-4 border-b border-secondary-200">
                         <h4 class="text-lg font-semibold text-secondary-800">Измена</h4>
-                        <button type="button" class="text-secondary-400 hover:text-secondary-600 text-xl leading-none" onclick="closeModal('myModal2')">&times;</button>
+                        <button type="button" class="text-secondary-400 hover:text-secondary-600 text-xl leading-none" data-modal-close="myModal2">&times;</button>
                     </div>
                     <div class="px-6 py-4">
                         <form action="{{"/"}}zapisnik/pregled/izmeniPodatke" method="post">
@@ -167,7 +162,7 @@
                 </form>
             </div>
             <div class="md:col-span-2 mt-4">
-                <button type="button" name="edit" class="w-full px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white text-sm font-medium rounded-lg transition-colors" onclick="openModal('myModal2')">
+                <button type="button" name="edit" class="w-full px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white text-sm font-medium rounded-lg transition-colors" data-modal-open="myModal2">
                     <i class="fa fa-pencil-square-o mr-2"></i> Измени време/учионицу
                 </button>
             </div>
@@ -255,7 +250,7 @@
                             </td>
                             <td>
                                 <x-button variant="danger" size="sm" href="/zapisnik/pregled/{{ $zapisnik->id }}/{{ $ispit->kandidat?->id }}/delete"
-                                   onclick="return confirm('Да ли сте сигурни да желите да обришете овог студента?');">
+                                   data-confirm="Да ли сте сигурни да желите да обришете овог студента?">
                                     <div title="Брисање">
                                         <span class="fa fa-trash"></span>
                                     </div>
@@ -274,7 +269,7 @@
                         </x-button>
                     </div>
                     <div class="md:col-span-2">
-                        <x-button variant="primary" size="lg" type="button" onclick="openModal('myModal')">
+                        <x-button variant="primary" size="lg" type="button" data-modal-open="myModal">
                             <span class="fa fa-plus mr-2"></span> Додај студента
                         </x-button>
                     </div>
@@ -284,82 +279,5 @@
         <br>
         <br>
     </div>
-    <script>
-        function openModal(id) {
-            document.getElementById(id).classList.remove('hidden');
-        }
 
-        function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
-        }
-
-        const scoreInputs = document.querySelectorAll('.brojBodova');
-        const gradeForScore = (score) => {
-            if (score === 0) return 0;
-            if (score <= 50) return 5;
-            if (score <= 60) return 6;
-            if (score <= 70) return 7;
-            if (score <= 80) return 8;
-            if (score <= 90) return 9;
-            if (score <= 100) return 10;
-            return 0;
-        };
-
-        scoreInputs.forEach((input) => {
-            input.addEventListener('input', () => {
-                const index = input.dataset.index;
-                const grade = gradeForScore(Number(input.value));
-                document.querySelectorAll('.konacnaOcena, .konacnaOcenaSlovima').forEach((field) => {
-                    if (field.dataset.index === index) field.value = grade;
-                });
-                document.querySelectorAll('.statusIspita').forEach((field) => {
-                    if (field.dataset.index === index) field.value = grade > 5 ? 1 : 2;
-                });
-            });
-        });
-
-        document.querySelectorAll('.konacnaOcena').forEach((input) => {
-            input.addEventListener('change', () => {
-                document.querySelectorAll('.konacnaOcenaSlovima').forEach((field) => {
-                    if (field.dataset.index === input.dataset.index) field.value = input.value;
-                });
-            });
-        });
-
-        const studentSelect = document.getElementById('addStudentList');
-        document.getElementById('addStudentButton').addEventListener('click', addStudentToList);
-        studentSelect.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter') {
-                event.preventDefault();
-                addStudentToList();
-            }
-        });
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' && event.target.tagName !== 'TEXTAREA' && event.target.tagName !== 'BUTTON') {
-                event.preventDefault();
-            }
-        });
-
-        async function addStudentToList(event) {
-            event?.preventDefault();
-            const studentId = Number(studentSelect.value);
-            if (!Number.isInteger(studentId) || studentId < 1) {
-                alert('Молимо изаберите студента из листе!');
-                return;
-            }
-
-            try {
-                const html = await window.request('{{"/"}}prijava/vratiKandidataPoBroju', {
-                    method: 'POST',
-                    data: { id: studentId },
-                    responseType: 'text',
-                });
-                document.getElementById('addStudentTableBody').insertAdjacentHTML('beforeend', html);
-                studentSelect.value = '0';
-            } catch (error) {
-                alert(error.message);
-            }
-        }
-
-    </script>
 @endsection

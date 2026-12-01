@@ -29,7 +29,7 @@
                             <form action="predmet/{{$predmet->id}}/editProgram" class="inline">
                                 <x-button variant="success" size="sm">Додај програм</x-button>
                             </form>
-                            <form onsubmit="return confirm('Да ли сте сигурни да желите да обришете податке?');" action="predmet/{{$predmet->id}}/delete" class="inline">
+                            <form data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="predmet/{{$predmet->id}}/delete" class="inline">
                                 <x-button variant="danger" size="sm">Обриши</x-button>
                             </form>
                         </div>
@@ -40,6 +40,5 @@
         </x-table>
     </div>
 
-    <script type="text/javascript" src="{{ URL::asset('/js/tabela.js') }}"></script>
 
 @endsection

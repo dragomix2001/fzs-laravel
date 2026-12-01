@@ -7,9 +7,6 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Факултет за спорт')</title>
     
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     
     @stack('styles')
@@ -268,7 +265,7 @@
         <aside class="sidebar" id="sidebar" :class="{ 'show': sidebarOpen }">
             <ul class="sidebar-menu" id="side-menu">
                 <li class="{{ Request::is('*kandidat*') || Request::is('*kandidat-dokumentacija*') ? 'submenu-parent-active' : '' }}">
-                    <a href="#" onclick="toggleSubmenu(event, 'kandidatSubmenu')">
+                    <a href="#" data-submenu-toggle="kandidatSubmenu">
                         <i class="fas fa-user"></i>
                         <span>Кандидати</span>
                         <i class="fas fa-chevron-down arrow"></i>
@@ -283,7 +280,7 @@
                 </li>
                 
                 <li class="{{ Request::is('*master*') ? 'submenu-parent-active' : '' }}">
-                    <a href="#" onclick="toggleSubmenu(event, 'masterSubmenu')">
+                    <a href="#" data-submenu-toggle="masterSubmenu">
                         <i class="fas fa-book"></i>
                         <span>Мастер кандидати</span>
                         <i class="fas fa-chevron-down arrow"></i>
@@ -295,7 +292,7 @@
                 </li>
                 
                 <li class="{{ Request::is('*student*') ? 'submenu-parent-active' : '' }}">
-                    <a href="#" onclick="toggleSubmenu(event, 'studentiSubmenu')">
+                    <a href="#" data-submenu-toggle="studentiSubmenu">
                         <i class="fas fa-graduation-cap"></i>
                         <span>Активни студенти</span>
                         <i class="fas fa-chevron-down arrow"></i>
@@ -311,7 +308,7 @@
                 </li>
                 
                 <li class="{{ Request::is('*kalendar*') || Request::is('*predmeti*') || Request::is('*zapisnik*') ? 'submenu-parent-active' : '' }}">
-                    <a href="#" onclick="toggleSubmenu(event, 'ispitiSubmenu')">
+                    <a href="#" data-submenu-toggle="ispitiSubmenu">
                         <i class="fas fa-calendar"></i>
                         <span>Испити</span>
                         <i class="fas fa-chevron-down arrow"></i>
@@ -324,7 +321,7 @@
                 </li>
                 
                 <li class="{{ Request::is('*tipStudija*') || Request::is('*studijskiProgram*') || Request::is('*godinaStudija*') || Request::is('*statusStudiranja*') || Request::is('*semestar*') || Request::is('*ispitniRok*') || Request::is('*oblikNastave*') || Request::is('*tipPredmeta*') || Request::is('*bodovanje*') || Request::is('*statusKandidata*') || Request::is('*statusIspita*') || Request::is('*statusProfesora*') || Request::is('*tipPrijave*') ? 'submenu-parent-active' : '' }}">
-                    <a href="#" onclick="toggleSubmenu(event, 'adminSifarniciSubmenu')">
+                    <a href="#" data-submenu-toggle="adminSifarniciSubmenu">
                         <i class="fas fa-cogs"></i>
                         <span>Админ шифарници</span>
                         <i class="fas fa-chevron-down arrow"></i>
@@ -347,7 +344,7 @@
                 </li>
                 
                 <li class="{{ Request::is('sport*') || Request::is('predmet') || Request::is('predmet/*') || Request::is('profesor*') || Request::is('krsnaSlava*') || Request::is('region*') || Request::is('opstina*') ? 'submenu-parent-active' : '' }}">
-                    <a href="#" onclick="toggleSubmenu(event, 'sifarniciSubmenu')">
+                    <a href="#" data-submenu-toggle="sifarniciSubmenu">
                         <i class="fas fa-list"></i>
                         <span>Шифарници</span>
                         <i class="fas fa-chevron-down arrow"></i>
@@ -363,7 +360,7 @@
                 </li>
                 
                 <li class="{{ Request::is('*prisustvo*') || Request::is('*aktivnost*') || Request::is('*raspored*') ? 'submenu-parent-active' : '' }}">
-                    <a href="#" onclick="toggleSubmenu(event, 'nastavaSubmenu')">
+                    <a href="#" data-submenu-toggle="nastavaSubmenu">
                         <i class="fas fa-chalkboard-teacher"></i>
                         <span>Настава</span>
                         <i class="fas fa-chevron-down arrow"></i>
@@ -376,7 +373,7 @@
                 </li>
                 
                 <li class="{{ Request::is('*obavestenja*') || Request::is('*moja-obavestenja*') ? 'submenu-parent-active' : '' }}">
-                    <a href="#" onclick="toggleSubmenu(event, 'komunikacijaSubmenu')">
+                    <a href="#" data-submenu-toggle="komunikacijaSubmenu">
                         <i class="fas fa-bullhorn"></i>
                         <span>Комуникација</span>
                         <i class="fas fa-chevron-down arrow"></i>
@@ -388,7 +385,7 @@
                 </li>
                 
                 <li class="{{ Request::is('*chatbot*') || Request::is('*prediction*') || Request::is('*dashboard*') || Request::is('audit-logs*') ? 'submenu-parent-active' : '' }}">
-                    <a href="#" onclick="toggleSubmenu(event, 'analitikaSubmenu')">
+                    <a href="#" data-submenu-toggle="analitikaSubmenu">
                         <i class="fas fa-chart-pie"></i>
                         <span>Аналитика и AI</span>
                         <i class="fas fa-chevron-down arrow"></i>
@@ -438,7 +435,7 @@
                             <div x-show="open" style="display: none;" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 border border-secondary-200">
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
-                                    <a class="block px-4 py-2 text-sm text-secondary-700 hover:bg-secondary-50" href="#" onclick="event.preventDefault(); this.closest('form').submit();"><i class="fas fa-sign-out-alt mr-2"></i>Одјава</a>
+                                    <button type="submit" class="block w-full text-left px-4 py-2 text-sm text-secondary-700 hover:bg-secondary-50"><i class="fas fa-sign-out-alt mr-2"></i>Одјава</button>
                                 </form>
                             </div>
                         </div>
@@ -456,41 +453,6 @@
     </div>
 
     @include('partials.toast')
-    @include('partials.ajax-loader')
     @stack('scripts')
-    
-    <script>
-        function toggleSubmenu(event, submenuId) {
-            event.preventDefault();
-            var submenu = document.getElementById(submenuId);
-            var parentLi = submenu.parentElement;
-            submenu.classList.toggle('show');
-            parentLi.classList.toggle('open');
-        }
-
-        const themeToggle = document.getElementById('themeToggle');
-        const themeIcon = document.getElementById('themeIcon');
-        const savedTheme = localStorage.getItem('theme');
-        
-        if (savedTheme === 'dark') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-            themeIcon.classList.remove('fa-moon');
-            themeIcon.classList.add('fa-sun');
-        }
-        
-        themeToggle.addEventListener('click', function() {
-            const currentTheme = document.documentElement.getAttribute('data-theme');
-            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', newTheme);
-            localStorage.setItem('theme', newTheme);
-            if (newTheme === 'dark') {
-                themeIcon.classList.remove('fa-moon');
-                themeIcon.classList.add('fa-sun');
-            } else {
-                themeIcon.classList.remove('fa-sun');
-                themeIcon.classList.add('fa-moon');
-            }
-        });
-    </script>
 </body>
 </html>

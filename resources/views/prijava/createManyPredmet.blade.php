@@ -18,7 +18,7 @@
             <x-slot:header>
                 <h3 class="text-lg font-semibold">Пријава за полагање испита</h3>
             </x-slot:header>
-            <form id="formaKandidatiOdabir" action="{{"/"}}prijava/predmetVise" method="post">
+            <form id="formaKandidatiOdabir" action="{{"/"}}prijava/predmetVise" method="post" data-prevent-enter>
                 {{ csrf_field() }}
 
                 <input type="hidden" name="predmet_id" id="predmet_id_hidden" value="{{ $predmet->id }}">
@@ -94,55 +94,5 @@
         </x-card>
     </div>
 
-    <script>
-        const studenti = @json($kandidatiJson);
-        const studentSearch = document.getElementById('studentSearch');
-        const studentId = document.getElementById('addStudentList');
-        const studentOptions = document.getElementById('studentSearchOptions');
-
-        studenti.forEach((student) => {
-            const option = document.createElement('option');
-            option.value = student.label;
-            studentOptions.append(option);
-        });
-
-        studentSearch.addEventListener('input', () => {
-            const selectedStudent = studenti.find((student) => student.label === studentSearch.value);
-            studentId.value = selectedStudent?.value ?? '';
-        });
-
-        document.getElementById('addStudentButton').addEventListener('click', addStudentToList);
-        studentSearch.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' && studentId.value) {
-                event.preventDefault();
-                addStudentToList(event);
-            }
-        });
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' && event.target.tagName !== 'TEXTAREA' && event.target.tagName !== 'BUTTON') {
-                event.preventDefault();
-            }
-        });
-
-        async function addStudentToList(event) {
-            event.preventDefault();
-            if (!studentId.value) {
-                alert('Молимо изаберите студента из листе!');
-                return;
-            }
-
-            try {
-                const html = await window.request('{{"/"}}prijava/vratiKandidataPoBroju', {
-                    method: 'POST',
-                    data: { id: studentId.value },
-                    responseType: 'text',
-                });
-                document.getElementById('addStudentTableBody').insertAdjacentHTML('beforeend', html);
-                studentSearch.value = '';
-                studentId.value = '';
-            } catch (error) {
-                alert(error.message);
-            }
-        }
-    </script>
+    <script id="student-search-data" type="application/json">@json($kandidatiJson)</script>
 @endsection

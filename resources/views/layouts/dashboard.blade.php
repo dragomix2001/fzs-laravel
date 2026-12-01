@@ -273,19 +273,4 @@
     </div>
 </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const toggleBtn = document.getElementById('sidebarToggle');
-    const sidebar = document.getElementById('sidebar');
-    
-    if (toggleBtn && sidebar) {
-        toggleBtn.addEventListener('click', function() {
-            sidebar.classList.toggle('hidden');
-            sidebar.classList.toggle('block');
-            sidebar.classList.toggle('fixed');
-            sidebar.classList.toggle('z-50');
-        });
-    }
-});
-</script>
 @stop

@@ -24,25 +24,6 @@
         </form>
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            for (const [selectId, hiddenId] of [
-                ['#tipStudija_id', '#tipStudijaHidden'],
-                ['#studijskiProgram_id', '#studijskiProgramHidden'],
-                ['#godinaStudija_id', '#godinaStudijaHidden'],
-                ['#tipPredmeta_id', '#tipPredmetaHidden'],
-            ]) {
-                const select = document.querySelector(selectId);
-                const selectedValue = document.querySelector(hiddenId);
 
-                if (select && selectedValue) {
-                    select.value = selectedValue.value;
-                }
-            }
-
-            window.initializeDataTable('#tabela');
-        });
-
-    </script>
 
 @endsection

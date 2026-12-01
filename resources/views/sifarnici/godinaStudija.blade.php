@@ -30,7 +30,7 @@
                             <form class="inline-block" action="godinaStudija/{{$godinaStudija->id}}/edit">
                                 <x-button variant="primary" size="sm" type="submit">Измени</x-button>
                             </form>
-                            <form class="inline-block" onsubmit="return confirm('Да ли сте сигурни да желите да обришете податке?');" action="godinaStudija/{{$godinaStudija->id}}/delete">
+                            <form class="inline-block" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="godinaStudija/{{$godinaStudija->id}}/delete">
                                 <x-button variant="danger" size="sm" type="submit">Обриши</x-button>
                             </form>
                         </div>
@@ -41,6 +41,5 @@
         </x-table>
     </div>
 
-    <script type="text/javascript" src="{{ URL::asset('/js/tabela.js') }}"></script>
 
 @endsection

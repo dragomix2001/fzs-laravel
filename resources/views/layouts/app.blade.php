@@ -7,16 +7,7 @@
 
     <title>Факултет за спорт</title>
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lato:100,300,400,700">
-
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-    <style>
-        body {
-            font-family: 'Lato';
-        }
-    </style>
 </head>
 <body id="app-layout" class="bg-secondary-100 font-sans text-secondary-900 leading-normal">
     <nav x-data="{ open: false }" class="bg-white border-b border-secondary-200 shadow-sm">
@@ -54,7 +45,7 @@
                                  role="menu" aria-orientation="vertical" aria-labelledby="user-menu" style="display: none;">
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
-                                    <a href="#" onclick="event.preventDefault(); this.closest('form').submit();" class="block px-4 py-2 text-sm text-secondary-700 hover:bg-secondary-100" role="menuitem"><i class="fas fa-sign-out-alt mr-2"></i>Одјава</a>
+                                    <button type="submit" class="block w-full text-left px-4 py-2 text-sm text-secondary-700 hover:bg-secondary-100" role="menuitem"><i class="fas fa-sign-out-alt mr-2"></i>Одјава</button>
                                 </form>
                             </div>
                         </div>
@@ -84,7 +75,7 @@
                         <div class="mt-3 space-y-1">
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
-                                <a href="#" onclick="event.preventDefault(); this.closest('form').submit();" class="block px-4 py-2 text-base font-medium text-secondary-500 hover:text-secondary-800 hover:bg-secondary-100 focus:outline-none focus:text-secondary-800 focus:bg-secondary-100 transition duration-150 ease-in-out">Одјава</a>
+                                <button type="submit" class="block w-full text-left px-4 py-2 text-base font-medium text-secondary-500 hover:text-secondary-800 hover:bg-secondary-100 focus:outline-none focus:text-secondary-800 focus:bg-secondary-100 transition duration-150 ease-in-out">Одјава</button>
                             </form>
                         </div>
                     </div>

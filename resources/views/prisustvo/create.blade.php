@@ -9,7 +9,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
                 <label class="block text-sm font-medium text-secondary-700 mb-1">Предмет</label>
-                <select name="predmet" class="mt-1 block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm" onchange="this.form.submit()">
+                <select name="predmet" class="mt-1 block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm" data-submit-on-change>
                     <option value="">-- Изаберите предмет --</option>
                     @foreach($predmeti as $predmet)
                         <option value="{{ $predmet->id }}" {{ request('predmet') == $predmet->id ? 'selected' : '' }}>

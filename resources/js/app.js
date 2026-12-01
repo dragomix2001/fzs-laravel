@@ -2,40 +2,13 @@ import './bootstrap';
 import Alpine from 'alpinejs';
 import DataTable from 'datatables.net-dt';
 import 'datatables.net-dt/css/dataTables.dataTables.css';
-import { Calendar } from '@fullcalendar/core';
-import dayGridPlugin from '@fullcalendar/daygrid';
-import timeGridPlugin from '@fullcalendar/timegrid';
-import interactionPlugin from '@fullcalendar/interaction';
-import srCyrlLocale from '@fullcalendar/core/locales/sr-cyrl';
+import { initializeDateMasks } from './modules/date-mask.js';
+import './modules/ajax-loader.js';
+import './modules/ui-actions.js';
+import { initializePageInteractions } from './pages/forms.js';
 
 window.Alpine = Alpine;
 Alpine.start();
-
-const calendarElement = document.getElementById('calendar');
-if (calendarElement) {
-    const calendar = new Calendar(calendarElement, {
-        plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin],
-        initialView: 'dayGridMonth',
-        locale: srCyrlLocale,
-        headerToolbar: {
-            left: 'dayGridDay,dayGridWeek,dayGridMonth',
-            center: 'title',
-            right: 'today prev,next',
-        },
-        editable: true,
-        fixedWeekCount: false,
-        height: 600,
-        eventSources: [{
-            url: '/kalendar/eventSource',
-            color: 'blue',
-            textColor: 'white',
-        }],
-        eventClick: ({ event }) => {
-            window.location.href = `/kalendar/editRok/${encodeURIComponent(event.id)}`;
-        },
-    });
-    calendar.render();
-}
 
 window.toIsoDate = (displayDate) => {
     const value = displayDate.trim();
@@ -72,14 +45,16 @@ document.querySelectorAll('[data-date-target]').forEach((input) => {
         return;
     }
 
-    input.addEventListener('input', () => {
-        target.value = input.value;
-    });
-    target.value = input.value;
+    const updateTarget = () => {
+        target.value = input.type === 'date' ? input.value : window.toIsoDate(input.value);
+    };
+
+    input.addEventListener('input', updateTarget);
+    updateTarget();
 });
 
 window.initializeDataTable = (selector) => {
-    const table = document.querySelector(selector);
+    const table = typeof selector === 'string' ? document.querySelector(selector) : selector;
 
     if (table && !DataTable.isDataTable(table)) {
         new DataTable(table, {
@@ -102,6 +77,10 @@ window.initializeDataTable = (selector) => {
         });
     }
 };
+
+document.querySelectorAll('[data-datatable]').forEach((table) => {
+    window.initializeDataTable(table);
+});
 
 window.request = async (url, { method = 'GET', data = {}, responseType = 'json' } = {}) => {
     const requestUrl = new URL(url, window.location.origin);
@@ -143,3 +122,52 @@ window.request = async (url, { method = 'GET', data = {}, responseType = 'json' 
         document.dispatchEvent(new Event('fzs:request-end'));
     }
 };
+
+initializeDateMasks();
+initializePageInteractions();
+
+const themeToggle = document.getElementById('themeToggle');
+const themeIcon = document.getElementById('themeIcon');
+if (themeToggle && themeIcon) {
+    const updateThemeIcon = (theme) => {
+        themeIcon.classList.toggle('fa-moon', theme !== 'dark');
+        themeIcon.classList.toggle('fa-sun', theme === 'dark');
+    };
+
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        updateThemeIcon('dark');
+    }
+
+    themeToggle.addEventListener('click', () => {
+        const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+        updateThemeIcon(theme);
+    });
+}
+
+const sidebarToggle = document.getElementById('sidebarToggle');
+if (sidebarToggle && !sidebarToggle.hasAttribute('@click')) {
+    sidebarToggle.addEventListener('click', () => {
+        const sidebar = document.getElementById('sidebar');
+        if (!sidebar) return;
+        sidebar.classList.toggle('hidden');
+        sidebar.classList.toggle('block');
+        sidebar.classList.toggle('fixed');
+        sidebar.classList.toggle('z-50');
+    });
+}
+
+if (document.getElementById('calendar')) {
+    import('./pages/calendar.js');
+}
+
+if (document.getElementById('prediction-statistics-data')) {
+    import('./pages/prediction-statistics.js');
+}
+
+if (document.getElementById('chatForm')) {
+    import('./pages/chatbot.js');
+}

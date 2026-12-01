@@ -60,7 +60,7 @@
     </div>
     
     <hr class="my-4 border-secondary-200">
-    <x-table id="tabela">
+    <x-table id="tabela" data-datatable>
             <thead>
             <tr>
                 <th>Име</th>
@@ -83,7 +83,7 @@
                                 <i class="fas fa-edit"></i>
                             </x-button>
                             <x-button variant="danger" size="xs" href="/student/{{ $kandidat->id }}/delete" title="Брисање"
-                               onclick="return confirm('Да ли сте сигурни да желите да обришете податке овог студента?');">
+                               data-confirm="Да ли сте сигурни да желите да обришете податке овог студента?">
                                 <i class="fas fa-trash"></i>
                             </x-button>
                             <x-button variant="primary" size="xs" href="/student/{{ $kandidat->id }}/upis">
@@ -107,5 +107,4 @@
     <br>
     <br>
 </div>
-    <script type="text/javascript" src="{{ URL::asset('/js/tabela.js') }}"></script>
 @endsection

@@ -37,7 +37,7 @@
             <x-slot:header>
                 <h3 class="text-lg font-semibold">Пријава за полагање испита</h3>
             </x-slot:header>
-            <form role="form" method="post" action="{{ url('/prijava/') }}">
+            <form role="form" method="post" action="{{ url('/prijava/') }}" data-prevent-enter>
                 {{ csrf_field() }}
 
                 @if(!empty($kandidat))
@@ -167,7 +167,7 @@
                     <x-form-input name="brojPolaganja" label="Испит полажем (редни број полагања)" value="1" />
                     <x-form-input name="formatDatum" label="Датум"
                                   value="{{ Carbon\Carbon::now()->format('d.m.Y.') }}"
-                                  class="dateMask" />
+                                  class="dateMask" data-date-target="datum" />
                 </div>
 
                 <input type="hidden" name="datum" id="datum" value="{{ Carbon\Carbon::now()->format('Y-m-d') }}">
@@ -183,64 +183,5 @@
             </form>
         </x-card>
     </div>
-    <script type="text/javascript" src="{{"/"}}js/dateMask.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            // Date input sync
-            var formatDatum = document.getElementById('formatDatum');
-            if (formatDatum) {
-                formatDatum.addEventListener('input', function () {
-                    var date = window.toIsoDate(formatDatum.value);
-                    document.getElementById('datum').value = date;
-                });
-            }
 
-            // Prevent Enter key form submission
-            document.addEventListener('keydown', function (event) {
-                if (event.keyCode === 13 && event.target.tagName !== 'TEXTAREA') {
-                    event.preventDefault();
-                    return false;
-                }
-            });
-        });
-
-        document.getElementById('asdasd').addEventListener('click', async (event) => {
-            event.preventDefault();
-            try {
-                const result = await window.request('{{"/"}}prijava/vratiKandidataPrijava', {
-                    method: 'POST',
-                    data: { id: document.getElementById('brojIndeksa').value },
-                });
-                document.getElementById('kandidat_id').value = result.student.id;
-                document.getElementById('jmbg').value = result.student.jmbg;
-                document.getElementById('imeKandidata').value = result.student.imeKandidata;
-                document.getElementById('prezimeKandidata').value = result.student.prezimeKandidata;
-                document.getElementById('studijskiProgram_id').value = result.student.studijskiProgram_id;
-
-                if (!window.location.pathname.includes('/prijava/predmet/')) {
-                    document.getElementById('predmet_id').innerHTML = result.predmeti;
-                }
-            } catch (error) {
-                alert(error.message);
-            }
-        });
-
-        document.getElementById('predmet_id').addEventListener('change', async (event) => {
-            try {
-                const result = await window.request('{{"/"}}prijava/vratiPredmetPrijava', {
-                    method: 'POST',
-                    data: {
-                        id: event.currentTarget.value,
-                        kandidat: document.getElementById('kandidat_id').value,
-                    },
-                });
-                document.getElementById('tipPredmeta_id').value = result.tipPredmeta;
-                document.getElementById('godinaStudija_id').value = result.godinaStudija;
-                document.getElementById('tipStudija_id').value = result.tipStudija;
-                document.getElementById('profesor_id').innerHTML = result.profesori;
-            } catch (error) {
-                alert(error.message);
-            }
-        });
-    </script>
 @endsection

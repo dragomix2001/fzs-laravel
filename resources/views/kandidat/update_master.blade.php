@@ -12,7 +12,7 @@
             </x-alert>
         @endif
 
-        <form role="form" method="post" action="{{"/"}}master/{{ $kandidat->id }}/edit" enctype="multipart/form-data" class="space-y-6">
+        <form role="form" method="post" action="{{"/"}}master/{{ $kandidat->id }}/edit" enctype="multipart/form-data" class="space-y-6" data-prevent-enter>
             @csrf
 
             <x-card>
@@ -128,15 +128,4 @@
         </form>
     </div>
 
-    @push('scripts')
-    <script>
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Enter') {
-                event.preventDefault();
-                return false;
-            }
-        });
-    </script>
-    <script src="{{"/"}}js/dateMask.js"></script>
-    @endpush
 @endsection

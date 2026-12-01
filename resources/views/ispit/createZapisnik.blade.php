@@ -45,7 +45,7 @@
             <x-slot:header>
                 <div class="font-semibold text-secondary-800">Записник о полагању испита</div>
             </x-slot:header>
-            <form role="form" method="post" action="{{ url('/zapisnik/storeZapisnik') }}">
+            <form role="form" method="post" action="{{ url('/zapisnik/storeZapisnik') }}" data-prevent-enter>
                 {{ csrf_field() }}
                 <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
                     <div class="md:col-span-2">
@@ -142,74 +142,5 @@
         </x-card>
     </div>
 
-    <script>
-        const rokSelect = document.getElementById('rok_id');
-        const predmetSelect = document.getElementById('predmet_id');
-        const profesorSelect = document.getElementById('profesor_id');
-        const studentsBody = document.querySelector('#tabela tbody');
 
-        document.getElementById('addStudentLink').addEventListener('click', (event) => {
-            event.preventDefault();
-            window.location.href = `/prijava/zaPredmet/${encodeURIComponent(predmetSelect.value)}`;
-        });
-
-        rokSelect.addEventListener('change', async () => {
-            try {
-                const result = await window.request('/zapisnik/vratiZapisnikPredmet', {
-                    data: { rokId: rokSelect.value },
-                });
-                predmetSelect.replaceChildren(...result.predmeti.map(({ id, naziv }) => new Option(naziv, id)));
-                profesorSelect.replaceChildren(...result.profesori.map(({ id, ime, prezime }) => new Option(`${ime} ${prezime}`, id)));
-            } catch (error) {
-                console.error('Greška pri učitavanju predmeta i profesora:', error);
-                alert(error.message);
-            }
-        });
-
-        document.getElementById('ajaxSubmitPrijava').addEventListener('click', async (event) => {
-            event.preventDefault();
-            try {
-                const result = await window.request('/zapisnik/vratiZapisnikStudenti', {
-                    data: {
-                        rok_id: rokSelect.value,
-                        predmet_id: predmetSelect.value,
-                        profesor_id: profesorSelect.value,
-                    },
-                });
-
-                const messageContainer = document.getElementById('messageEmpty');
-                messageContainer.replaceChildren();
-                if (result.message) {
-                    const message = document.createElement('div');
-                    message.className = 'rounded-lg bg-cyan-50 border border-cyan-200 p-4 mb-4 text-cyan-800';
-                    message.setAttribute('role', 'status');
-                    message.textContent = result.message;
-                    messageContainer.append(message);
-                }
-                studentsBody.replaceChildren();
-                for (const student of result.kandidati) {
-                    const row = studentsBody.insertRow();
-                    const checkboxCell = row.insertCell();
-                    const checkbox = document.createElement('input');
-                    checkbox.type = 'checkbox';
-                    checkbox.name = `odabir[${student.id}]`;
-                    checkbox.value = student.id;
-                    checkbox.checked = true;
-                    checkboxCell.append(checkbox);
-                    row.insertCell().textContent = student.brojIndeksa;
-                    row.insertCell().textContent = `${student.imeKandidata} ${student.prezimeKandidata}`;
-                }
-                document.getElementById('prijavaIspita_id').value = result.prijavaId;
-            } catch (error) {
-                console.error('Greška pri učitavanju studenata:', error);
-                alert(error.message);
-            }
-        });
-
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' && event.target.tagName !== 'TEXTAREA' && event.target.tagName !== 'BUTTON') {
-                event.preventDefault();
-            }
-        });
-    </script>
 @endsection

@@ -9,7 +9,7 @@
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
                 <label class="block text-sm font-medium text-secondary-700 mb-1">Студијски програм</label>
-                <select name="program_id" class="mt-1 block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm" onchange="this.form.submit()">
+                <select name="program_id" class="mt-1 block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm" data-submit-on-change>
                     <option value="">-- Сви програми --</option>
                     @foreach($programi as $program)
                         <option value="{{ $program->id }}" {{ $programId == $program->id ? 'selected' : '' }}>
@@ -20,7 +20,7 @@
             </div>
             <div>
                 <label class="block text-sm font-medium text-secondary-700 mb-1">Година уписа</label>
-                <select name="godina_id" class="mt-1 block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm" onchange="this.form.submit()">
+                <select name="godina_id" class="mt-1 block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm" data-submit-on-change>
                     <option value="">-- Све године --</option>
                     @foreach($godine as $godina)
                         <option value="{{ $godina->id }}" {{ $godinaId == $godina->id ? 'selected' : '' }}>

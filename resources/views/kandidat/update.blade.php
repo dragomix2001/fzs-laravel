@@ -1,7 +1,7 @@
 @extends('layouts.layout')
 @section('page_heading', $kandidat->upisan == 0 ? 'Измена података постојећег кандидата' : 'Измена података активног студента')
 @section('section')
-    <form role="form" method="post" action="{{ url('/kandidat/' . $kandidat->id) }}" enctype="multipart/form-data">
+    <form role="form" method="post" action="{{ url('/kandidat/' . $kandidat->id) }}" enctype="multipart/form-data" data-prevent-enter>
         @csrf
         <input type="hidden" name="_method" value="put"/>
 
@@ -282,9 +282,4 @@
         </div>
     </form>
 
-    @push('scripts')
-    <script src="{{"/"}}js/kandidat-create-part-1.js"></script>
-    <script src="{{"/"}}js/kandidat-create-part-2.js"></script>
-    <script src="{{"/"}}js/dateMask.js"></script>
-    @endpush
 @endsection

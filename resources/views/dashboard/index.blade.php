@@ -18,7 +18,7 @@
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
                 <label class="block text-sm font-medium text-secondary-700 mb-1">Школска година</label>
-                <select name="skolska_godina_id" class="mt-1 block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm" onchange="this.form.submit()">
+                <select name="skolska_godina_id" class="mt-1 block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm" data-submit-on-change>
                     @foreach($skolskeGodine as $godina)
                         <option value="{{ $godina->id }}" {{ $skolskaGodinaId == $godina->id ? 'selected' : '' }}>
                             {{ $godina->naziv }}

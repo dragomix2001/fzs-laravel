@@ -53,7 +53,7 @@
                     <td>{{$program->espb}}</td>
                     <td>
                         <div class="flex gap-2">
-                            <form onsubmit="return confirm('Да ли сте сигурни да желите да обришете податке?');" action="/predmet/{{$program->id}}/deleteProgram" class="inline">
+                            <form data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="/predmet/{{$program->id}}/deleteProgram" class="inline">
                                 <x-button variant="danger" size="sm">Обриши</x-button>
                             </form>
                         </div>

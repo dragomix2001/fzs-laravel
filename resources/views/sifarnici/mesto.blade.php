@@ -26,7 +26,7 @@
                             <form class="inline-block" action="mesto/{{$mesto->id}}/edit">
                                 <x-button variant="primary">Promeni</x-button>
                             </form>
-                            <form class="inline-block" onsubmit="return confirm('Да ли сте сигурни да желите да обришете податке?');" action="mesto/{{$mesto->id}}/delete">
+                            <form class="inline-block" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="mesto/{{$mesto->id}}/delete">
                                 <x-button variant="danger">Izbriši</x-button>
                             </form>
                         </div>
@@ -54,6 +54,5 @@
         </div>
     </div>
 
-    <script type="text/javascript" src="{{ URL::asset('/js/tabela.js') }}"></script>
 
 @endsection

@@ -24,10 +24,12 @@ const formatDigits = (input, separators, length) => {
     input.value = output;
 };
 
-document.querySelectorAll('.dateMask').forEach((input) => {
-    input.addEventListener('input', () => formatDigits(input, '.', 8));
-});
+export function initializeDateMasks() {
+    document.querySelectorAll('.dateMask').forEach((input) => {
+        input.addEventListener('input', () => formatDigits(input, '.', 8));
+    });
 
-document.querySelectorAll('.timeMask').forEach((input) => {
-    input.addEventListener('input', () => formatDigits(input, ':', 4));
-});
+    document.querySelectorAll('.timeMask').forEach((input) => {
+        input.addEventListener('input', () => formatDigits(input, ':', 4));
+    });
+}

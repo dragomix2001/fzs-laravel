@@ -83,7 +83,7 @@
             </div>
         </form>
         <hr class="my-4 border-secondary-200">
-        <x-table id="tabela">
+        <x-table id="tabela" data-datatable>
             <thead>
             <tr>
                 <th>Предмет</th>
@@ -116,7 +116,7 @@
                                 <div class="flex gap-1 flex-wrap">
                                     <x-button variant="primary" size="xs" href="/zapisnik/pregled/{{ $zapisnik->id }}">Преглед</x-button>
                                     <x-button variant="danger" size="xs" href="/zapisnik/delete/{{ $zapisnik->id }}"
-                                       onclick="return confirm('Да ли сте сигурни да желите да обришете овај записник?');">
+                                       data-confirm="Да ли сте сигурни да желите да обришете овај записник?">
                                         <div title="Брисање" class="p-0.5">
                                             <i class="fa fa-trash"></i>
                                         </div>
@@ -137,5 +137,4 @@
         <br>
         <br>
     </div>
-    <script type="text/javascript" src="{{ URL::asset('/js/tabela.js') }}"></script>
 @endsection

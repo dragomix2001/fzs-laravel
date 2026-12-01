@@ -42,7 +42,7 @@
                         <td class="px-4 py-3">
                             <a class="text-danger-600 hover:text-danger-800 text-sm"
                                href="{{ url('/prijava/delete/'.$prijava->id) }}?prijava=predmet"
-                               onclick="return confirm('Да ли сте сигурни да желите да обришете ову пријаву?');">Бриши</a>
+                               data-confirm="Да ли сте сигурни да желите да обришете ову пријаву?">Бриши</a>
                         </td>
                     </tr>
                 @empty
@@ -53,5 +53,4 @@
             </x-table>
         </x-card>
     </div>
-    <script type="text/javascript" src="{{ URL::asset('/js/tabela.js') }}"></script>
 @endsection

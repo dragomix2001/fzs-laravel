@@ -5,13 +5,13 @@
 
         {{--Modal za upis na master studije POCETAK--}}
         <div class="fixed inset-0 z-50 hidden" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-            <div class="fixed inset-0 bg-black bg-opacity-50 transition-opacity" onclick="document.getElementById('myModal').classList.add('hidden')"></div>
+            <div class="fixed inset-0 bg-black bg-opacity-50 transition-opacity" data-modal-close="myModal"></div>
             <div class="relative min-h-screen flex items-center justify-center p-4">
                 <div class="relative bg-white rounded-lg shadow-xl max-w-lg w-full">
                     <form action="{{"/"}}student/{{ $kandidat->id }}/upisMasterStudija">
                         <div class="flex items-center justify-between px-6 py-4 border-b border-secondary-200">
                             <h4 class="text-lg font-semibold text-secondary-900" id="myModalLabel">Упис на мастер студије</h4>
-                            <button type="button" class="text-secondary-400 hover:text-secondary-600 text-2xl leading-none" onclick="document.getElementById('myModal').classList.add('hidden')">&times;</button>
+                            <button type="button" class="text-secondary-400 hover:text-secondary-600 text-2xl leading-none" data-modal-close="myModal">&times;</button>
                         </div>
                         <div class="px-6 py-4">
                             {{ csrf_field() }}
@@ -24,7 +24,7 @@
                                            :options="$skolskaGodinaUpisa->pluck('naziv','id')->toArray()" />
                         </div>
                         <div class="flex items-center justify-end gap-2 px-6 py-4 border-t border-secondary-200">
-                            <x-button variant="secondary-soft" size="md" type="button" onclick="document.getElementById('myModal').classList.add('hidden')">Затвори</x-button>
+                            <x-button variant="secondary-soft" size="md" type="button" data-modal-close="myModal">Затвори</x-button>
                             <x-button variant="success">Изврши упис</x-button>
                         </div>
                     </form>
@@ -77,7 +77,7 @@
                     </select>
                 </div>
                 <div>
-                    <a href="/student/{{ $kandidat->id }}/status/{{ Config::get('constants.statusi.upisan') }}/0" class="inline-flex items-center text-white bg-primary-600 hover:bg-primary-700 px-4 py-2 rounded text-sm font-medium" id="buttonPonovnogUpisa">Упиши са новим бројем индекса</a>
+                    <a href="/student/{{ $kandidat->id }}/status/{{ Config::get('constants.statusi.upisan') }}/0" data-base-url="/student/{{ $kandidat->id }}/status/{{ Config::get('constants.statusi.upisan') }}/" class="inline-flex items-center text-white bg-primary-600 hover:bg-primary-700 px-4 py-2 rounded text-sm font-medium" id="buttonPonovnogUpisa">Упиши са новим бројем индекса</a>
                 </div>
                 @else
                     <a href="/student/{{ $kandidat->id }}/status/{{ Config::get('constants.statusi.nijeupisan') }}/0" class="inline-flex items-center text-white bg-primary-600 hover:bg-primary-700 px-4 py-2 rounded text-sm font-medium">Врати на статус кандидата</a>
@@ -85,7 +85,7 @@
                         <a href="/student/{{ $kandidat->id }}/status/{{ Config::get('constants.statusi.diplomirao') }}/0" class="inline-flex items-center text-white bg-success-600 hover:bg-success-700 px-4 py-2 rounded text-sm font-medium ml-2">Дипломирао</a>
                     @endif
                     @if($kandidat->tipStudija_id == 1)
-                        <x-button variant="secondary-soft" size="md" type="button" onclick="document.getElementById('myModal').classList.remove('hidden')">
+                        <x-button variant="secondary-soft" size="md" type="button" data-modal-open="myModal">
                             Упис на мастер студије
                         </x-button>
                     @endif
@@ -161,7 +161,7 @@
                                             </x-button>
                                         @elseif($godina->pokusaj > 1)
                                             <x-button variant="danger" size="xs" href="/student/{{ $kandidat->id }}/obrisiObnovu?upisId={{ $godina->id }}"
-                                               onclick="return confirm('Да ли сте сигурни да желите да обришете податке?');">
+                                               data-confirm="Да ли сте сигурни да желите да обришете податке?">
                                                 <span class="fa fa-trash" style="margin: 3px"></span>
                                             </x-button>
                                         @endif
@@ -239,7 +239,7 @@
                                             </x-button>
                                         @elseif($godina->pokusaj > 1)
                                             <x-button variant="danger" size="xs" href="/student/{{ $kandidat->id }}/obrisiObnovu?upisId={{ $godina->id }}"
-                                               onclick="return confirm('Да ли сте сигурни да желите да обришете податке?');">
+                                               data-confirm="Да ли сте сигурни да желите да обришете податке?">
                                                 <span class="fa fa-trash" style="margin: 3px"></span>
                                             </x-button>
                                         @endif
@@ -256,16 +256,5 @@
             </x-card>
         </div>
     </div>
-    <script type="text/javascript" src="{{ URL::asset('/js/tabela.js') }}"></script>
-    <script>
-        function replaceAt(string, index, character) {
-            return string.substr(0, index) + character + string.substr(index+character.length);
-        }
 
-        document.getElementById('skolskaGodinaPonovnogUpisa').addEventListener('change', function () {
-            var button = document.getElementById('buttonPonovnogUpisa');
-            var href = button.getAttribute('href');
-            button.setAttribute('href', replaceAt(href, 20, this.value));
-        });
-    </script>
 @endsection
