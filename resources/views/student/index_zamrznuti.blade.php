@@ -102,16 +102,16 @@
     </div>
     <script type="text/javascript" src="{{ URL::asset('/js/tabela.js') }}"></script>
     <script>
-        var forma = $('#formaKandidatiOdabir');
+        var forma = document.getElementById('formaKandidatiOdabir');
 
-        $('#masovnaUplata').click(function () {
-            forma.attr("action", "{{"/"}}student/masovnaUplata");
-            forma.submit();
+        document.getElementById('masovnaUplata').addEventListener('click', function () {
+            forma.action = "{{"/"}}student/masovnaUplata";
+            forma.requestSubmit();
         });
 
-        $('#masovniUpis').click(function () {
-            forma.attr("action", "{{"/"}}student/masovniUpis");
-            forma.submit();
+        document.getElementById('masovniUpis').addEventListener('click', function () {
+            forma.action = "{{"/"}}student/masovniUpis";
+            forma.requestSubmit();
         });
     </script>
 @endsection

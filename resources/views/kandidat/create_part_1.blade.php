@@ -109,6 +109,5 @@
     @push('scripts')
     <script src="{{"/"}}js/kandidat-create-part-1.js"></script>
     <script src="{{"/"}}js/dateMask.js"></script>
-    <script src="{{"/"}}js/jquery-ui-autocomplete.js"></script>
     @endpush
 @endsection

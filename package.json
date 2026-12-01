@@ -23,6 +23,10 @@
         "vite": "^8.0.16"
     },
     "dependencies": {
+        "@fullcalendar/core": "^6.1.22",
+        "@fullcalendar/daygrid": "^6.1.22",
+        "@fullcalendar/interaction": "^6.1.22",
+        "@fullcalendar/timegrid": "^6.1.22",
         "@fortawesome/fontawesome-free": "^7.2.0",
         "alpinejs": "^3.15.12",
         "datatables.net": "^3.0.2",

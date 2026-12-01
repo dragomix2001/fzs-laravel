@@ -30,13 +30,13 @@
                 </div>
                 <div>
                     <label for="datumUpisa_format" class="block text-sm font-medium text-secondary-700 mb-1">Датум уписа</label>
-                    <input class="dateMask block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500" type="text" name="datumUpisa_format" id="datumUpisa_format"
-                           value="@if(!empty($upisGodine->datumUpisa)){{ $upisGodine->datumUpisa->format('d.m.Y.') }}@endif"/>
+                    <input class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500" type="date" name="datumUpisa_format" id="datumUpisa_format" data-date-target="datumUpisa"
+                           value="@if(!empty($upisGodine->datumUpisa)){{ $upisGodine->datumUpisa->format('Y-m-d') }}@endif"/>
                 </div>
                 <div>
                     <label for="datumPromene_format" class="block text-sm font-medium text-secondary-700 mb-1">Датум промене</label>
-                    <input class="dateMask block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500" type="text" name="datumPromene_format" id="datumPromene_format"
-                           value="@if(!empty($upisGodine->datumPromene)){{ $upisGodine->datumPromene->format('d.m.Y.') }}@endif"/>
+                    <input class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500" type="date" name="datumPromene_format" id="datumPromene_format" data-date-target="datumPromene"
+                           value="@if(!empty($upisGodine->datumPromene)){{ $upisGodine->datumPromene->format('Y-m-d') }}@endif"/>
                 </div>
                 <input type="hidden" name="datumUpisa" id="datumUpisa" value="{{$upisGodine->datumUpisa}}">
                 <input type="hidden" name="datumPromene" id="datumPromene" value="{{$upisGodine->datumPromene}}">
@@ -47,20 +47,4 @@
             </div>
         </form>
     </div>
-    <script>
-        var formatStatus = $("#datumUpisa_format");
-        formatStatus.datepicker({
-            dateFormat: 'dd.mm.yy.',
-            altField: "#datumUpisa",
-            altFormat: "yy-mm-dd"
-        });
-
-        var formatPromena = $("#datumPromene_format");
-        formatPromena.datepicker({
-            dateFormat: 'dd.mm.yy.',
-            altField: "#datumPromene",
-            altFormat: "yy-mm-dd"
-        });
-    </script>
-    <script type="text/javascript" src="{{"/"}}js/dateMask.js"></script>
 @endsection

@@ -245,6 +245,7 @@ class StudijskiProgramControllerTest extends TestCase
         $response->assertViewIs('sifarnici.editStudijskiProgram');
         $response->assertViewHas('studijskiProgram', $program);
         $response->assertViewHas('tipStudija');
+        $response->assertSee('value="'.$tipStudija->id.'" selected', false);
     }
 
     public function test_edit_redirects_unauthenticated_user_to_login(): void

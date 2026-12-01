@@ -22,9 +22,9 @@
                         </div>
                         <div>
                             <label for="datumOdbrane" class="block text-sm font-medium text-secondary-700 mb-1">Датум:</label>
-                            <input id="datumOdbrane" value="{{ date('d.m.Y.',strtotime($diploma->datumOdbrane)) }}"
-                                   name="datumOdbrane" type="text"
-                                   class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm dateMask">
+                            <input id="datumOdbrane" value="{{ date('Y-m-d',strtotime($diploma->datumOdbrane)) }}"
+                                   name="datumOdbrane" type="date"
+                                   class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">
                         </div>
                         <div>
                             <label for="lice" class="block text-sm font-medium text-secondary-700 mb-1">Ментор:</label>
@@ -33,7 +33,7 @@
                             <input type="hidden" id="liceIdHidden" name="liceIdHidden" value="{{$diploma->potpis->id}}">
                             <select class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm auto-combobox" id="lice" name="lice">
                                 @foreach($profesori as $profesori)
-                                    <option value="{{$profesori->id}}">{{$profesori->ime}} {{$profesori->prezime}}</option>
+                                    <option value="{{$profesori->id}}" {{ $profesori->id == $diploma->potpis->id ? 'selected' : '' }}>{{$profesori->ime}} {{$profesori->prezime}}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -66,7 +66,7 @@
                         </div>
                         <div>
                             <label for="datumOdbrane" class="block text-sm font-medium text-secondary-700 mb-1">Датум:</label>
-                            <input id="datumOdbrane" name="datumOdbrane" type="text" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm dateMask">
+                            <input id="datumOdbrane" name="datumOdbrane" type="date" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">
                         </div>
                         <div>
                             <label for="lice" class="block text-sm font-medium text-secondary-700 mb-1">Ментор:</label>
@@ -89,19 +89,4 @@
             </form>
         </div>
     @endif
-
-    <script type="text/javascript" src="{{"/"}}js/jquery-ui-autocomplete.js"></script>
-    <script type="text/javascript" src="{{"/"}}js/dateMask.js"></script>
-
-    <script>
-        $(document).ready(function () {
-            $('#lice').combobox('autocomplete', $("#liceHidden").val());
-
-            $("#datumOdbrane").datepicker({
-                dateFormat: 'dd.mm.yy.'
-            });
-
-        });
-    </script>
-
 @endsection

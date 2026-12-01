@@ -17,10 +17,7 @@
                     <x-form-input label="Назив:" name="naziv" type="text" :value="$studijskiProgram->naziv" />
                     <x-form-input label="Скраћени назив:" name="skrNazivStudijskogPrograma" type="text" :value="$studijskiProgram->skrNazivStudijskogPrograma" />
                     <x-form-input label="Звање:" name="zvanje" type="text" :value="$studijskiProgram->zvanje" />
-                    <div>
-                        <input type="hidden" id="tipStudijaHidden" value="{{$studijskiProgram->tipStudija_id}}">
-                        <x-form-select label="Тип студијског програма:" name="tipStudija_id" id="tipStudija_id" :options="$tipStudija->pluck('naziv', 'id')->toArray()" />
-                    </div>
+                    <x-form-select label="Тип студијског програма:" name="tipStudija_id" id="tipStudija_id" :options="$tipStudija->pluck('naziv', 'id')->toArray()" :selected="$studijskiProgram->tipStudija_id" />
                     <div class="flex items-center">
                         <label class="flex items-center gap-2">
                             @if($studijskiProgram->indikatorAktivan == 1)
@@ -39,11 +36,5 @@
             </x-card>
         </form>
     </div>
-
-    <script>
-        $(document).ready(function () {
-            $("#tipStudija_id").val($("#tipStudijaHidden").val());
-        });
-    </script>
 
 @endsection

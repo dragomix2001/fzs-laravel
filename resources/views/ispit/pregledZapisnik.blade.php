@@ -82,15 +82,15 @@
                                 </div>
                                 <div>
                                     <label for="vreme" class="block text-sm font-medium text-secondary-700 mb-1">Време</label>
-                                    <input type="text" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm timeMask" name="vreme" id="vreme">
+                                    <input type="time" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm" name="vreme" id="vreme">
                                 </div>
                                 <div>
                                     <label for="formatDatum" class="block text-sm font-medium text-secondary-700 mb-1">Датум</label>
-                                    <input type="text" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm dateMask" name="formatDatum" id="formatDatum">
+                                    <input type="date" data-date-target="datum" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm" name="formatDatum" id="formatDatum" value="{{ \Carbon\Carbon::parse($zapisnik->datum)->format('Y-m-d') }}">
                                 </div>
                                 <div>
                                     <label for="formatDatum2" class="block text-sm font-medium text-secondary-700 mb-1">Датум 2</label>
-                                    <input type="text" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm dateMask" name="formatDatum2" id="formatDatum2">
+                                    <input type="date" data-date-target="datum2" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm" name="formatDatum2" id="formatDatum2" value="{{ \Carbon\Carbon::parse($zapisnik->datum2)->format('Y-m-d') }}">
                                 </div>
                             </div>
                             <div class="mt-4">
@@ -293,124 +293,73 @@
             document.getElementById(id).classList.add('hidden');
         }
 
-        $(document).ready(function () {
-            $('.brojBodova').on('input', function (e) {
-                var indeks = $(this).data('index');
-                var brojBodova = $(this).val();
-                var ocena = 0;
-                switch (true) {
-                    case (brojBodova == 0):
-                        ocena = 0;
-                        break;
-                    case (brojBodova <= 50):
-                        ocena = 5;
-                        break;
-                    case (brojBodova >= 51 && brojBodova <= 60):
-                        ocena = 6;
-                        break;
-                    case (brojBodova >= 61 && brojBodova <= 70):
-                        ocena = 7;
-                        break;
-                    case (brojBodova >= 71 && brojBodova <= 80):
-                        ocena = 8;
-                        break;
-                    case (brojBodova >= 81 && brojBodova <= 90):
-                        ocena = 9;
-                        break;
-                    case (brojBodova >= 91 && brojBodova <= 100):
-                        ocena = 10;
-                        break;
-                    default:
-                        ocena = 0;
-                        break;
-                }
-                $('.konacnaOcena[data-index=' + indeks + ']').val(ocena);
-                $('.konacnaOcenaSlovima[data-index=' + indeks + ']').val(ocena);
-                if(ocena > 5){
-                    $('.statusIspita[data-index='+ indeks +']').val(1);
-                }else{
-                    $('.statusIspita[data-index='+ indeks +']').val(2);
-                }
-            });
+        const scoreInputs = document.querySelectorAll('.brojBodova');
+        const gradeForScore = (score) => {
+            if (score === 0) return 0;
+            if (score <= 50) return 5;
+            if (score <= 60) return 6;
+            if (score <= 70) return 7;
+            if (score <= 80) return 8;
+            if (score <= 90) return 9;
+            if (score <= 100) return 10;
+            return 0;
+        };
 
-            $('.konacnaOcena').change(function () {
-                var indeks = $(this).data('index');
-                $('.konacnaOcenaSlovima[data-index=' + indeks + ']').val($('.konacnaOcena[data-index=' + indeks + ']').val());
-            });
-
-            $('#addStudentButton').click(function () {
-                addStudentToList();
-            });
-
-            $(".custom-combobox-input").keypress(function (e) {
-                var k = e.keyCode || e.which;
-                if (k == 13) {
-                    e.preventDefault();
-                    console.log('input prevented');
-                    addStudentToList();
-                }
-            });
-
-            $(window).keydown(function (event) {
-                if (event.keyCode == 13) {
-                    event.preventDefault();
-                    console.log('prevented');
-                }
-            });
-
-            function addStudentToList() {
-                var studentId = Number($('#addStudentList option:checked').val());
-                if (!Number.isInteger(studentId) || studentId < 1) {
-                    alert('Молимо изаберите студента из листе!');
-                    return;
-                }
-
-                $.ajax({
-                    url: '{{"/"}}prijava/vratiKandidataPoBroju',
-                    type: 'post',
-                    data: {
-                        id: studentId,
-                        _token: $('input[name=_token]').val()
-                    },
-                    success: function (result) {
-                        $("#addStudentTableBody").append(result);
-                        $(".custom-combobox-input").val("");
-                        $('#addStudentList').val('0');
-                    },
-                    error: function (jqXHR, textStatus, errorThrown) {
-                        alert(errorThrown);
-                    }
+        scoreInputs.forEach((input) => {
+            input.addEventListener('input', () => {
+                const index = input.dataset.index;
+                const grade = gradeForScore(Number(input.value));
+                document.querySelectorAll('.konacnaOcena, .konacnaOcenaSlovima').forEach((field) => {
+                    if (field.dataset.index === index) field.value = grade;
                 });
+                document.querySelectorAll('.statusIspita').forEach((field) => {
+                    if (field.dataset.index === index) field.value = grade > 5 ? 1 : 2;
+                });
+            });
+        });
+
+        document.querySelectorAll('.konacnaOcena').forEach((input) => {
+            input.addEventListener('change', () => {
+                document.querySelectorAll('.konacnaOcenaSlovima').forEach((field) => {
+                    if (field.dataset.index === input.dataset.index) field.value = input.value;
+                });
+            });
+        });
+
+        const studentSelect = document.getElementById('addStudentList');
+        document.getElementById('addStudentButton').addEventListener('click', addStudentToList);
+        studentSelect.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                addStudentToList();
+            }
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && event.target.tagName !== 'TEXTAREA' && event.target.tagName !== 'BUTTON') {
+                event.preventDefault();
             }
         });
 
+        async function addStudentToList(event) {
+            event?.preventDefault();
+            const studentId = Number(studentSelect.value);
+            if (!Number.isInteger(studentId) || studentId < 1) {
+                alert('Молимо изаберите студента из листе!');
+                return;
+            }
 
-
-        var formatDatum = $("#formatDatum");
-        formatDatum.datepicker({
-            dateFormat: 'dd.mm.yy.',
-            altField: "#datum",
-            altFormat: "yy-mm-dd"
-        });
-
-        formatDatum.on('input', function () {
-            var date = moment(formatDatum.val(), "dd.mm.yy");
-            $("#datum").val(date.format('YYYY-MM-DD'));
-        });
-
-        var formatDatum2 = $("#formatDatum2");
-        formatDatum2.datepicker({
-            dateFormat: 'dd.mm.yy.',
-            altField: "#datum2",
-            altFormat: "yy-mm-dd"
-        });
-
-        formatDatum2.on('input', function () {
-            var date = moment(formatDatum2.val(), "dd.mm.yy");
-            $("#datum2").val(date.format('YYYY-MM-DD'));
-        });
+            try {
+                const html = await window.request('{{"/"}}prijava/vratiKandidataPoBroju', {
+                    method: 'POST',
+                    data: { id: studentId },
+                    responseType: 'text',
+                });
+                document.getElementById('addStudentTableBody').insertAdjacentHTML('beforeend', html);
+                studentSelect.value = '0';
+            } catch (error) {
+                alert(error.message);
+            }
+        }
 
     </script>
-    <script type="text/javascript" src="{{"/"}}js/jquery-ui-autocomplete.js"></script>
-    <script type="text/javascript" src="{{"/"}}js/dateMask.js"></script>
 @endsection

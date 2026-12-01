@@ -100,13 +100,13 @@
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div>
                         <label for="formatDatum" class="block text-sm font-medium text-secondary-700 mb-1">Датум</label>
-                        <input type="text" id="formatDatum" name="formatDatum" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm dateMask"
-                               value="{{ Carbon\Carbon::now()->format('d.m.Y.') }}">
+                        <input type="date" id="formatDatum" name="formatDatum" data-date-target="datum" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+                               value="{{ Carbon\Carbon::now()->format('Y-m-d') }}">
                     </div>
                     <div>
                         <label for="formatDatum2" class="block text-sm font-medium text-secondary-700 mb-1">Датум 2</label>
-                        <input type="text" id="formatDatum2" name="formatDatum2" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm dateMask"
-                               value="{{ Carbon\Carbon::now()->format('d.m.Y.') }}">
+                        <input type="date" id="formatDatum2" name="formatDatum2" data-date-target="datum2" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+                               value="{{ Carbon\Carbon::now()->format('Y-m-d') }}">
                     </div>
                     <div>
                         <label for="vreme" class="block text-sm font-medium text-secondary-700 mb-1">Време</label>
@@ -143,100 +143,73 @@
     </div>
 
     <script>
-        $(document).ready(function() {
-            console.log('Document ready - jQuery version: ' + $.fn.jquery);
-            
-            $('#addStudentLink').click(function(){
-                console.log('Add student clicked, predmet_id: ' + $('#predmet_id').val());
-                window.location = "/prijava/zaPredmet/" + $('#predmet_id').val();
-            });
+        const rokSelect = document.getElementById('rok_id');
+        const predmetSelect = document.getElementById('predmet_id');
+        const profesorSelect = document.getElementById('profesor_id');
+        const studentsBody = document.querySelector('#tabela tbody');
 
-            $('#rok_id').change(function () {
-                console.log('Rok changed');
-                var rok = $('#rok_id');
-                $.ajax({
-                    url: '/zapisnik/vratiZapisnikPredmet',
-                    method: 'get',
-                    data: {
-                        rokId: rok.val()
-                    },
-                    success: function (result) {
-                        console.log('Predmeti loaded:', result);
-                        var selectList = $('#predmet_id');
-                        selectList.empty();
-                        $.each(result['predmeti'], function () {
-                            selectList.append($("<option />").val(this.id).text(this.naziv));
-                        });
-                        selectList = $('#profesor_id');
-                        selectList.empty();
-                        $.each(result['profesori'], function () {
-                            selectList.append($("<option />").val(this.id).text(this.ime + ' ' + this.prezime));
-                        });
-                    },
-                    error: function(xhr, status, error) {
-                        console.error('Error loading predmeti:', error);
-                    }
+        document.getElementById('addStudentLink').addEventListener('click', (event) => {
+            event.preventDefault();
+            window.location.href = `/prijava/zaPredmet/${encodeURIComponent(predmetSelect.value)}`;
+        });
+
+        rokSelect.addEventListener('change', async () => {
+            try {
+                const result = await window.request('/zapisnik/vratiZapisnikPredmet', {
+                    data: { rokId: rokSelect.value },
                 });
-            });
+                predmetSelect.replaceChildren(...result.predmeti.map(({ id, naziv }) => new Option(naziv, id)));
+                profesorSelect.replaceChildren(...result.profesori.map(({ id, ime, prezime }) => new Option(`${ime} ${prezime}`, id)));
+            } catch (error) {
+                console.error('Greška pri učitavanju predmeta i profesora:', error);
+                alert(error.message);
+            }
+        });
 
-            $('#ajaxSubmitPrijava').click(function () {
-                console.log('Show students clicked');
-                var rok = $('#rok_id').val();
-                var predmet = $('#predmet_id').val();
-                var profesor = $('#profesor_id').val();
-                
-                console.log('rok:', rok, 'predmet:', predmet, 'profesor:', profesor);
-                
-                $.ajax({
-                    url: '/zapisnik/vratiZapisnikStudenti',
-                    method: 'get',
+        document.getElementById('ajaxSubmitPrijava').addEventListener('click', async (event) => {
+            event.preventDefault();
+            try {
+                const result = await window.request('/zapisnik/vratiZapisnikStudenti', {
                     data: {
-                        rok_id: rok,
-                        predmet_id: predmet,
-                        profesor_id: profesor
+                        rok_id: rokSelect.value,
+                        predmet_id: predmetSelect.value,
+                        profesor_id: profesorSelect.value,
                     },
-                    success: function (result) {
-                        console.log('Studenti loaded:', result);
-
-                        if(result['message'].length > 0){
-                            $('#messageEmpty').html(result['message']);
-                        }else{
-                            $('#messageEmpty').html("");
-                        }
-                        $("#tabela tbody").empty();
-                        $.each(result['kandidati'], function (e) {
-                            $('#tabela tbody').append('<tr><td>' + '<input type="checkbox" name="odabir[' + this.id + ']" value="' + this.id + '" checked>' +
-                                    '</td><td>' + this.brojIndeksa +
-                                    '</td><td>' + this.imeKandidata + ' ' + this.prezimeKandidata + '</td></tr>');
-                        });
-                        $('#prijavaIspita_id').val(result['prijavaId']);
-                    },
-                    error: function(xhr, status, error) {
-                        console.error('Error loading studenti:', error);
-                    }
                 });
-            });
 
-            // Datepicker
-            $("#formatDatum").datepicker({
-                dateFormat: 'dd.mm.yy.',
-                altField: "#datum",
-                altFormat: "yy-mm-dd"
-            });
-
-            $("#formatDatum2").datepicker({
-                dateFormat: 'dd.mm.yy.',
-                altField: "#datum2",
-                altFormat: "yy-mm-dd"
-            });
-
-            // Prevent form submission on Enter
-            $(window).keydown(function (event) {
-                if (event.keyCode == 13) {
-                    event.preventDefault();
-                    return false;
+                const messageContainer = document.getElementById('messageEmpty');
+                messageContainer.replaceChildren();
+                if (result.message) {
+                    const message = document.createElement('div');
+                    message.className = 'rounded-lg bg-cyan-50 border border-cyan-200 p-4 mb-4 text-cyan-800';
+                    message.setAttribute('role', 'status');
+                    message.textContent = result.message;
+                    messageContainer.append(message);
                 }
-            });
+                studentsBody.replaceChildren();
+                for (const student of result.kandidati) {
+                    const row = studentsBody.insertRow();
+                    const checkboxCell = row.insertCell();
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.name = `odabir[${student.id}]`;
+                    checkbox.value = student.id;
+                    checkbox.checked = true;
+                    checkboxCell.append(checkbox);
+                    row.insertCell().textContent = student.brojIndeksa;
+                    row.insertCell().textContent = `${student.imeKandidata} ${student.prezimeKandidata}`;
+                }
+                document.getElementById('prijavaIspita_id').value = result.prijavaId;
+            } catch (error) {
+                console.error('Greška pri učitavanju studenata:', error);
+                alert(error.message);
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && event.target.tagName !== 'TEXTAREA' && event.target.tagName !== 'BUTTON') {
+                event.preventDefault();
+            }
         });
     </script>
 @endsection

@@ -16,7 +16,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <x-form-input label="Редни број:" name="redniBrojDokumenta" type="text" :value="$dokument->redniBrojDokumenta" />
                     <x-form-input label="Назив:" name="naziv" type="text" :value="$dokument->naziv" />
-                    <x-form-select label="Школска година:" name="skolskaGodina_id" id="skolskaGodina_id" :options="$godinaStudija->pluck('naziv', 'id')->toArray()" :value="$dokument->skolskaGodina_id" />
+                    <x-form-select label="Школска година:" name="skolskaGodina_id" id="skolskaGodina_id" :options="$godinaStudija->pluck('naziv', 'id')->toArray()" :selected="$dokument->skolskaGodina_id" />
                 </div>
 
                 <div class="flex gap-3">
@@ -25,11 +25,5 @@
             </x-card>
         </form>
     </div>
-
-    <script>
-        $(document).ready(function () {
-            $("#skolskaGodina_id").val($("#godinaStudijaHidden").val());
-        });
-    </script>
 
 @endsection

@@ -91,85 +91,64 @@
         </div>
     </div>
     <script>
-        $(document).ready(function () {
-            $('.brojBodova').on('input', function (e) {
-                var indeks = $(this).data('index');
-                var brojBodova = $(this).val();
-                var ocena = 0;
-                switch (true) {
-                    case (brojBodova == 0):
-                        ocena = 0;
-                        break;
-                    case (brojBodova <= 50):
-                        ocena = 5;
-                        break;
-                    case (brojBodova >= 51 && brojBodova <= 60):
-                        ocena = 6;
-                        break;
-                    case (brojBodova >= 61 && brojBodova <= 70):
-                        ocena = 7;
-                        break;
-                    case (brojBodova >= 71 && brojBodova <= 80):
-                        ocena = 8;
-                        break;
-                    case (brojBodova >= 81 && brojBodova <= 90):
-                        ocena = 9;
-                        break;
-                    case (brojBodova >= 91 && brojBodova <= 100):
-                        ocena = 10;
-                        break;
-                    default:
-                        ocena = 0;
-                        break;
-                }
-                $('.konacnaOcena[data-index=' + indeks + ']').val(ocena);
-                $('.konacnaOcenaSlovima[data-index=' + indeks + ']').val(ocena);
-            });
+        const calculateGrade = (points) => {
+            if (points === 0) return 0;
+            if (points <= 50) return 5;
+            if (points <= 60) return 6;
+            if (points <= 70) return 7;
+            if (points <= 80) return 8;
+            if (points <= 90) return 9;
+            if (points <= 100) return 10;
+            return 0;
+        };
 
-            $('.konacnaOcena').change(function () {
-                var indeks = $(this).data('index');
-                $('.konacnaOcenaSlovima[data-index=' + indeks + ']').val($('.konacnaOcena[data-index=' + indeks + ']').val());
-            });
-
-            $('#addIspitButton').click(function () {
-                addIspitToList();
-            });
-
-            $(".custom-combobox-input").keypress(function (e) {
-                var k = e.keyCode || e.which;
-                if (k == 13) {
-                    e.preventDefault();
-                    console.log('input prevented');
-                    addIspitToList();
-                }
-            });
-
-            $(window).keydown(function (event) {
-                if (event.keyCode == 13) {
-                    event.preventDefault();
-                    console.log('prevented');
-                }
-            });
-
-            function addIspitToList() {
-                $.ajax({
-                    url: '{{"/"}}prijava/vratiIspitPoId',
-                    type: 'post',
-                    data: {
-                        id: $('#addIspitList').val(),
-                        _token: $('input[name=_token]').val()
-                    },
-                    success: function (result) {
-                        $("#tabela tr:last").after(result);
-                        $(".custom-combobox-input").val("");
-                    },
-                    error: function (jqXHR, textStatus, errorThrown) {
-                        alert(errorThrown);
-                    }
+        document.querySelectorAll('.brojBodova').forEach((input) => {
+            input.addEventListener('input', () => {
+                const index = input.dataset.index;
+                const grade = calculateGrade(Number(input.value));
+                document.querySelectorAll('.konacnaOcena, .konacnaOcenaSlovima').forEach((field) => {
+                    if (field.dataset.index === index) field.value = grade;
                 });
+            });
+        });
+
+        document.querySelectorAll('.konacnaOcena').forEach((input) => {
+            input.addEventListener('change', () => {
+                document.querySelectorAll('.konacnaOcenaSlovima').forEach((field) => {
+                    if (field.dataset.index === input.dataset.index) field.value = input.value;
+                });
+            });
+        });
+
+        const addExam = async (event) => {
+            event.preventDefault();
+            const examSelect = document.getElementById('addIspitList');
+            if (!examSelect.value) {
+                alert('Молимо изаберите испит из листе!');
+                return;
+            }
+
+            try {
+                const html = await window.request('{{"/"}}prijava/vratiIspitPoId', {
+                    method: 'POST',
+                    data: { id: examSelect.value },
+                    responseType: 'text',
+                });
+                document.querySelector('#tabela tbody').insertAdjacentHTML('beforeend', html);
+                examSelect.value = '';
+            } catch (error) {
+                alert(error.message);
+            }
+        };
+
+        document.getElementById('addIspitButton').addEventListener('click', addExam);
+        document.getElementById('addIspitList').addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') addExam(event);
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && event.target.tagName !== 'TEXTAREA' && event.target.tagName !== 'BUTTON') {
+                event.preventDefault();
             }
         });
     </script>
-    <script type="text/javascript" src="{{"/"}}js/jquery-ui-autocomplete.js"></script>
-    <script type="text/javascript" src="{{"/"}}js/dateMask.js"></script>
 @endsection

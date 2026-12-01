@@ -14,7 +14,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <x-form-select name="{{ $key }}Razred" label="{{ $label }} разред"
                             :options="$opstiUspehSrednjaSkola->pluck('naziv', 'id')->toArray()" />
-                        <x-form-input name="SrednjaOcena{{ ucfirst($key) == 'Cetvrti' ? '4' : ($key == 'prvi' ? '1' : ($key == 'drugi' ? '2' : ($key == 'treci' ? '3' : '')) ) }}" label="Средња оцена" />
+                        <x-form-input name="SrednjaOcena{{ ucfirst($key) == 'Cetvrti' ? '4' : ($key == 'prvi' ? '1' : ($key == 'drugi' ? '2' : ($key == 'treci' ? '3' : '')) ) }}" label="Средња оцена" type="number" min="0" max="5" step="0.01" />
                     </div>
                     @endforeach
 
@@ -23,7 +23,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <x-form-select name="OpstiUspehSrednjaSkola" label="Општи успех средња школа"
                             :options="$opstiUspehSrednjaSkola->pluck('naziv', 'id')->toArray()" />
-                        <x-form-input name="SrednjaOcenaSrednjaSkola" label="Средња оцена средња школа" />
+                        <x-form-input name="SrednjaOcenaSrednjaSkola" label="Средња оцена средња школа" type="number" min="0" max="5" step="0.01" />
                     </div>
                 </div>
             </x-card>
@@ -106,9 +106,9 @@
             <x-card>
                 <x-slot:header>Остало</x-slot:header>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <x-form-input name="BrojBodovaTest" label="Број бодова тест" />
-                    <x-form-input name="BrojBodovaSkola" label="Број бодова школа" />
-                    <x-form-input name="ukupniBrojBodova" label="Укупни број бодова" />
+                    <x-form-input name="BrojBodovaTest" label="Број бодова тест" type="number" min="0" step="0.01" />
+                    <x-form-input name="BrojBodovaSkola" label="Број бодова школа" type="number" min="0" step="0.01" />
+                    <x-form-input name="ukupniBrojBodova" label="Укупни број бодова" type="number" min="0" step="0.01" />
                     <x-form-input name="UpisniRok" label="Уписни рок" />
                 </div>
                 <div class="flex justify-center pt-4">

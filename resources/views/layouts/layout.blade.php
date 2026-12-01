@@ -8,12 +8,8 @@
     <title>@yield('title', 'Факултет за спорт')</title>
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jquery-ui-dist@1.13.2/jquery-ui.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.30.1/moment.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.dataTables.min.css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     
     @stack('styles')
@@ -261,14 +257,6 @@
             }
         }
 
-        /* DataTables Bootstrap 5 integration */
-        .dataTables_wrapper .dataTables_length select { display: inline-block; width: auto; }
-        .dataTables_wrapper .dataTables_filter input { display: inline-block; width: auto; margin-left: 0.5rem; }
-        .dataTables_wrapper .dataTables_info { padding-top: 0.75rem; }
-        .dataTables_wrapper .dataTables_paginate { padding-top: 0.75rem; }
-        .dataTables_wrapper .dataTables_paginate .paginate_button { padding: 0.375rem 0.75rem; margin-left: 2px; border-radius: 0.375rem; border: 1px solid #dee2e6; }
-        .dataTables_wrapper .dataTables_paginate .paginate_button.current { background: #0d6efd; color: #fff !important; border-color: #0d6efd; }
-        .dataTables_wrapper .dataTables_paginate .paginate_button:hover { background: #e9ecef; border-color: #dee2e6; }
     </style>
 </head>
 <body>
@@ -469,7 +457,6 @@
 
     @include('partials.toast')
     @include('partials.ajax-loader')
-    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
     @stack('scripts')
     
     <script>

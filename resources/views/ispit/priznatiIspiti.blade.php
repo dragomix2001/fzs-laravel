@@ -98,20 +98,13 @@
                     </tbody>
                 </x-table>
                 <div class="text-center mt-4">
-                    <div id="sacuvaj" class="inline-flex items-center px-6 py-3 bg-primary-600 hover:bg-primary-500 text-white text-base font-medium rounded-lg transition-colors cursor-pointer">
+                    <button id="sacuvaj" type="submit" class="inline-flex items-center px-6 py-3 bg-primary-600 hover:bg-primary-500 text-white text-base font-medium rounded-lg transition-colors cursor-pointer">
                         <i class="fa fa-save mr-2"></i> Сачувај
-                    </div>
+                    </button>
                 </div>
             </form>
         </x-card>
         <br>
         <br>
     </div>
-    <script>
-        var forma = $('#formaPredmetOdabir');
-
-        $('#sacuvaj').click(function () {
-            forma.submit();
-        });
-    </script>
 @endsection

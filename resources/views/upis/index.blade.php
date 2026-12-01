@@ -262,11 +262,10 @@
             return string.substr(0, index) + character + string.substr(index+character.length);
         }
 
-        $('#skolskaGodinaPonovnogUpisa').change(function () {
-            var button = $('#buttonPonovnogUpisa');
-            var href = button.attr('href');
-            href = replaceAt(href, 20, $('#skolskaGodinaPonovnogUpisa').val());
-            button.attr('href', href);
+        document.getElementById('skolskaGodinaPonovnogUpisa').addEventListener('change', function () {
+            var button = document.getElementById('buttonPonovnogUpisa');
+            var href = button.getAttribute('href');
+            button.setAttribute('href', replaceAt(href, 20, this.value));
         });
     </script>
 @endsection

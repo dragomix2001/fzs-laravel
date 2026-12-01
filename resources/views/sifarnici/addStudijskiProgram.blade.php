@@ -26,10 +26,4 @@
         </form>
     </div>
 
-    <script>
-        $(document).ready(function () {
-            $("#tipStudija_id").val($("#tipStudijaHidden").val());
-        });
-    </script>
-
 @endsection

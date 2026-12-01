@@ -138,6 +138,5 @@
         });
     </script>
     <script src="{{"/"}}js/dateMask.js"></script>
-    <script src="{{"/"}}js/jquery-ui-autocomplete.js"></script>
     @endpush
 @endsection

@@ -23,7 +23,7 @@
                             <input type="hidden" id="predmetIdHidden" name="predmetIdHidden" value="{{$diplomski->predmet->id}}">
                             <select class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm auto-combobox" id="predmet" name="predmet">
                                 @foreach($predmeti as $predmet)
-                                    <option value="{{$predmet->predmet->id}}">{{$predmet->predmet->naziv}}</option>
+                                    <option value="{{$predmet->predmet->id}}" {{ $predmet->predmet->id == $diplomski->predmet->id ? 'selected' : '' }}>{{$predmet->predmet->naziv}}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -46,7 +46,7 @@
                             <input type="hidden" id="mentorIdHidden" name="mentorIdHidden" value="{{$diplomski->mentor->id}}">
                             <select class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm auto-combobox" id="mentor_id" name="mentor_id">
                                 @foreach($profesori as $profesori)
-                                    <option value="{{$profesori->id}}">{{$profesori->ime}} {{$profesori->prezime}}</option>
+                                    <option value="{{$profesori->id}}" {{ $profesori->id == $diplomski->mentor->id ? 'selected' : '' }}>{{$profesori->ime}} {{$profesori->prezime}}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -56,7 +56,7 @@
                             <input type="hidden" id="clanIdHidden" name="clanIdHidden" value="{{$diplomski->clan->id}}">
                             <select class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm auto-combobox" id="clan_id" name="clan_id">
                                 @foreach($clan as $clan)
-                                    <option value="{{$clan->id}}">{{$clan->ime}} {{$clan->prezime}}</option>
+                                    <option value="{{$clan->id}}" {{ $clan->id == $diplomski->clan->id ? 'selected' : '' }}>{{$clan->ime}} {{$clan->prezime}}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -66,17 +66,17 @@
                             <input type="hidden" id="predsednikIdHidden" name="predsednikIdHidden" value="{{$diplomski->predsednik->id}}">
                             <select class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm auto-combobox" id="predsednik_id" name="predsednik_id">
                                 @foreach($predsednik as $predsednik)
-                                    <option value="{{$predsednik->id}}">{{$predsednik->ime}} {{$predsednik->prezime}}</option>
+                                    <option value="{{$predsednik->id}}" {{ $predsednik->id == $diplomski->predsednik->id ? 'selected' : '' }}>{{$predsednik->ime}} {{$predsednik->prezime}}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div
                             <label for="datumPrijave" class="block text-sm font-medium text-secondary-700 mb-1">Датум пријаве:</label>
-                            <input name="datumPrijave" id="datumPrijave" value="{{ date('d.m.Y.',strtotime($diplomski->datumPrijave)) }}" type="text" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm dateMask">
+                            <input name="datumPrijave" id="datumPrijave" value="{{ date('Y-m-d',strtotime($diplomski->datumPrijave)) }}" type="date" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">
                         </div>
                         <div
                             <label for="datumOdbrane" class="block text-sm font-medium text-secondary-700 mb-1">Датум одбране:</label>
-                            <input name="datumOdbrane" id="datumOdbrane" value="{{ date('d.m.Y.',strtotime($diplomski->datumOdbrane)) }}" type="text" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm dateMask">
+                            <input name="datumOdbrane" id="datumOdbrane" value="{{ date('Y-m-d',strtotime($diplomski->datumOdbrane)) }}" type="date" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">
                         </div>
                     </div>
                     <hr class="my-4 border-secondary-200">
@@ -153,11 +153,11 @@
                             </div>
                             <div
                                 <label for="datumPrijave" class="block text-sm font-medium text-secondary-700 mb-1">Датум пријаве:</label>
-                                <input id="datumPrijave" name="datumPrijave" type="text" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm dateMask">
+                                <input id="datumPrijave" name="datumPrijave" type="date" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">
                             </div>
                             <div
                                 <label for="datumOdbrane" class="block text-sm font-medium text-secondary-700 mb-1">Датум одбране:</label>
-                                <input id="datumOdbrane" name="datumOdbrane" type="text" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm dateMask">
+                                <input id="datumOdbrane" name="datumOdbrane" type="date" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">
                             </div>
                         </div>
                         <hr class="my-4 border-secondary-200">
@@ -170,30 +170,4 @@
         </div>
 
         @endif
-
-    <script type="text/javascript" src="{{"/"}}js/jquery-ui-autocomplete.js"></script>
-    <script type="text/javascript" src="{{"/"}}js/dateMask.js"></script>
-
-    <script>
-        $(document).ready(function () {
-            $('#mentor_id').combobox('autocomplete', $("#mentorHidden").val());
-            $('#clan_id').combobox('autocomplete', $("#clanHidden").val());
-            $('#predsednik_id').combobox('autocomplete', $("#predsednikHidden").val());
-            $('#predmet').combobox('autocomplete', $("#predmetHidden").val());
-
-            var formatDatum = $("#datumOdbrane");
-            formatDatum.datepicker({
-                dateFormat: 'dd.mm.yy.',
-                altFormat: "yy-mm-dd"
-            });
-
-            var formatDatum = $("#datumPrijave");
-            formatDatum.datepicker({
-                dateFormat: 'dd.mm.yy.',
-                altFormat: "yy-mm-dd"
-            });
-
-        });
-    </script>
-
 @endsection

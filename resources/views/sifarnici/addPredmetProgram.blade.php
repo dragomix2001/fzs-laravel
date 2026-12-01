@@ -42,7 +42,4 @@
             </x-card>
         </form>
     </div>
-
-    <script type="text/javascript" src="{{"/"}}js/jquery-ui-autocomplete.js"></script>
-
 @endsection

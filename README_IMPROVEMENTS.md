@@ -542,19 +542,19 @@ Trenutno samo `KandidatPolicy` postoji za 57 modela. Authorization logika je ras
 
 ### FAZA 3.4: Konsolidacija Frontend Stack-a
 
-**Status:** Pending  
+**Status:** In progress (legacy template cleanup)
 **Prioritet:** LOW  
 **Procenjeno vreme:** 8-10 sati  
 **Rizik:** SREDNJI (UI može privremeno biti broken)
 
 #### Opis
-Trenutno aplikacija koristi **mešavinu**:
-- Bootstrap 5 + Tailwind CSS (konfliktni utility classes)
-- jQuery + Alpine.js (dupla reaktivnost)
+Frontend koristi Tailwind CSS 4 preko Vite-a, Alpine.js i native browser APIs.
+Bootstrap i jQuery runtime zavisnosti su uklonjene. Pojedini stari Bootstrap-style
+nazivi klasa još postoje u template-ima, ali Bootstrap stylesheet nije učitan.
 
 #### Akcija
-- Konsolidovati na Tailwind + Alpine.js
-- Ukloniti Bootstrap i jQuery zavisnosti
+- Nastaviti zamenu preostalih legacy klasa Tailwind klasama kada se refaktoriše odgovarajući UI
+- Prebaciti preostale frontend biblioteke sa CDN-a u Vite/package lockfile gde je opravdano
 - Kreirati reusable Blade komponente (modal, dropdown, itd.)
 - Raditi postepeno po modulima
 
@@ -566,6 +566,12 @@ Trenutno aplikacija koristi **mešavinu**:
 #### Rizik
 - Zahteva ažuriranje svih view template-a (100+ fajlova)
 - **Preporuka**: Raditi po modulima (npr. prvo kandidati, pa ispiti, pa obavestenja...)
+
+#### Napredak
+- Forme za izmenu opštine, studijskog programa i priloženih dokumenata biraju postojeću vrednost serverski preko `x-form-select`.
+- jQuery handler-i su zamenjeni native DOM/fetch kodom, a DataTables i FullCalendar koriste npm integracije bez jQuery-ja.
+- Uklonjeni su jQuery, jQuery UI, Moment.js i Bootstrap runtime asset-i i CDN include-i.
+- Preostali Bootstrap-style nazivi klasa mogu se migrirati postepeno; stari audit je istorijski i ne predstavlja trenutni inventar.
 
 ---
 

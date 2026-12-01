@@ -116,8 +116,8 @@
             var formatDatum = document.getElementById('formatDatum');
             if (formatDatum) {
                 formatDatum.addEventListener('input', function () {
-                    var date = moment(formatDatum.value, "DD.MM.YYYY");
-                    document.getElementById('datum').value = date.isValid() ? date.format('YYYY-MM-DD') : '';
+                    var date = window.toIsoDate(formatDatum.value);
+                    document.getElementById('datum').value = date;
                 });
             }
 
@@ -160,6 +160,5 @@
             }
         });
     </script>
-    <script type="text/javascript" src="{{"/"}}js/jquery-ui-autocomplete.js"></script>
     <script type="text/javascript" src="{{"/"}}js/dateMask.js"></script>
 @endsection

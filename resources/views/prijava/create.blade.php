@@ -183,8 +183,6 @@
             </form>
         </x-card>
     </div>
-
-    <script type="text/javascript" src="{{"/"}}js/jquery-ui-autocomplete.js"></script>
     <script type="text/javascript" src="{{"/"}}js/dateMask.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -192,8 +190,8 @@
             var formatDatum = document.getElementById('formatDatum');
             if (formatDatum) {
                 formatDatum.addEventListener('input', function () {
-                    var date = moment(formatDatum.value, "DD.MM.YYYY");
-                    document.getElementById('datum').value = date.isValid() ? date.format('YYYY-MM-DD') : '';
+                    var date = window.toIsoDate(formatDatum.value);
+                    document.getElementById('datum').value = date;
                 });
             }
 
@@ -206,57 +204,43 @@
             });
         });
 
-        // jQuery for AJAX operations (preserved - complex DataTables/AJAX)
-        $(document).ready(function () {
-            var pathname = window.location.pathname;
-
-            // Lookup student by index number
-            $('#asdasd').click(function () {
-                $.ajax({
-                    url: '{{"/"}}prijava/vratiKandidataPrijava',
-                    type: 'post',
-                    data: {
-                        id: $('#brojIndeksa').val(),
-                        _token: $('input[name=_token]').val()
-                    },
-                    success: function (result) {
-                        $('#kandidat_id').val(result['student'].id);
-                        $('#jmbg').val(result['student'].jmbg);
-                        $('#imeKandidata').val(result['student'].imeKandidata);
-                        $('#prezimeKandidata').val(result['student'].prezimeKandidata);
-                        $('#studijskiProgram_id').val(result['student'].studijskiProgram_id);
-
-                        if (pathname.indexOf('/prijava/predmet/') == -1) {
-                            $('#predmet_id').html(result['predmeti']);
-                        }
-                    },
-                    error: function (jqXHR, textStatus, errorThrown) {
-                        alert(errorThrown);
-                    }
+        document.getElementById('asdasd').addEventListener('click', async (event) => {
+            event.preventDefault();
+            try {
+                const result = await window.request('{{"/"}}prijava/vratiKandidataPrijava', {
+                    method: 'POST',
+                    data: { id: document.getElementById('brojIndeksa').value },
                 });
-            });
+                document.getElementById('kandidat_id').value = result.student.id;
+                document.getElementById('jmbg').value = result.student.jmbg;
+                document.getElementById('imeKandidata').value = result.student.imeKandidata;
+                document.getElementById('prezimeKandidata').value = result.student.prezimeKandidata;
+                document.getElementById('studijskiProgram_id').value = result.student.studijskiProgram_id;
 
-            // Subject change handler - load professor/tip info
-            $('#predmet_id').change(function () {
-                $.ajax({
-                    url: '{{"/"}}prijava/vratiPredmetPrijava',
-                    type: 'post',
+                if (!window.location.pathname.includes('/prijava/predmet/')) {
+                    document.getElementById('predmet_id').innerHTML = result.predmeti;
+                }
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+
+        document.getElementById('predmet_id').addEventListener('change', async (event) => {
+            try {
+                const result = await window.request('{{"/"}}prijava/vratiPredmetPrijava', {
+                    method: 'POST',
                     data: {
-                        id: $('#predmet_id').val(),
-                        kandidat: $('#kandidat_id').val(),
-                        _token: $('input[name=_token]').val()
+                        id: event.currentTarget.value,
+                        kandidat: document.getElementById('kandidat_id').value,
                     },
-                    success: function (result) {
-                        $('#tipPredmeta_id').val(result['tipPredmeta']);
-                        $('#godinaStudija_id').val(result['godinaStudija']);
-                        $('#tipStudija_id').val(result['tipStudija']);
-                        $('#profesor_id').html(result['profesori']);
-                    },
-                    error: function (jqXHR, textStatus, errorThrown) {
-                        alert(errorThrown);
-                    }
                 });
-            });
+                document.getElementById('tipPredmeta_id').value = result.tipPredmeta;
+                document.getElementById('godinaStudija_id').value = result.godinaStudija;
+                document.getElementById('tipStudija_id').value = result.tipStudija;
+                document.getElementById('profesor_id').innerHTML = result.profesori;
+            } catch (error) {
+                alert(error.message);
+            }
         });
     </script>
 @endsection

@@ -45,12 +45,12 @@
 
                     <div>
                         <label for="formatPocetak" class="block text-sm font-medium text-secondary-700 mb-1">Почетак</label>
-                        <input id="formatPocetak" class="dateMask block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500" type="text" name="formatPocetak" value="{{ $rok->pocetak->format('d.m.Y.') }}" />
+                        <input id="formatPocetak" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500" type="date" name="formatPocetak" data-date-target="pocetak" value="{{ $rok->pocetak->format('Y-m-d') }}" />
                     </div>
 
                     <div>
                         <label for="formatKraj" class="block text-sm font-medium text-secondary-700 mb-1">Крај</label>
-                        <input id="formatKraj" class="dateMask block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500" type="text" name="formatKraj" value="{{ $rok->kraj->format('d.m.Y.') }}" />
+                        <input id="formatKraj" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500" type="date" name="formatKraj" data-date-target="kraj" value="{{ $rok->kraj->format('Y-m-d') }}" />
                     </div>
 
                     <input type="hidden" name="pocetak" id="pocetak" value="{{ $rok->pocetak->format('Y-m-d') }}">
@@ -85,20 +85,4 @@
         </x-card>
     </div>
 
-    <script>
-        $(function() {
-            $( "#formatPocetak" ).datepicker({
-                dateFormat: 'dd.mm.yy.',
-                altField : "#pocetak",
-                altFormat: "yy-mm-dd"
-            });
-
-            $( "#formatKraj" ).datepicker({
-                dateFormat: 'dd.mm.yy.',
-                altField : "#kraj",
-                altFormat: "yy-mm-dd"
-            });
-        });
-    </script>
-    <script type="text/javascript" src="{{"/"}}js/dateMask.js"></script>
 @endsection

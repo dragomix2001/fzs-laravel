@@ -13,32 +13,4 @@
     </div>
 </div>
 
-<script>
-    $(document).ready(function() {
-
-        $('#calendar').fullCalendar({
-            theme: true,
-            lang: 'sr-cyrl',
-            header:
-            {
-                left:   'basicDay,basicWeek,month',
-                center: 'title',
-                right:  'today prev,next'
-            },
-            editable: true,
-            fixedWeekCount: false,
-            height: 600,
-            eventSources: [
-                {
-                    url: '/kalendar/eventSource',
-                    color: 'blue',
-                    textColor: 'white'
-                }
-            ],
-            eventClick: function(calEvent, jsEvent, view) {
-                window.location.href = '/kalendar/editRok/' + calEvent.id;
-            }
-        })
-    });
-</script>
 @endsection

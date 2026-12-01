@@ -13,7 +13,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                 <x-form-input label="Назив:" name="naziv" type="text" />
-                <x-form-input label="Датум:" name="datumSlave" type="text" id="datumSlave" />
+                <x-form-input label="Датум:" name="datumSlave" type="text" id="datumSlave" inputmode="numeric" maxlength="6" placeholder="ДД.ММ" />
             </div>
 
             <div class="flex gap-3">
@@ -23,13 +23,4 @@
     </form>
 
     <script type="text/javascript" src="{{ URL::asset('/js/tabela.js') }}"></script>
-    <script>
-        $(document).ready(function () {
-            $.mask.definitions['q'] = '[0-3]';
-            $.mask.definitions['w'] = '[0-9]';
-            $.mask.definitions['e'] = '[0-1]';
-            $('#datumSlave').mask("qw.ew.");
-        });
-    </script>
-
 @endsection

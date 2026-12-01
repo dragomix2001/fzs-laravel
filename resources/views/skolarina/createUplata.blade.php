@@ -69,7 +69,7 @@
 
                     <div>
                         <label for="formatDatum" class="block text-sm font-medium text-secondary-700 mb-1">Датум уплате</label>
-                        <input id="formatDatum" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm dateMask" type="text" name="formatDatum"
+                        <input id="formatDatum" class="block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm" type="date" name="formatDatum" data-date-target="datum"
                                value=""/>
                         <input type="hidden" name="datum" id="datum">
                     </div>
@@ -85,14 +85,4 @@
             </form>
         </x-card>
     </div>
-    <script>
-        $(function () {
-            $("#formatDatum").datepicker({
-                dateFormat: 'dd.mm.yy.',
-                altField: "#datum",
-                altFormat: "yy-mm-dd"
-            });
-        });
-    </script>
-    <script type="text/javascript" src="{{"/"}}js/dateMask.js"></script>
 @endsection

@@ -1,19 +1,20 @@
 # Frontend Migration Roadmap: Bootstrap → Tailwind + Visual Testing
 
 **Last Updated:** 2026-07-01  
-**Status:** Planning Phase  
+**Status:** Historical plan; see [Frontend Architecture](../FRONTEND.md) for the current stack.
 **Estimated Duration:** 4-6 weeks (modular approach)  
 **Risk Level:** HIGH (100+ UI files affected)
 
 ---
 
+> This roadmap predates the current Tailwind migration. Its package and bundle estimates are historical, not a current dependency inventory.
+
 ## Executive Summary
 
-**Current State:**
-- **CSS:** Bootstrap 5 (1900+ class usages) + Tailwind CSS 4 (300+ utility usages) = Conflicts
-- **JS:** jQuery + Alpine.js = Double reactivity layer
-- **Templates:** 247 blade files
-- **Bundle Size:** ~160KB CSS (Bootstrap 145KB + Tailwind 15KB)
+**Historical Baseline (2026-07-01):**
+- The unreferenced Bootstrap-era stylesheet and legacy layout have since been removed; Bootstrap is not loaded by the current application.
+- jQuery, jQuery UI, and Moment.js were subsequently removed; interactions use native browser APIs, Alpine.js, and npm-based DataTables/FullCalendar integrations.
+- Template counts and bundle-size estimates below are historical and must be remeasured.
 
 **Target State:**
 - **CSS:** Tailwind CSS 4 only (utility-first, modern)
@@ -675,4 +676,4 @@ If a module migration fails:
 
 ---
 
-**Status:** 🟡 Ready to start Phase 0 (Testing Setup)
+**Status:** Historical plan; the migration is in progress and the inventory is tracked in `frontend-audit-report.md`.

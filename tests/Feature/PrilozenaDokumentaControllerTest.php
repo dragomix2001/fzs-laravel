@@ -237,13 +237,17 @@ class PrilozenaDokumentaControllerTest extends TestCase
     public function test_edit_displays_edit_form(): void
     {
         $user = User::factory()->create();
-        $dokument = PrilozenaDokumenta::factory()->create();
+        $godinaStudija = GodinaStudija::factory()->create();
+        $dokument = PrilozenaDokumenta::factory()->create([
+            'skolskaGodina_id' => $godinaStudija->id,
+        ]);
 
         $response = $this->actingAs($user)->get("/prilozenaDokumenta/{$dokument->id}/edit");
 
         $response->assertOk();
         $response->assertViewIs('sifarnici.editPrilozenaDokumenta');
         $response->assertViewHas('dokument');
+        $response->assertSee('value="'.$godinaStudija->id.'" selected', false);
     }
 
     /**

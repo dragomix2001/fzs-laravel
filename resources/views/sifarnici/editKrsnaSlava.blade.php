@@ -15,7 +15,7 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <x-form-input label="Назив:" name="naziv" type="text" :value="$krsnaSlava->naziv" />
-                    <x-form-input label="Датум:" name="datumSlave" type="text" id="datumSlave" :value="$krsnaSlava->datumSlave" />
+                    <x-form-input label="Датум:" name="datumSlave" type="text" id="datumSlave" :value="$krsnaSlava->datumSlave" inputmode="numeric" maxlength="6" placeholder="ДД.ММ" />
                 </div>
 
                 <div class="mb-6">
@@ -31,12 +31,5 @@
             </x-card>
         </form>
     </div>
-
-    <script>
-        $.mask.definitions['q'] = '[0-3]';
-        $.mask.definitions['w'] = '[0-9]';
-        $.mask.definitions['e'] = '[0-1]';
-        $('#datumSlave').mask("qw.ew");
-    </script>
 
 @endsection

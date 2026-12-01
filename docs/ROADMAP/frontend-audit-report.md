@@ -4,6 +4,8 @@
 **Scope:** 247 blade template files (21,227 total lines)  
 **Purpose:** Quantify Bootstrap & jQuery usage before migration to Tailwind + Alpine.js
 
+**Current status:** This is a historical baseline, not a current inventory. The Bootstrap and jQuery runtime dependencies have been removed; active layouts use Tailwind through Vite, with Alpine.js and native browser APIs for interactions. The counts below describe the pre-migration audit and must not be used as current dependency counts.
+
 ---
 
 ## Executive Summary

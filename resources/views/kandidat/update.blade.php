@@ -132,6 +132,7 @@
                                     :options="$opstiUspehSrednjaSkola->pluck('naziv', 'id')->toArray()"
                                     :selected="${$razred['key'] . 'Razred'}->opstiUspeh_id ?? ''" />
                                 <x-form-input name="SrednjaOcena{{ $razred['num'] }}" label="Средња оцена"
+                                    type="number" min="0" max="5" step="0.01"
                                     value="{{ number_format((float)${$razred['key'] . 'Razred'}->srednja_ocena ?? 0, 2, '.', '') }}" />
                             </div>
                             @endforeach
@@ -143,6 +144,7 @@
                                     :options="$opstiUspehSrednjaSkola->pluck('naziv', 'id')->toArray()"
                                     :selected="$kandidat->opstiUspehSrednjaSkola_id ?? ''" />
                                 <x-form-input name="SrednjaOcenaSrednjaSkola" label="Средња оцена средња школа"
+                                    type="number" min="0" max="5" step="0.01"
                                     value="{{ number_format((float)$kandidat->srednjaOcenaSrednjaSkola, 2, '.', '') }}" />
                             </div>
                         </div>
@@ -232,9 +234,9 @@
                         <x-slot:header>Остало</x-slot:header>
                         <div class="space-y-4">
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                <x-form-input name="BrojBodovaTest" label="Број бодова тест" value="{{ $kandidat->brojBodovaTest }}" />
-                                <x-form-input name="BrojBodovaSkola" label="Број бодова школа" value="{{ $kandidat->brojBodovaSkola }}" />
-                                <x-form-input name="ukupniBrojBodova" label="Укупни број бодова" value="{{ $kandidat->ukupniBrojBodova }}" />
+                                <x-form-input name="BrojBodovaTest" label="Број бодова тест" type="number" min="0" step="0.01" value="{{ $kandidat->brojBodovaTest }}" />
+                                <x-form-input name="BrojBodovaSkola" label="Број бодова школа" type="number" min="0" step="0.01" value="{{ $kandidat->brojBodovaSkola }}" />
+                                <x-form-input name="ukupniBrojBodova" label="Укупни број бодова" type="number" min="0" step="0.01" value="{{ $kandidat->ukupniBrojBodova }}" />
                             </div>
                             <x-form-input name="UpisniRok" label="Уписни рок" value="{{ $kandidat->upisniRok }}" />
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -284,6 +286,5 @@
     <script src="{{"/"}}js/kandidat-create-part-1.js"></script>
     <script src="{{"/"}}js/kandidat-create-part-2.js"></script>
     <script src="{{"/"}}js/dateMask.js"></script>
-    <script src="{{"/"}}js/jquery-ui-autocomplete.js"></script>
     @endpush
 @endsection

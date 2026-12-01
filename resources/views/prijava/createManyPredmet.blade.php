@@ -42,12 +42,12 @@
                                    :options="$ispitniRok->pluck('naziv','id')->toArray()" />
                     <x-form-select name="tipPrijave_id" label="Тип пријаве"
                                    :options="$tipPrijave->pluck('naziv','id')->toArray()" />
-                    <x-form-input name="formatDatum" label="Датум"
-                                  value="{{ Carbon\Carbon::now()->format('d.m.Y.') }}"
-                                  class="dateMask" />
-                    <x-form-input name="formatDatum2" label="Датум (резервни)"
-                                  value="{{ Carbon\Carbon::now()->format('d.m.Y.') }}"
-                                  class="dateMask" />
+                    <x-form-input type="date" name="formatDatum" label="Датум"
+                                  value="{{ Carbon\Carbon::now()->format('Y-m-d') }}"
+                                  data-date-target="datum" />
+                    <x-form-input type="date" name="formatDatum2" label="Датум (резервни)"
+                                  value="{{ Carbon\Carbon::now()->format('Y-m-d') }}"
+                                  data-date-target="datum2" />
                 </div>
 
                 <input type="hidden" name="datum" id="datum" value="{{ Carbon\Carbon::now()->format('Y-m-d') }}">
@@ -58,7 +58,8 @@
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-end">
                     <div>
                         <label for="studentSearch" class="block text-sm font-medium text-secondary-700 mb-1">Претрага студента (број индекса)</label>
-                        <input type="text" id="studentSearch" class="w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-300 focus:ring focus:ring-primary-200 focus:ring-opacity-50 px-4 py-2 border" placeholder="Унесите број индекса за претрагу...">
+                        <input type="text" id="studentSearch" list="studentSearchOptions" autocomplete="off" class="w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-300 focus:ring focus:ring-primary-200 focus:ring-opacity-50 px-4 py-2 border" placeholder="Унесите број индекса за претрагу...">
+                        <datalist id="studentSearchOptions"></datalist>
                     </div>
                     <input type="hidden" id="addStudentList" name="addStudentList" value="">
                     <div>
@@ -93,102 +94,55 @@
         </x-card>
     </div>
 
-    <script type="text/javascript" src="{{"/"}}js/jquery-ui-autocomplete.js"></script>
     <script>
-        // Pass PHP data to JS
-        var studenti = @json($kandidatiJson);
+        const studenti = @json($kandidatiJson);
+        const studentSearch = document.getElementById('studentSearch');
+        const studentId = document.getElementById('addStudentList');
+        const studentOptions = document.getElementById('studentSearchOptions');
 
-        document.addEventListener('DOMContentLoaded', function () {
-            var formatDatum = document.getElementById('formatDatum');
-            if (formatDatum) {
-                formatDatum.addEventListener('input', function () {
-                    var date = moment(formatDatum.value, "DD.MM.YYYY");
-                    document.getElementById('datum').value = date.isValid() ? date.format('YYYY-MM-DD') : '';
-                });
-            }
-
-            var formatDatum2 = document.getElementById('formatDatum2');
-            if (formatDatum2) {
-                formatDatum2.addEventListener('input', function () {
-                    var date = moment(formatDatum2.value, "DD.MM.YYYY");
-                    document.getElementById('datum2').value = date.isValid() ? date.format('YYYY-MM-DD') : '';
-                });
-            }
-
-            document.addEventListener('keypress', function (event) {
-                if (event.keyCode === 13) {
-                    event.preventDefault();
-                }
-            });
-
-            // Keep jQuery autocomplete for student search
-            // (jQuery UI autocomplete remains via jquery-ui-autocomplete.js)
-            // The addStudentButton click and AJAX still use jQuery
+        studenti.forEach((student) => {
+            const option = document.createElement('option');
+            option.value = student.label;
+            studentOptions.append(option);
         });
-    </script>
-    <script type="text/javascript" src="{{"/"}}js/dateMask.js"></script>
-    <script>
-        $(document).ready(function () {
-            var forma = $('#formaKandidatiOdabir');
 
-            // Autocomplete za studente
-            $("#studentSearch").autocomplete({
-                source: function(request, response) {
-                    var searchTerm = request.term.toLowerCase();
-                    var matchedOptions = studenti.filter(function(s) {
-                        return s.label.toLowerCase().indexOf(searchTerm) !== -1;
-                    });
-                    response(matchedOptions);
-                },
-                select: function(event, ui) {
-                    $("#studentSearch").val(ui.item.label);
-                    $("#addStudentList").val(ui.item.value);
-                    return false;
-                },
-                minLength: 1
-            });
+        studentSearch.addEventListener('input', () => {
+            const selectedStudent = studenti.find((student) => student.label === studentSearch.value);
+            studentId.value = selectedStudent?.value ?? '';
+        });
 
-            $('#addStudentButton').click(function () {
-                addStudentToList();
-                $('#studentSearch').val('');
-                $('#addStudentList').val('');
-            });
-
-            $("#studentSearch").keypress(function(e){
-                var k = e.keyCode || e.which;
-                if (k == 13) {
-                    e.preventDefault();
-                    var selectedVal = $('#addStudentList').val();
-                    if (selectedVal) {
-                        addStudentToList();
-                    }
-                }
-            });
-
-            function addStudentToList() {
-                var studentId = $('#addStudentList').val();
-                if (!studentId) {
-                    alert('Молимо изаберите студента из листе!');
-                    return;
-                }
-
-                $.ajax({
-                    url: '{{"/"}}prijava/vratiKandidataPoBroju',
-                    type: 'post',
-                    data: {
-                        id: studentId,
-                        _token: $('input[name=_token]').val()
-                    },
-                    success: function (result) {
-                        $("#tabela tr:last").after(result);
-                        $('#studentSearch').val('');
-                        $('#addStudentList').val('');
-                    },
-                    error: function (jqXHR, textStatus, errorThrown) {
-                        alert(errorThrown);
-                    }
-                });
+        document.getElementById('addStudentButton').addEventListener('click', addStudentToList);
+        studentSearch.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && studentId.value) {
+                event.preventDefault();
+                addStudentToList(event);
             }
         });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && event.target.tagName !== 'TEXTAREA' && event.target.tagName !== 'BUTTON') {
+                event.preventDefault();
+            }
+        });
+
+        async function addStudentToList(event) {
+            event.preventDefault();
+            if (!studentId.value) {
+                alert('Молимо изаберите студента из листе!');
+                return;
+            }
+
+            try {
+                const html = await window.request('{{"/"}}prijava/vratiKandidataPoBroju', {
+                    method: 'POST',
+                    data: { id: studentId.value },
+                    responseType: 'text',
+                });
+                document.getElementById('addStudentTableBody').insertAdjacentHTML('beforeend', html);
+                studentSearch.value = '';
+                studentId.value = '';
+            } catch (error) {
+                alert(error.message);
+            }
+        }
     </script>
 @endsection

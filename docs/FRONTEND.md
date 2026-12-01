@@ -1,77 +1,31 @@
 # Frontend Architecture
 
-## CSS Framework Strategy
+## Current Stack
 
-This project uses **Tailwind CSS 4 as the active utility layer**, with jQuery/Alpine.js for existing interactions and selected legacy Bootstrap styles.
+- **Styling:** Tailwind CSS 4 through Vite, with reusable Blade components.
+- **Interactions:** Alpine.js and native browser APIs (DOM events, `fetch`, and HTML form controls).
+- **Tables:** DataTables 3 through its non-jQuery API.
+- **Calendar:** FullCalendar 6 through npm modules.
+- **Charts and icons:** Chart.js and Font Awesome are currently loaded from their CDNs.
 
-### Tailwind CSS 4 (Active UI Layer)
-- **Usage**: Current layouts, forms, cards, tables, alerts and responsive navigation
-- **Components**: Blade components, utility classes and Alpine.js interactions
-- **Purpose**: Current default for new and recently refactored UI
+The application no longer loads Bootstrap, jQuery, jQuery UI, or Moment.js. Some
+older templates may still contain Bootstrap-style class names; these are not
+backed by a Bootstrap stylesheet and should be migrated when their UI is next
+refactored.
 
-### Legacy Bootstrap Styles
-- **Usage**: Older templates and imported compatibility styles
-- **Purpose**: Kept temporarily to avoid visual regressions during incremental migration
+## Build
 
-## Why Both?
+Vite builds the CSS and JavaScript entries in `vite.config.js`:
 
-**Migration Cost vs. Value**: Full migration from Bootstrap to Tailwind (or vice versa) would require:
-- Rewriting 1900+ Bootstrap class usages
-- Regression testing all UI components
-- High risk of visual bugs
-- Estimated effort: 2-3 weeks
-
-**Current Strategy**: Prefer Tailwind for new work, preserve legacy styles where
-rewriting would create visual or workflow risk, and keep component boundaries
-clear when legacy classes remain.
-
-## Build Configuration
-
-**Vite Config** (`vite.config.js`):
-```javascript
-export default defineConfig({
-    plugins: [
-        laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js'],
-            refresh: true,
-        }),
-    ],
-});
+```sh
+npm run build
 ```
 
-**Dependencies** (`package.json`):
-- `tailwindcss`: ^4.3.1
-- `@tailwindcss/vite`: ^4.3.1
-- Bootstrap 5: Served from `/public/css/bootstrap.min.css`
+## Guidelines
 
-## Performance Considerations
-
-- **Total CSS size**: ~145KB (Bootstrap) + ~15KB (Tailwind utilities) = 160KB
-- **Gzip compression**: Reduces to ~25KB
-- **Acceptable overhead**: Both frameworks are minified and cached
-
-## Future Direction
-
-When considering full migration:
-1. **Bootstrap → Tailwind**: If rapid prototyping and utility-first approach becomes priority
-2. **Tailwind → Bootstrap**: If component consistency and rapid UI development is priority
-3. **Keep both**: If development velocity and stability are balanced priorities (current choice)
-
-## Developer Guidelines
-
-### For New Features
-- **Dashboard, Forms, Tables** → Tailwind Blade components
-- **Interactive components, Animations** → Tailwind + Alpine.js/jQuery
-- **API responses, JSON views** → Unstyled or minimal Tailwind
-
-### Component Checklist
-Before adding a new component, ask:
-- [ ] Does Bootstrap have this component already?
-- [ ] Do I need fine-grained control? (Tailwind)
-- [ ] Is this a one-off custom design? (Tailwind)
-- [ ] Should this match existing UI? (Bootstrap)
-
----
-
-**Last Updated**: September 6, 2026
-**Status**: Tailwind-first incremental frontend migration
+- Build new UI with Tailwind utilities and the existing Blade components.
+- Use Alpine.js for small declarative interactions and native DOM/fetch APIs for
+page-specific behavior.
+- Prefer native HTML inputs and controls when they provide the required UX.
+- Add JavaScript libraries through npm and Vite; avoid reintroducing legacy CDN
+dependencies or jQuery-based plugins.

@@ -90,7 +90,7 @@ class IspitZapisnikService
         $studentiId = $prijava->pluck('kandidat_id')->all();
 
         $message = count($studentiId) == 0
-            ? '<div class="alert alert-dismissable alert-info"><strong>Обавештење: </strong> Нема студената пријављених за испит.</div>'
+            ? 'Обавештење: Нема студената пријављених за испит.'
             : '';
 
         return [

@@ -25,34 +25,22 @@
     </div>
 
     <script>
-        $(document).ready(function () {
-            $("#tabs").tabs();
+        document.addEventListener('DOMContentLoaded', () => {
+            for (const [selectId, hiddenId] of [
+                ['#tipStudija_id', '#tipStudijaHidden'],
+                ['#studijskiProgram_id', '#studijskiProgramHidden'],
+                ['#godinaStudija_id', '#godinaStudijaHidden'],
+                ['#tipPredmeta_id', '#tipPredmetaHidden'],
+            ]) {
+                const select = document.querySelector(selectId);
+                const selectedValue = document.querySelector(hiddenId);
 
-            $("#tipStudija_id").val($("#tipStudijaHidden").val());
-            $("#studijskiProgram_id").val($("#studijskiProgramHidden").val());
-            $("#godinaStudija_id").val($("#godinaStudijaHidden").val());
-            $("#tipPredmeta_id").val($("#tipPredmetaHidden").val());
-        });
-
-        $('#tabela').dataTable({
-            "aaSorting": [],
-            "oLanguage": {
-                "sProcessing": "Процесирање у току...",
-                "sLengthMenu": "Прикажи _MENU_ елемената",
-                "sZeroRecords": "Није пронађен ниједан резултат",
-                "sInfo": "Приказ _START_ до _END_ од укупно _TOTAL_ елемената",
-                "sInfoEmpty": "Приказ 0 до 0 од укупно 0 елемената",
-                "sInfoFiltered": "(филтрирано од укупно _MAX_ елемената)",
-                "sInfoPostFix": "",
-                "sSearch": "Претрага:",
-                "sUrl": "",
-                "oPaginate": {
-                    "sFirst": "Почетна",
-                    "sPrevious": "Претходна",
-                    "sNext": "Следећа",
-                    "sLast": "Последња"
+                if (select && selectedValue) {
+                    select.value = selectedValue.value;
                 }
             }
+
+            window.initializeDataTable('#tabela');
         });
 
     </script>

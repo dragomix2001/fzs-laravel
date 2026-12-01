@@ -227,6 +227,19 @@ class OpstinaControllerTest extends TestCase
         });
     }
 
+    public function test_edit_form_selects_existing_region_without_javascript(): void
+    {
+        $opstina = Opstina::create([
+            'naziv' => 'Beograd',
+            'region_id' => $this->region->id,
+        ]);
+
+        $response = $this->get('/opstina/'.$opstina->id.'/edit');
+
+        $response->assertOk();
+        $response->assertSee('value="'.$this->region->id.'" selected', false);
+    }
+
     public function test_edit_is_protected_by_auth_middleware(): void
     {
         $opstina = Opstina::create([

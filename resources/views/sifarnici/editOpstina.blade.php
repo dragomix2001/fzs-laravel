@@ -14,7 +14,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                 <x-form-input label="Назив:" name="naziv" type="text" :value="$opstina->naziv" />
-                <x-form-select label="Регион:" name="region_id" id="region_id" :options="$region->pluck('naziv', 'id')->toArray()" :value="$opstina->region_id" />
+                <x-form-select label="Регион:" name="region_id" id="region_id" :options="$region->pluck('naziv', 'id')->toArray()" :selected="$opstina->region_id" />
             </div>
 
             <div class="flex gap-3">
@@ -22,11 +22,5 @@
             </div>
         </x-card>
     </form>
-
-    <script>
-        $(document).ready(function () {
-            $("#region_id").val($("#region_id").data('value'));
-        });
-    </script>
 
 @endsection

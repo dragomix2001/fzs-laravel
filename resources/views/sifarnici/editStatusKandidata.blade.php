@@ -30,16 +30,4 @@
             </x-card>
         </form>
     </div>
-
-    <script>
-        $(document).ready(function() {
-            $.mask.definitions['q'] = '[0-3]';
-            $.mask.definitions['w'] = '[0-9]';
-            $.mask.definitions['z'] = '[0-2]';
-            $.mask.definitions['e'] = '[0-1]';
-            $('#datum').mask("qw.ez.9999.");
-        });
-    </script>
-
-
 @endsection
