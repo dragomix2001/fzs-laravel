@@ -357,11 +357,26 @@ test.describe('Responsive functional flows', () => {
     await page.goto('/dashboard');
 
     const sidebar = page.locator('#sidebar');
+    const sidebarToggle = page.locator('#sidebarToggle');
     await expect(sidebar).not.toHaveClass(/show/);
-    await page.locator('#sidebarToggle').click();
+    await expect(sidebarToggle).toHaveAttribute('aria-expanded', 'false');
+    await sidebarToggle.click();
     await expect(sidebar).toHaveClass(/show/);
+    await expect(sidebarToggle).toHaveAttribute('aria-expanded', 'true');
+
+    const analyticsToggle = page.locator('[data-submenu-toggle="analitikaSubmenu"]');
+    const analyticsSubmenu = page.locator('#analitikaSubmenu');
+    await expect(analyticsToggle).toHaveAttribute('aria-expanded', 'true');
+    await analyticsToggle.focus();
+    await page.keyboard.press('Space');
+    await expect(analyticsToggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(analyticsSubmenu).not.toHaveClass(/show/);
+    await page.keyboard.press('Space');
+    await expect(analyticsToggle).toHaveAttribute('aria-expanded', 'true');
+
     await page.locator('#sidebarOverlay').evaluate((overlay) => (overlay as HTMLElement).click());
     await expect(sidebar).not.toHaveClass(/show/);
+    await expect(sidebarToggle).toHaveAttribute('aria-expanded', 'false');
   });
 
   test('zapisnik modal remains usable on mobile', async ({ authenticatedPage: page }) => {

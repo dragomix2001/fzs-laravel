@@ -14,7 +14,6 @@
                         <li><a href="/badge" class="block px-4 py-2 text-sm text-secondary-700 hover:bg-secondary-50">Labels and badges</a></li>
                         <li><a href="/alert" class="block px-4 py-2 text-sm text-secondary-700 hover:bg-secondary-50">Alerts</a></li>
                         <li><a href="/breadcrumbs" class="block px-4 py-2 text-sm text-secondary-700 hover:bg-secondary-50">Breadcrumbs and Pagination</a></li>
-                        <li><a href="/glyphicons" class="block px-4 py-2 text-sm text-secondary-700 hover:bg-secondary-50">Glyphicons</a></li>
                         <li><a href="/progressBars" class="block px-4 py-2 text-sm text-secondary-700 hover:bg-secondary-50">Progress Bars</a></li>
                         <li><a href="/jumbotron" class="block px-4 py-2 text-sm text-secondary-700 hover:bg-secondary-50">Jumbotron</a></li>
                         <li><a href="/panel" class="block px-4 py-2 text-sm text-secondary-700 hover:bg-secondary-50">Panels</a></li>

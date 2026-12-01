@@ -33,6 +33,21 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
+document.querySelectorAll('[data-submenu-toggle]').forEach((toggle) => {
+    const submenu = document.getElementById(toggle.dataset.submenuToggle);
+    const parent = toggle.parentElement;
+    const expanded = Boolean(submenu && (
+        submenu.classList.contains('show') || parent?.classList.contains('submenu-parent-active')
+    ));
+
+    if (expanded) {
+        submenu.classList.add('show');
+        parent?.classList.add('open');
+    }
+
+    toggle.setAttribute('aria-expanded', String(expanded));
+});
+
 document.addEventListener('click', (event) => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
@@ -51,8 +66,12 @@ document.addEventListener('click', (event) => {
     if (submenuButton) {
         event.preventDefault();
         const submenu = document.getElementById(submenuButton.dataset.submenuToggle);
-        submenu?.classList.toggle('show');
-        submenu?.parentElement?.classList.toggle('open');
+        if (submenu) {
+            const expanded = !submenu.classList.contains('show');
+            submenu.classList.toggle('show', expanded);
+            submenu.parentElement?.classList.toggle('open', expanded);
+            submenuButton.setAttribute('aria-expanded', String(expanded));
+        }
     }
 
     const tabButton = target.closest('[data-switch-tab]');

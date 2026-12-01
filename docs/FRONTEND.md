@@ -11,10 +11,10 @@
   from `resources/js`; Blade passes page configuration through data attributes
   or JSON script elements.
 
-The application no longer loads Bootstrap, jQuery, jQuery UI, or Moment.js. Some
-older templates may still contain Bootstrap-style class names; these are not
-backed by a Bootstrap stylesheet and should be migrated when their UI is next
-refactored.
+The application no longer loads Bootstrap, jQuery, jQuery UI, or Moment.js. The
+unused Glyphicons component and font assets have also been removed. Some
+reporting views retain inline styles for print layouts; preserve those when
+refactoring their screens.
 
 ## Build
 
@@ -30,6 +30,10 @@ npm run build
 - Use Alpine.js for small declarative interactions and native DOM/fetch APIs for
 page-specific behavior.
 - Prefer native HTML inputs and controls when they provide the required UX.
+- Give icon-only controls accessible names, use buttons for disclosure actions,
+  and keep their `aria-expanded` state synchronized with the visible content.
+- Provide a skip link to the page's main content and visible keyboard focus for
+  navigation controls.
 - Add JavaScript libraries through npm and Vite; avoid reintroducing legacy CDN
 dependencies or jQuery-based plugins.
 - Keep executable JavaScript in Vite modules rather than inline Blade scripts.
