@@ -19,12 +19,12 @@ test('guest cannot access the admin users page', async ({ page }) => {
   await expect(page.locator('input[name="email"]')).toBeVisible();
 });
 
-test('public API returns seeded candidates', async ({ request }) => {
-  const response = await request.get('/api/v1/kandidati');
+test('candidate API rejects unauthenticated requests', async ({ request }) => {
+  const response = await request.get('/api/v1/kandidati', {
+    headers: { Accept: 'application/json' },
+  });
 
-  expect(response.ok()).toBeTruthy();
-  const payload = await response.json();
-  expect(Array.isArray(payload)).toBeTruthy();
+  expect(response.status()).toBe(401);
 });
 
 test('protected student API rejects unauthenticated requests', async () => {
