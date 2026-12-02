@@ -93,10 +93,11 @@
 <x-button variant="warning" size="xs" href="/student/{{ $kandidat->tipStudija_id == 1 ? 'kandidat' : 'master' }}/{{ $kandidat->id }}/edit" title="Измена">
                                 <i class="fas fa-edit"></i>
                             </x-button>
-                            <x-button variant="danger" size="xs" href="/student/{{ $kandidat->id }}/delete" title="Брисање"
-                               data-confirm="Да ли сте сигурни да желите да обришете податке овог студента?">
-                                <i class="fas fa-trash"></i>
-                            </x-button>
+                            <form action="{{ route('kandidat.delete', $kandidat->id) }}" method="POST" class="inline" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке овог студента?">
+                                @csrf
+                                @method('DELETE')
+                                <x-button variant="danger" size="xs" type="submit" title="Брисање"><i class="fas fa-trash"></i></x-button>
+                            </form>
                             <x-button variant="primary" size="xs" href="/student/{{ $kandidat->id }}/upis">
                                 Статус
                             </x-button>

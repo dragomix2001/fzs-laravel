@@ -314,7 +314,7 @@ class KandidatControllerTest extends TestCase
             'datumUpisa' => null,
         ]);
 
-        $response = $this->get('/kandidat/'.$this->kandidat->id.'/upis');
+        $response = $this->post('/kandidat/'.$this->kandidat->id.'/upis');
 
         $response->assertRedirect('/kandidat/');
         $response->assertSessionHas('flash-success', 'upis');
@@ -390,7 +390,7 @@ class KandidatControllerTest extends TestCase
 
     public function test_registracija_kandidata_redirects_to_index(): void
     {
-        $response = $this->get('/regk/'.$this->kandidat->id);
+        $response = $this->post('/regk/'.$this->kandidat->id);
 
         $response->assertRedirect('/kandidat/');
     }
@@ -570,7 +570,7 @@ class KandidatControllerTest extends TestCase
         $masterKandidatId = $this->masterKandidat->id;
 
         $response = $this->from('/master')
-            ->get('/master/'.$masterKandidatId.'/delete');
+            ->delete('/master/'.$masterKandidatId.'/delete');
 
         $response->assertRedirect('/master');
         $response->assertSessionHas('flash-success', 'delete');

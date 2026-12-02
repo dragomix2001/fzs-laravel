@@ -34,7 +34,7 @@ Route::group(['middleware' => ['web']], function () {
     Route::get('/kandidat/{id}/sportskoangazovanje', 'KandidatController@sport')->name('kandidat.sport');
     Route::post('/kandidat/{id}/sportskoangazovanje', 'KandidatController@sportStore')->name('kandidat.sportStore');
 
-    Route::get('/kandidat/{id}/delete', 'KandidatController@destroy')->name('kandidat.delete');
+    Route::delete('/kandidat/{id}/delete', 'KandidatController@destroy')->name('kandidat.delete');
 
     Route::post('/kandidat/masovnaUplata', 'KandidatController@masovnaUplata')->name('kandidat.masovnaUplata');
     Route::post('/kandidat/masovniUpis', 'KandidatController@masovniUpis')->name('kandidat.masovniUpis');
@@ -44,17 +44,16 @@ Route::group(['middleware' => ['web']], function () {
     Route::get('/master/{id}/edit', 'KandidatController@editMaster')->name('master.edit');
     Route::post('/master/{id}/edit', 'KandidatController@updateMaster')->name('master.update');
     Route::post('/storeMaster/', 'KandidatController@storeMaster')->name('master.store');
-    Route::get('/master/{id}/delete', 'KandidatController@destroyMaster')->name('master.destroy');
+    Route::delete('/master/{id}/delete', 'KandidatController@destroyMaster')->name('master.destroy');
 
     Route::post('/master/masovnaUplata', 'KandidatController@masovnaUplataMaster')->name('master.masovnaUplata');
     Route::post('/master/masovniUpis', 'KandidatController@masovniUpisMaster')->name('master.masovniUpis');
 
-    Route::get('/kandidat/{id}/upis', 'KandidatController@upisKandidata')->name('kandidat.upis');
+    Route::post('/kandidat/{id}/upis', 'KandidatController@upisKandidata')->name('kandidat.upis');
 
     Route::get('/student/{id}/upis', 'StudentController@upisStudenta');
 
-    Route::get('/student/{id}/uplataSkolarine', 'StudentController@uplataSkolarine');
-    Route::get('/student/{id}/upisiStudenta', 'StudentController@upisiStudenta');
+    Route::post('/student/{id}/upisiStudenta', 'StudentController@upisiStudenta');
 
     Route::post('/student/masovnaUplata', 'StudentController@masovnaUplata');
     Route::post('/student/masovniUpis', 'StudentController@masovniUpis');
@@ -90,7 +89,7 @@ Route::group(['middleware' => ['web']], function () {
     Route::post('/prijava/predmetVise/', 'PrijavaController@storePrijavaIspitaPredmetMany');
 
     Route::post('/prijava/', 'PrijavaController@storePrijavaIspita');
-    Route::get('/prijava/delete/{id}', 'PrijavaController@deletePrijavaIspita');
+    Route::delete('/prijava/delete/{id}', 'PrijavaController@deletePrijavaIspita');
     Route::get('/prijava/unosPrivremeni/{kandidat}', 'PrijavaController@unosPrivremeni');
 
     Route::post('/prijava/dodajPolozeneIspite', 'PrijavaController@dodajPolozeneIspite');
@@ -109,21 +108,21 @@ Route::group(['middleware' => ['web']], function () {
     Route::post('/prijava/storeDiplomskiTema', 'PrijavaController@storeDiplomskiTema');
     Route::get('/prijava/diplomskiTema/{kandidat}/edit', 'PrijavaController@editDiplomskiTema');
     Route::post('/prijava/updateDiplomskiTema', 'PrijavaController@updateDiplomskiTema');
-    Route::get('/deleteDiplomskiTema/{kandidat}/delete', 'PrijavaController@deleteDiplomskiTema');
+    Route::delete('/deleteDiplomskiTema/{kandidat}/delete', 'PrijavaController@deleteDiplomskiTema');
 
     // ODBRANA
     Route::get('/prijava/diplomskiOdbrana/{kandidat}', 'PrijavaController@diplomskiOdbrana');
     Route::post('/prijava/storeDiplomskiOdbrana', 'PrijavaController@storeDiplomskiOdbrana');
     Route::get('/prijava/diplomskiOdbrana/{kandidat}/edit', 'PrijavaController@editDiplomskiOdbrana');
     Route::post('/prijava/updateDiplomskiOdbrana', 'PrijavaController@updateDiplomskiOdbrana');
-    Route::get('/deleteDiplomskiOdbrana/{kandidat}/delete', 'PrijavaController@deleteDiplomskiOdbrana');
+    Route::delete('/deleteDiplomskiOdbrana/{kandidat}/delete', 'PrijavaController@deleteDiplomskiOdbrana');
 
     // POLAGANJE
     Route::get('/prijava/diplomskiPolaganje/{kandidat}', 'PrijavaController@diplomskiPolaganje');
     Route::post('/prijava/storeDiplomskiPolaganje', 'PrijavaController@storeDiplomskipolaganje');
     Route::get('/prijava/diplomskiPolaganje/{kandidat}/edit', 'PrijavaController@editDiplomskiPolaganje');
     Route::post('/prijava/updateDiplomskiPolaganje', 'PrijavaController@updateDiplomskiPolaganje');
-    Route::get('/deleteDiplomskiPolaganje/{kandidat}/delete', 'PrijavaController@deleteDiplomskiPolaganje');
+    Route::delete('/deleteDiplomskiPolaganje/{kandidat}/delete', 'PrijavaController@deleteDiplomskiPolaganje');
 
     // Zapisnik o polaganju ispita
     Route::get('/zapisnik', 'IspitController@indexZapisnik');
@@ -132,34 +131,33 @@ Route::group(['middleware' => ['web']], function () {
     Route::get('/zapisnik/vratiZapisnikStudenti', 'IspitController@vratiZapisnikStudenti');
     Route::post('/zapisnik/podaci', 'IspitController@podaci');
     Route::post('/zapisnik/storeZapisnik', 'IspitController@storeZapisnik');
-    Route::get('/zapisnik/delete/{id}', 'IspitController@deleteZapisnik');
+    Route::delete('/zapisnik/delete/{id}', 'IspitController@deleteZapisnik');
     Route::get('/zapisnik/pregled/{id}', 'IspitController@pregledZapisnik');
-    Route::get('/zapisnik/pregled/{zapisnikId}/{kandidatId}/delete', 'IspitController@pregledZapisnikDelete');
+    Route::delete('/zapisnik/pregled/{zapisnikId}/{kandidatId}/delete', 'IspitController@pregledZapisnikDelete');
     Route::post('/zapisnik/pregled/dodajStudenta', 'IspitController@dodajStudenta');
     Route::post('/zapisnik/pregled/izmeniPodatke', 'IspitController@izmeniPodatke');
     Route::get('/zapisnik/arhiva/', 'IspitController@arhivaZapisnik');
     Route::get('/zapisnik/pretraga/', 'IspitController@pretragaZapisnik');
-    Route::get('/zapisnik/arhiviraj/{id}', 'IspitController@arhivirajZapisnik');
+    Route::patch('/zapisnik/arhiviraj/{id}', 'IspitController@arhivirajZapisnik');
     Route::post('/zapisnik/arhivirajRok', 'IspitController@arhivirajZapisnikeZaIspitniRok');
 
-    Route::get('/ispit/delete/{id}', 'IspitController@deletePolozeniIspit');
+    Route::delete('/ispit/delete/{id}', 'IspitController@deletePolozeniIspit');
 
     Route::post('/zapisnik/polozeniIspit', 'IspitController@polozeniIspit');
 
     // Priznavanje ispita za kandidate koji se upisusju na II, III, i IV godinu studija
     Route::get('/priznavanjeIspita/{kandidatId}', 'IspitController@priznavanjeIspita');
     Route::post('/storePriznatiIspiti/', 'IspitController@storePriznatiIspiti');
-    Route::get('/deletePriznatIspit/{id}', 'IspitController@deletePriznatIspit');
-    Route::get('/deletePrivremeniIspit/{id}', 'IspitController@deletePrivremeniIspit');
+    Route::delete('/deletePriznatIspit/{id}', 'IspitController@deletePriznatIspit');
+    Route::delete('/deletePrivremeniIspit/{id}', 'IspitController@deletePrivremeniIspit');
 
-    Route::get('/student/{id}/obnova', 'StudentController@obnoviGodinu');
-    Route::get('/student/{id}/obrisiObnovu', 'StudentController@obrisiObnovuGodine');
-    Route::get('/student/{id}/ponistiUplatu', 'StudentController@ponistiUplatu');
-    Route::get('/student/{id}/ponistiUpis', 'StudentController@ponistiUpis');
+    Route::post('/student/{id}/obnova', 'StudentController@obnoviGodinu');
+    Route::delete('/student/{id}/obrisiObnovu', 'StudentController@obrisiObnovuGodine');
+    Route::patch('/student/{id}/ponistiUpis', 'StudentController@ponistiUpis');
     Route::get('/student/{id}/izmenaGodine', 'StudentController@izmenaGodine');
     Route::post('/student/{id}/izmenaGodine', 'StudentController@storeIzmenaGodine');
-    Route::get('/student/{id}/status/{statusId}/{godinaId}', 'StudentController@promeniStatus');
-    Route::get('/student/{id}/upisMasterStudija', 'StudentController@upisMasterStudija');
+    Route::patch('/student/{id}/status', 'StudentController@promeniStatus');
+    Route::post('/student/{id}/upisMasterStudija', 'StudentController@upisMasterStudija');
 
     // PRETRAGA
     Route::get('/pretraga', 'SearchController@search');
@@ -170,12 +168,12 @@ Route::group(['middleware' => ['web']], function () {
     Route::get('/skolarina/dodavanje/{id}', 'SkolarinaController@create');
     Route::get('/skolarina/izmena/{id}', 'SkolarinaController@edit');
     Route::get('/skolarina/view/{id}', 'SkolarinaController@view');
-    Route::get('/skolarina/delete/{id}', 'SkolarinaController@delete');
+    Route::delete('/skolarina/delete/{id}', 'SkolarinaController@delete');
     Route::get('/skolarina/uplata/{id}', 'SkolarinaController@createUplata');
     Route::get('/skolarina/uplata/edit/{id}', 'SkolarinaController@editUplata');
     Route::post('/skolarina/store', 'SkolarinaController@store');
     Route::post('/uplata/store', 'SkolarinaController@storeUplata');
-    Route::get('/skolarina/uplata/delete/{id}', 'SkolarinaController@deleteUplata');
+    Route::delete('/skolarina/uplata/delete/{id}', 'SkolarinaController@deleteUplata');
     Route::get('/skolarina/arhiva/{id}', 'SkolarinaController@arhiva');
 
 });
@@ -399,7 +397,7 @@ Route::post('/testPost', 'KandidatController@testPost');
 
 Route::get('/home', 'HomeController@index');
 
-Route::get('/regk/{id}', 'KandidatController@registracijaKandidata')->name('kandidat.registracija');
+Route::post('/regk/{id}', 'KandidatController@registracijaKandidata')->name('kandidat.registracija');
 
 // Nove rute za module
 Route::get('/prisustvo', 'PrisustvoController@index')->name('prisustvo.index');
@@ -429,7 +427,7 @@ Route::get('/obavestenja', 'ObavestenjeController@index')->name('obavestenja.ind
 Route::get('/obavestenja/create', 'ObavestenjeController@create')->name('obavestenja.create');
 Route::post('/obavestenja', 'ObavestenjeController@store')->name('obavestenja.store');
 Route::get('/obavestenja/javna', 'ObavestenjeController@javna')->name('obavestenja.javna');
-Route::get('/language/switch', 'LanguageController@switch')->name('language.switch');
+Route::post('/language/switch', 'LanguageController@switch')->name('language.switch');
 Route::get('/moja-obavestenja', 'ObavestenjeController@moja')->name('obavestenja.moja');
 Route::get('/obavestenja/{obavestenje}', 'ObavestenjeController@show')->name('obavestenja.show');
 Route::get('/obavestenja/{obavestenje}/edit', 'ObavestenjeController@edit')->name('obavestenja.edit');
@@ -469,7 +467,7 @@ Route::group(['middleware' => ['auth', 'role:admin']], function () {
     Route::get('/users/{user}/edit', 'UserController@edit')->name('user.edit');
     Route::put('/users/{user}', 'UserController@update')->name('user.update');
     Route::delete('/users/{user}', 'UserController@destroy')->name('user.destroy');
-    Route::get('/users/{user}/toggle', 'UserController@toggleStatus')->name('user.toggle');
+    Route::patch('/users/{user}/toggle', 'UserController@toggleStatus')->name('user.toggle');
 
     // Audit log routes
     Route::get('/audit-logs', 'AuditLogController@index')->name('audit.index');

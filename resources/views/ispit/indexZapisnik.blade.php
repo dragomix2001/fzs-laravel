@@ -103,30 +103,25 @@
                     <td data-order="{{ \Carbon\Carbon::parse($zapisnik->datum)->timestamp }}">{{\Carbon\Carbon::parse($zapisnik->datum)->format('d.m.Y.')}}</td>
                     <td>{{$zapisnik->studenti_count}}</td>
                     <td>
-                        <div>
-                            <form target="_blank" action="{{"/"}}izvestaji/zapisnikStampa/{{$zapisnik->id}}" method="post" class="mb-0">
-                                {{ csrf_field() }}
-                                <div class="hidden">
-                                    <input type="hidden" name="predmet" value="{{$zapisnik->predmet?->naziv ?? ''}}">
-                                    <input type="hidden" name="rok" value="{{$zapisnik->ispitniRok?->naziv ?? ''}}">
-                                    <input type="hidden" name="profesor"
-                                           value="{{($zapisnik->profesor?->ime ?? '') . " " . ($zapisnik->profesor?->prezime ?? '')}}">
-                                    <input type="hidden" name="id" value="{{$zapisnik->id}}">
-                                </div>
-                                <div class="flex gap-1 flex-wrap">
-                                    <x-button variant="primary" size="xs" href="/zapisnik/pregled/{{ $zapisnik->id }}">Преглед</x-button>
-                                    <x-button variant="danger" size="xs" href="/zapisnik/delete/{{ $zapisnik->id }}"
-                                       data-confirm="Да ли сте сигурни да желите да обришете овај записник?">
-                                        <div title="Брисање" class="p-0.5">
-                                            <i class="fa fa-trash"></i>
-                                        </div>
-                                    </x-button>
-                                    <x-button variant="warning" size="xs" href="/zapisnik/arhiviraj/{{ $zapisnik->id }}">
-                                        <div title="архива" class="p-0.5">
-                                            <i class="fa fa-archive mr-1"></i> У архиву
-                                        </div>
-                                    </x-button>
-                                </div>
+                        <div class="flex gap-1 flex-wrap">
+                            <x-button variant="primary" size="xs" href="/zapisnik/pregled/{{ $zapisnik->id }}">Преглед</x-button>
+                            <form action="/zapisnik/delete/{{ $zapisnik->id }}" method="POST" class="inline" data-confirm-on-submit="Да ли сте сигурни да желите да обришете овај записник?">
+                                @csrf
+                                @method('DELETE')
+                                <x-button variant="danger" size="xs" type="submit">
+                                    <div title="Брисање" class="p-0.5">
+                                        <i class="fa fa-trash"></i>
+                                    </div>
+                                </x-button>
+                            </form>
+                            <form action="/zapisnik/arhiviraj/{{ $zapisnik->id }}" method="POST" class="inline">
+                                @csrf
+                                @method('PATCH')
+                                <x-button variant="warning" size="xs" type="submit">
+                                    <div title="архива" class="p-0.5">
+                                        <i class="fa fa-archive mr-1"></i> У архиву
+                                    </div>
+                                </x-button>
                             </form>
                         </div>
                     </td>

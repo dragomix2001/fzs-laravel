@@ -405,13 +405,13 @@ function initializeMasterBulkEnrollment() {
     });
 }
 
-function initializeStatusUpdateLink() {
+function initializeStatusUpdateForm() {
     const yearSelect = document.getElementById('skolskaGodinaPonovnogUpisa');
-    const button = document.getElementById('buttonPonovnogUpisa');
-    if (!yearSelect || !button) return;
+    const yearInput = document.getElementById('godinaPonovnogUpisa');
+    if (!yearSelect || !yearInput) return;
 
     yearSelect.addEventListener('change', () => {
-        button.href = `${button.dataset.baseUrl}${encodeURIComponent(yearSelect.value)}`;
+        yearInput.value = yearSelect.value;
     });
 }
 
@@ -439,6 +439,6 @@ export function initializePageInteractions() {
     initializeSingleExamGradeEditors();
     initializeStudentBulkActions();
     initializeMasterBulkEnrollment();
-    initializeStatusUpdateLink();
+    initializeStatusUpdateForm();
     initializePrefilledSelects();
 }

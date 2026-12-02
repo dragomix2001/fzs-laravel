@@ -148,11 +148,11 @@
                                            title="Измена">
                                             <span class="fa fa-edit"></span>
                                         </x-button>
-                                        <x-button variant="danger" size="xs" href="/skolarina/uplate/{{ $uplata->id }}"
-                                           data-confirm="Да ли сте сигурни да желите да обришете податке?"
-                                           title="Брисање">
-                                            <span class="fa fa-trash"></span>
-                                        </x-button>
+                                        <form action="/skolarina/uplata/delete/{{ $uplata->id }}" method="POST" class="inline" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?">
+                                            @csrf
+                                            @method('DELETE')
+                                            <x-button variant="danger" size="xs" type="submit" title="Брисање"><span class="fa fa-trash"></span></x-button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>

@@ -121,14 +121,16 @@
                             <td>{{$prijava->brojPolaganja}}</td>
                             <td data-order="{{$prijava->datum->timestamp}}">{{$prijava->datum->format('d.m.Y')}}</td>
                             <td>
-                                <a href="{{"/"}}prijava/delete/{{ $prijava->id }}?prijava=student"
-                                   data-confirm="Да ли сте сигурни да желите да обришете ову пријаву?"
-                                   class="inline-flex items-center px-3 py-1.5 bg-danger-600 text-white text-sm font-medium rounded-lg hover:bg-danger-700 transition-colors">
-                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                    </svg>
-                                    Бриши
-                                </a>
+                                <form action="{{ url('/prijava/delete/'.$prijava->id) }}?prijava=student" method="POST" data-confirm-on-submit="Да ли сте сигурни да желите да обришете ову пријаву?">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="inline-flex items-center px-3 py-1.5 bg-danger-600 text-white text-sm font-medium rounded-lg hover:bg-danger-700 transition-colors">
+                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                        </svg>
+                                        Бриши
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     @endforeach
@@ -178,13 +180,15 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                                             </svg>
                                         </a>
-                                        <a href="{{"/"}}deleteDiplomskiTema/{{ $kandidat->id }}/delete"
-                                           data-confirm="Да ли сте сигурни да желите да обришете?"
-                                           class="inline-flex items-center p-2 bg-danger-600 text-white rounded-lg hover:bg-danger-700 transition-colors" title="Брисање">
+                                        <form action="{{ url('/deleteDiplomskiTema/'.$kandidat->id.'/delete') }}" method="POST" data-confirm-on-submit="Да ли сте сигурни да желите да обришете?">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="inline-flex items-center p-2 bg-danger-600 text-white rounded-lg hover:bg-danger-700 transition-colors" title="Брисање">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                                             </svg>
-                                        </a>
+                                            </button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>
@@ -210,13 +214,15 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                                             </svg>
                                         </a>
-                                        <a href="{{"/"}}deleteDiplomskiOdbrana/{{ $kandidat->id }}/delete"
-                                           data-confirm="Да ли сте сигурни да желите да обришете?"
-                                           class="inline-flex items-center p-2 bg-danger-600 text-white rounded-lg hover:bg-danger-700 transition-colors" title="Брисање">
+                                        <form action="{{ url('/deleteDiplomskiOdbrana/'.$kandidat->id.'/delete') }}" method="POST" data-confirm-on-submit="Да ли сте сигурни да желите да обришете?">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="inline-flex items-center p-2 bg-danger-600 text-white rounded-lg hover:bg-danger-700 transition-colors" title="Брисање">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                                             </svg>
-                                        </a>
+                                            </button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>
@@ -240,13 +246,15 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                                             </svg>
                                         </a>
-                                        <a href="{{"/"}}deleteDiplomskiPolaganje/{{ $kandidat->id }}/delete"
-                                           data-confirm="Да ли сте сигурни да желите да обришете?"
-                                           class="inline-flex items-center p-2 bg-danger-600 text-white rounded-lg hover:bg-danger-700 transition-colors" title="Брисање">
+                                        <form action="{{ url('/deleteDiplomskiPolaganje/'.$kandidat->id.'/delete') }}" method="POST" data-confirm-on-submit="Да ли сте сигурни да желите да обришете?">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="inline-flex items-center p-2 bg-danger-600 text-white rounded-lg hover:bg-danger-700 transition-colors" title="Брисање">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                                             </svg>
-                                        </a>
+                                            </button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>
@@ -326,12 +334,16 @@
                                 <td>{{$ispit->konacnaOcena}}</td>
                                 <td>
                                     <div class="inline-flex gap-2">
-                                        <a href="{{"/"}}ispit/delete/{{ $ispit->id }}?brisiZapisnik=0"
-                                           data-confirm="Ова акција брише само оцену и враћа испит у почетно стање на записнику. Да ли сте сигурни да желите да наставите?"
-                                           class="inline-flex items-center px-3 py-1.5 bg-danger-600 text-white text-sm font-medium rounded-lg hover:bg-danger-700 transition-colors">Бриши оцену</a>
-                                        <a href="{{"/"}}ispit/delete/{{ $ispit->id }}?brisiZapisnik=1"
-                                           data-confirm="Ова акција брише оцену и упис студента на записнику. Да ли сте сигурни да желите да наставите?"
-                                           class="inline-flex items-center px-3 py-1.5 bg-danger-600 text-white text-sm font-medium rounded-lg hover:bg-danger-700 transition-colors">Бриши оцену и записник</a>
+                                        <form action="{{ url('/ispit/delete/'.$ispit->id) }}?brisiZapisnik=0" method="POST" data-confirm-on-submit="Ова акција брише само оцену и враћа испит у почетно стање на записнику. Да ли сте сигурни да желите да наставите?">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="inline-flex items-center px-3 py-1.5 bg-danger-600 text-white text-sm font-medium rounded-lg hover:bg-danger-700 transition-colors">Бриши оцену</button>
+                                        </form>
+                                        <form action="{{ url('/ispit/delete/'.$ispit->id) }}?brisiZapisnik=1" method="POST" data-confirm-on-submit="Ова акција брише оцену и упис студента на записнику. Да ли сте сигурни да желите да наставите?">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="inline-flex items-center px-3 py-1.5 bg-danger-600 text-white text-sm font-medium rounded-lg hover:bg-danger-700 transition-colors">Бриши оцену и записник</button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>

@@ -350,7 +350,7 @@ class PrijavaControllerTest extends TestCase
             'tipPrijave_id' => $this->tipPrijave->id,
         ]);
 
-        $response = $this->get("/prijava/delete/{$prijava->id}");
+        $response = $this->delete("/prijava/delete/{$prijava->id}");
 
         $this->assertDatabaseMissing('prijava_ispita', ['id' => $prijava->id]);
         $response->assertRedirect();
@@ -401,7 +401,7 @@ class PrijavaControllerTest extends TestCase
             'tipPrijave_id' => $this->tipPrijave->id,
         ]);
 
-        $response = $this->get("/prijava/delete/{$prijava->id}?prijava=predmet");
+        $response = $this->delete("/prijava/delete/{$prijava->id}?prijava=predmet");
 
         $response->assertRedirect();
         $response->assertRedirectContains('/prijava/zaPredmet/');
@@ -507,7 +507,7 @@ class PrijavaControllerTest extends TestCase
             'indikatorOdobreno' => 0,
         ]);
 
-        $response = $this->get("/deleteDiplomskiTema/{$this->kandidat->id}/delete");
+        $response = $this->delete("/deleteDiplomskiTema/{$this->kandidat->id}/delete");
 
         $this->assertDatabaseMissing('diplomski_prijava_teme', ['id' => $tema->id]);
         $response->assertRedirect("/prijava/zaStudenta/{$this->kandidat->id}");
@@ -589,7 +589,7 @@ class PrijavaControllerTest extends TestCase
             'indikatorOdobreno' => 0,
         ]);
 
-        $response = $this->get("/deleteDiplomskiOdbrana/{$this->kandidat->id}/delete");
+        $response = $this->delete("/deleteDiplomskiOdbrana/{$this->kandidat->id}/delete");
 
         $this->assertDatabaseMissing('diplomski_prijava_odbrane', ['id' => $odbrana->id]);
         $response->assertRedirect("/prijava/zaStudenta/{$this->kandidat->id}");
@@ -644,7 +644,7 @@ class PrijavaControllerTest extends TestCase
             'vreme' => '10:00:00',
         ]);
 
-        $response = $this->get("/deleteDiplomskiPolaganje/{$this->kandidat->id}/delete");
+        $response = $this->delete("/deleteDiplomskiPolaganje/{$this->kandidat->id}/delete");
 
         $this->assertDatabaseMissing('diplomski_polaganje', ['id' => $polaganje->id]);
         $response->assertRedirect("/prijava/zaStudenta/{$this->kandidat->id}");

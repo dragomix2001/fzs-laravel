@@ -33,7 +33,7 @@ class LanguageControllerTest extends TestCase
 
     public function test_switch_sets_locale_to_sr_when_lang_parameter_is_sr(): void
     {
-        $response = $this->followingRedirects()->get('/language/switch?lang=sr');
+        $response = $this->followingRedirects()->post('/language/switch?lang=sr');
 
         $response->assertSessionHas('locale', 'sr');
         $this->assertEquals('sr', app()->getLocale());
@@ -41,7 +41,7 @@ class LanguageControllerTest extends TestCase
 
     public function test_switch_sets_locale_to_en_when_lang_parameter_is_en(): void
     {
-        $response = $this->followingRedirects()->get('/language/switch?lang=en');
+        $response = $this->followingRedirects()->post('/language/switch?lang=en');
 
         $response->assertSessionHas('locale', 'en');
         $this->assertEquals('en', app()->getLocale());
@@ -49,7 +49,7 @@ class LanguageControllerTest extends TestCase
 
     public function test_switch_defaults_to_sr_when_lang_parameter_is_invalid(): void
     {
-        $response = $this->followingRedirects()->get('/language/switch?lang=invalid');
+        $response = $this->followingRedirects()->post('/language/switch?lang=invalid');
 
         $response->assertSessionHas('locale', 'sr');
         $this->assertEquals('sr', app()->getLocale());
@@ -57,7 +57,7 @@ class LanguageControllerTest extends TestCase
 
     public function test_switch_defaults_to_sr_when_lang_parameter_is_missing(): void
     {
-        $response = $this->followingRedirects()->get('/language/switch');
+        $response = $this->followingRedirects()->post('/language/switch');
 
         $response->assertSessionHas('locale', 'sr');
         $this->assertEquals('sr', app()->getLocale());
@@ -65,7 +65,7 @@ class LanguageControllerTest extends TestCase
 
     public function test_switch_stores_locale_in_session(): void
     {
-        $response = $this->followingRedirects()->get('/language/switch?lang=en');
+        $response = $this->followingRedirects()->post('/language/switch?lang=en');
 
         $response->assertSessionHas('locale', 'en');
         $this->assertEquals('en', app()->getLocale());
@@ -73,12 +73,23 @@ class LanguageControllerTest extends TestCase
 
     public function test_switch_redirects_back_to_previous_page(): void
     {
-        $response = $this->followingRedirects()->get('/language/switch?lang=sr', [
+        $response = $this->followingRedirects()->post('/language/switch?lang=sr', [
             'HTTP_REFERER' => 'http://localhost/dashboard',
         ]);
 
         $response->assertStatus(200);
         $response->assertSessionHas('locale', 'sr');
         $this->assertEquals('sr', app()->getLocale());
+    }
+
+    public function test_get_request_does_not_change_locale(): void
+    {
+        $localeBefore = app()->getLocale();
+
+        $this->get('/language/switch?lang=en')
+            ->assertMethodNotAllowed();
+
+        $this->assertFalse(session()->has('locale'));
+        $this->assertSame($localeBefore, app()->getLocale());
     }
 }

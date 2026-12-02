@@ -26,7 +26,7 @@ async function createZapisnik(page: Page): Promise<string> {
 }
 
 async function deleteZapisnik(page: Page, zapisnikId: string): Promise<void> {
-  const deleteSelector = `a[href="/zapisnik/delete/${zapisnikId}"]`;
+  const deleteSelector = `form[action="/zapisnik/delete/${zapisnikId}"] button[type="submit"]`;
   await page.goto('/zapisnik');
 
   if (!(await page.locator(deleteSelector).isVisible())) {
@@ -227,10 +227,10 @@ test.describe('Functional application flows', () => {
 
     try {
       await page.goto('/zapisnik');
-      const archiveLink = page.locator(`a[href="/zapisnik/arhiviraj/${zapisnikId}"]`);
+      const archiveLink = page.locator(`form[action="/zapisnik/arhiviraj/${zapisnikId}"] button[type="submit"]`);
       await expect(archiveLink).toBeVisible();
       await archiveLink.click();
-      await expect(page.locator(`a[href="/zapisnik/arhiviraj/${zapisnikId}"]`)).toHaveCount(0);
+      await expect(page.locator(`form[action="/zapisnik/arhiviraj/${zapisnikId}"]`)).toHaveCount(0);
     } finally {
       await deleteZapisnik(page, zapisnikId);
     }

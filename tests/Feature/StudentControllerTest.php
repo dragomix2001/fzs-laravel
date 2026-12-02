@@ -242,7 +242,7 @@ class StudentControllerTest extends TestCase
 
     public function test_upisi_studenta_redirects_with_flash_error_when_missing_godina(): void
     {
-        $response = $this->get('/student/'.$this->osnovniStudent->id.'/upisiStudenta');
+        $response = $this->post('/student/'.$this->osnovniStudent->id.'/upisiStudenta');
 
         $response->assertRedirect('/student/'.$this->osnovniStudent->id.'/upis');
         $response->assertSessionHas('flash-error', 'upis');
@@ -261,7 +261,17 @@ class StudentControllerTest extends TestCase
             'datumUpisa' => null,
         ]);
 
-        $response = $this->get('/student/'.$this->osnovniStudent->id.'/upisiStudenta?godina=2&pokusaj=1');
+        $this->get('/student/'.$this->osnovniStudent->id.'/upisiStudenta?godina=2&pokusaj=1')
+            ->assertMethodNotAllowed();
+        $this->assertDatabaseHas('upis_godine', [
+            'id' => $nextYear->id,
+            'statusGodine_id' => 3,
+        ]);
+
+        $response = $this->post('/student/'.$this->osnovniStudent->id.'/upisiStudenta', [
+            'godina' => 2,
+            'pokusaj' => 1,
+        ]);
 
         $response->assertRedirect('/student/'.$this->osnovniStudent->id.'/upis');
         $this->assertDatabaseHas('upis_godine', [
@@ -284,7 +294,10 @@ class StudentControllerTest extends TestCase
         ]);
 
         $this->actingAs($studentUser)
-            ->getJson('/student/'.$this->osnovniStudent->id.'/upisiStudenta?godina=2&pokusaj=1')
+            ->postJson('/student/'.$this->osnovniStudent->id.'/upisiStudenta', [
+                'godina' => 2,
+                'pokusaj' => 1,
+            ])
             ->assertForbidden();
 
         $this->assertDatabaseHas('kandidat', [
@@ -312,7 +325,10 @@ class StudentControllerTest extends TestCase
             'datumUpisa' => null,
         ]);
 
-        $response = $this->get('/student/'.$this->osnovniStudent->id.'/upisiStudenta?godina=2&pokusaj=1');
+        $response = $this->post('/student/'.$this->osnovniStudent->id.'/upisiStudenta', [
+            'godina' => 2,
+            'pokusaj' => 1,
+        ]);
 
         $response->assertRedirect('/student/'.$this->osnovniStudent->id.'/upis');
         $response->assertSessionHas('flash-error', 'upis');
@@ -326,7 +342,10 @@ class StudentControllerTest extends TestCase
 
     public function test_obnovi_godinu_creates_new_attempt_and_updates_previous_attempt(): void
     {
-        $response = $this->get('/student/'.$this->osnovniStudent->id.'/obnova?godina=1&tipStudijaId='.$this->osnovneStudije->id);
+        $response = $this->post('/student/'.$this->osnovniStudent->id.'/obnova', [
+            'godina' => 1,
+            'tipStudijaId' => $this->osnovneStudije->id,
+        ]);
 
         $response->assertRedirect('/student/'.$this->osnovniStudent->id.'/upis');
         $this->assertDatabaseHas('upis_godine', [
@@ -356,7 +375,9 @@ class StudentControllerTest extends TestCase
             'datumUpisa' => now(),
         ]);
 
-        $response = $this->get('/student/'.$this->osnovniStudent->id.'/obrisiObnovu?upisId='.$obnova->id);
+        $response = $this->delete('/student/'.$this->osnovniStudent->id.'/obrisiObnovu', [
+            'upisId' => $obnova->id,
+        ]);
 
         $response->assertRedirect('/student/'.$this->osnovniStudent->id.'/upis');
         $this->assertDatabaseMissing('upis_godine', [
@@ -368,7 +389,9 @@ class StudentControllerTest extends TestCase
     {
         $upisGodine = UpisGodine::where('kandidat_id', $this->osnovniStudent->id)->firstOrFail();
 
-        $response = $this->get('/student/'.$this->osnovniStudent->id.'/ponistiUpis?upisId='.$upisGodine->id);
+        $response = $this->patch('/student/'.$this->osnovniStudent->id.'/ponistiUpis', [
+            'upisId' => $upisGodine->id,
+        ]);
 
         $response->assertRedirect('/student/'.$this->osnovniStudent->id.'/upis');
         $this->assertDatabaseHas('upis_godine', [
@@ -381,7 +404,10 @@ class StudentControllerTest extends TestCase
     {
         $upisGodine = UpisGodine::where('kandidat_id', $this->osnovniStudent->id)->firstOrFail();
 
-        $response = $this->get('/student/'.$this->osnovniStudent->id.'/status/7/'.$upisGodine->id);
+        $response = $this->patch('/student/'.$this->osnovniStudent->id.'/status', [
+            'statusId' => 7,
+            'godinaId' => $upisGodine->id,
+        ]);
 
         $response->assertRedirect();
         $this->assertDatabaseHas('kandidat', [
@@ -394,11 +420,36 @@ class StudentControllerTest extends TestCase
         ]);
     }
 
+    public function test_promeni_status_reenrolls_with_selected_school_year(): void
+    {
+        $this->osnovniStudent->update([
+            'statusUpisa_id' => $this->odustaoStatus->id,
+        ]);
+
+        $this->get('/student/'.$this->osnovniStudent->id.'/status')
+            ->assertMethodNotAllowed();
+
+        $response = $this->patch('/student/'.$this->osnovniStudent->id.'/status', [
+            'statusId' => $this->upisanStatus->id,
+            'godinaId' => $this->skolskaGodina->id,
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('kandidat', [
+            'id' => $this->osnovniStudent->id,
+            'statusUpisa_id' => $this->upisanStatus->id,
+            'skolskaGodinaUpisa_id' => $this->skolskaGodina->id,
+        ]);
+    }
+
     public function test_promeni_status_rejects_unknown_status_ids(): void
     {
         $upisGodine = UpisGodine::where('kandidat_id', $this->osnovniStudent->id)->firstOrFail();
 
-        $this->getJson('/student/'.$this->osnovniStudent->id.'/status/999/'.$upisGodine->id)
+        $this->patchJson('/student/'.$this->osnovniStudent->id.'/status', [
+            'statusId' => 999,
+            'godinaId' => $upisGodine->id,
+        ])
             ->assertUnprocessable()
             ->assertJsonStructure(['error' => ['validation' => ['statusId']]]);
 
@@ -429,7 +480,10 @@ class StudentControllerTest extends TestCase
             'datumUpisa' => now(),
         ]);
 
-        $this->getJson('/student/'.$this->osnovniStudent->id.'/status/7/'.$otherUpis->id)
+        $this->patchJson('/student/'.$this->osnovniStudent->id.'/status', [
+            'statusId' => 7,
+            'godinaId' => $otherUpis->id,
+        ])
             ->assertUnprocessable()
             ->assertJsonStructure(['error' => ['validation' => ['godinaId']]]);
 
@@ -560,7 +614,11 @@ class StudentControllerTest extends TestCase
             'indikatorAktivan' => 1,
         ]);
 
-        $response = $this->get('/student/'.$osnovniStudentSaIndeksom->id.'/upisMasterStudija?kandidat_id='.$osnovniStudentSaIndeksom->id.'&StudijskiProgram='.$this->masterProgram->id.'&SkolskaGodinaUpisa='.$this->skolskaGodina->id);
+        $response = $this->post('/student/'.$osnovniStudentSaIndeksom->id.'/upisMasterStudija', [
+            'kandidat_id' => $osnovniStudentSaIndeksom->id,
+            'StudijskiProgram' => $this->masterProgram->id,
+            'SkolskaGodinaUpisa' => $this->skolskaGodina->id,
+        ]);
 
         $response->assertRedirect();
         $response->assertSessionHas('flash-success', 'upis');

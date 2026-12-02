@@ -101,7 +101,7 @@
                                 <x-button variant="warning" size="xs" href="{{ url('student/' . $kandidat->id . '/edit') }}">
                                     <i class="fas fa-edit"></i>
                                 </x-button>
-                                <x-button variant="danger" size="xs" href="{{ url('student/' . $kandidat->id . '/delete') }}" data-confirm="Да ли сте сигурни?">
+                                <x-button variant="danger" size="xs" type="submit" form="delete-student-{{ $kandidat->id }}" data-confirm="Да ли сте сигурни?">
                                     <i class="fas fa-trash"></i>
                                 </x-button>
                                 <x-button variant="primary" size="xs" href="{{ url('student/' . $kandidat->id . '/upis') }}">
@@ -123,6 +123,12 @@
                 </tbody>
             </x-table>
         </form>
+        @foreach($studenti as $kandidat)
+            <form id="delete-student-{{ $kandidat->id }}" action="{{ route('kandidat.delete', $kandidat->id) }}" method="POST" class="hidden">
+                @csrf
+                @method('DELETE')
+            </form>
+        @endforeach
         <br>
         <hr class="my-4 border-secondary-200">
         <x-card class="border-primary-200">

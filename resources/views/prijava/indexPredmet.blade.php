@@ -40,9 +40,11 @@
                         <td class="px-4 py-3 text-sm">{{ ($prijava->profesor?->ime ?? '') . ' ' . ($prijava->profesor?->prezime ?? '') }}</td>
                         <td class="px-4 py-3 text-sm">{{ $prijava->datum?->format('d.m.Y.') }}</td>
                         <td class="px-4 py-3">
-                            <a class="text-danger-600 hover:text-danger-800 text-sm"
-                               href="{{ url('/prijava/delete/'.$prijava->id) }}?prijava=predmet"
-                               data-confirm="Да ли сте сигурни да желите да обришете ову пријаву?">Бриши</a>
+                            <form action="{{ url('/prijava/delete/'.$prijava->id) }}?prijava=predmet" method="POST" data-confirm-on-submit="Да ли сте сигурни да желите да обришете ову пријаву?">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="text-danger-600 hover:text-danger-800 text-sm">Бриши</button>
+                            </form>
                         </td>
                     </tr>
                 @empty

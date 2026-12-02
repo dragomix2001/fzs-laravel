@@ -77,7 +77,7 @@
 <x-button variant="warning" size="xs" href="/student/{{ $kandidat->tipStudija_id == 1 ? 'kandidat' : 'master' }}/{{ $kandidat->id }}/edit" title="Измена">
                                 <i class="fas fa-edit"></i>
                             </x-button>
-                            <x-button variant="danger" size="xs" href="/student/{{ $kandidat->id }}/delete" title="Брисање"
+                            <x-button variant="danger" size="xs" type="submit" form="delete-student-{{ $kandidat->id }}" title="Брисање"
                                data-confirm="Да ли сте сигурни да желите да обришете податке овог студента?">
                                 <i class="fas fa-trash"></i>
                             </x-button>
@@ -97,6 +97,12 @@
                 </tbody>
             </x-table>
         </form>
+        @foreach($studenti as $kandidat)
+            <form id="delete-student-{{ $kandidat->id }}" action="{{ route('kandidat.delete', $kandidat->id) }}" method="POST" class="hidden">
+                @csrf
+                @method('DELETE')
+            </form>
+        @endforeach
         <br>
         <hr class="my-4 border-secondary-200">
     </div>

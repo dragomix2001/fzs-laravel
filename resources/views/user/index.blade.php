@@ -44,9 +44,13 @@
                             <div class="flex gap-1 flex-wrap">
                                 <a href="{{ route('user.show', $user->id) }}" class="inline-flex items-center px-2.5 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-medium rounded-lg transition-colors">Прикажи</a>
                                 <a href="{{ route('user.edit', $user->id) }}" class="inline-flex items-center px-2.5 py-1.5 bg-primary-600 hover:bg-primary-500 text-white text-xs font-medium rounded-lg transition-colors">Измени</a>
-                                <a href="{{ route('user.toggle', $user->id) }}" class="inline-flex items-center px-2.5 py-1.5 bg-warning-500 hover:bg-warning-400 text-white text-xs font-medium rounded-lg transition-colors">
-                                    {{ isset($user->active) && $user->active ? 'Деактивирај' : 'Активирај' }}
-                                </a>
+                                <form method="POST" action="{{ route('user.toggle', $user->id) }}" class="inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="inline-flex items-center px-2.5 py-1.5 bg-warning-500 hover:bg-warning-400 text-white text-xs font-medium rounded-lg transition-colors">
+                                        {{ isset($user->active) && $user->active ? 'Деактивирај' : 'Активирај' }}
+                                    </button>
+                                </form>
                                 <form method="POST" action="{{ route('user.destroy', $user->id) }}" class="inline">
                                     @csrf
                                     @method('DELETE')

@@ -584,7 +584,7 @@ class UserControllerTest extends TestCase
         ]);
 
         // Route exists and is callable by authenticated admin
-        $response = $this->actingAs($admin)->get("/users/{$user->id}/toggle");
+        $response = $this->actingAs($admin)->patch("/users/{$user->id}/toggle");
 
         // Should return either 200 or error due to missing column, not 404
         $this->assertNotEquals(404, $response->status());
@@ -606,7 +606,7 @@ class UserControllerTest extends TestCase
             'role' => 'student',
         ]);
 
-        $response = $this->actingAs($student)->get("/users/{$user->id}/toggle");
+        $response = $this->actingAs($student)->patch("/users/{$user->id}/toggle");
 
         // Student users should be denied access
         $response->assertStatus(302);

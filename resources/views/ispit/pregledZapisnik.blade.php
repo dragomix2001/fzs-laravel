@@ -249,8 +249,7 @@
                                 </select>
                             </td>
                             <td>
-                                <x-button variant="danger" size="sm" href="/zapisnik/pregled/{{ $zapisnik->id }}/{{ $ispit->kandidat?->id }}/delete"
-                                   data-confirm="Да ли сте сигурни да желите да обришете овог студента?">
+                                <x-button variant="danger" size="sm" type="submit" form="delete-student-{{ $ispit->kandidat?->id }}">
                                     <div title="Брисање">
                                         <span class="fa fa-trash"></span>
                                     </div>
@@ -275,6 +274,12 @@
                     </div>
                 </div>
             </form>
+            @foreach($polozeniIspiti as $ispit)
+                <form id="delete-student-{{ $ispit->kandidat?->id }}" action="/zapisnik/pregled/{{ $zapisnik->id }}/{{ $ispit->kandidat?->id }}/delete" method="POST" class="hidden" data-confirm-on-submit="Да ли сте сигурни да желите да обришете овог студента?">
+                    @csrf
+                    @method('DELETE')
+                </form>
+            @endforeach
         @endif
         <br>
         <br>

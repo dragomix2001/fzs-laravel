@@ -181,19 +181,22 @@ class StudentController extends Controller
         return redirect("student/{$id}/upis");
     }
 
-    public function promeniStatus(Request $request, $id, $statusId, $godinaId)
+    public function promeniStatus(Request $request, $id)
     {
-        $this->authorize('update', Kandidat::findOrFail($id));
+        $kandidat = Kandidat::findOrFail($id);
+        $this->authorize('update', $kandidat);
 
-        $request->merge([
-            'statusId' => $statusId,
-            'godinaId' => $godinaId,
-        ]);
+        $ponovniUpisGodine = $kandidat->statusUpisa_id == $this->status['odustao']
+            && (int) $request->input('statusId') === (int) $this->status['upisan']
+                ? SkolskaGodUpisa::pluck('id')->all()
+                : [];
+
         $validated = $request->validate([
             'statusId' => ['required', 'integer', Rule::in(array_values($this->status))],
             'godinaId' => ['required', 'integer', Rule::in(array_merge(
                 [0],
-                UpisGodine::where('kandidat_id', $id)->pluck('id')->all()
+                UpisGodine::where('kandidat_id', $id)->pluck('id')->all(),
+                $ponovniUpisGodine
             ))],
         ]);
 
@@ -239,9 +242,9 @@ class StudentController extends Controller
         return redirect('/student/index/1');
     }
 
-    public function upisMasterStudija(Request $request)
+    public function upisMasterStudija(Request $request, $id)
     {
-        $kandidat = Kandidat::findOrFail($request->kandidat_id);
+        $kandidat = Kandidat::findOrFail($id);
         $this->authorize('update', $kandidat);
         $validated = $request->validate([
             'kandidat_id' => ['required', 'integer', Rule::in([$kandidat->id])],

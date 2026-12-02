@@ -79,10 +79,11 @@
                         <td>{{$ispit->predmet?->predmet?->naziv ?? '-'}}</td>
                         <td>{{$ispit->konacnaOcena}}</td>
                         <td>
-                            <x-button variant="danger" size="xs" href="/prijava/destroy/{{ $ispit->id }}"
-                               data-confirm="Да ли сте сигурни да желите да обришете податке?">
-                                <span title="Брисање"><i class="fa fa-trash"></i></span>
-                            </x-button>
+                            <form action="/deletePrivremeniIspit/{{ $ispit->id }}" method="POST" class="inline" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?">
+                                @csrf
+                                @method('DELETE')
+                                <x-button variant="danger" size="xs" type="submit"><span title="Брисање"><i class="fa fa-trash"></i></span></x-button>
+                            </form>
                         </td>
                     </tr>
                 @endforeach

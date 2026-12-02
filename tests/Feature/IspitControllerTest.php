@@ -244,7 +244,7 @@ class IspitControllerTest extends TestCase
             'indikatorAktivan' => 1,
         ]);
 
-        $response = $this->get('/deletePriznatIspit/'.$polozeniIspit->id);
+        $response = $this->delete('/deletePriznatIspit/'.$polozeniIspit->id);
 
         $response->assertRedirect('/prijava/zaStudenta/'.$this->kandidat->id);
         $this->assertDatabaseMissing('polozeni_ispiti', [
@@ -269,7 +269,7 @@ class IspitControllerTest extends TestCase
         ]);
 
         $response = $this->from('/prijava/zaStudenta/'.$this->kandidat->id)
-            ->get('/deletePrivremeniIspit/'.$polozeniIspit->id);
+            ->delete('/deletePrivremeniIspit/'.$polozeniIspit->id);
 
         $response->assertRedirect('/prijava/zaStudenta/'.$this->kandidat->id);
         $this->assertDatabaseMissing('polozeni_ispiti', [
@@ -308,7 +308,7 @@ class IspitControllerTest extends TestCase
     public function test_arhiviraj_zapisnik_archives_record_and_redirects_back(): void
     {
         $response = $this->from('/zapisnik')
-            ->get('/zapisnik/arhiviraj/'.$this->zapisnik->id);
+            ->patch('/zapisnik/arhiviraj/'.$this->zapisnik->id);
 
         $response->assertRedirect('/zapisnik');
         $this->assertDatabaseHas('zapisnik_o_polaganju_ispita', [
@@ -342,8 +342,14 @@ class IspitControllerTest extends TestCase
 
     public function test_delete_zapisnik_removes_record_and_redirects_back(): void
     {
+        $this->get('/zapisnik/delete/'.$this->zapisnik->id)
+            ->assertMethodNotAllowed();
+        $this->assertDatabaseHas('zapisnik_o_polaganju_ispita', [
+            'id' => $this->zapisnik->id,
+        ]);
+
         $response = $this->from('/zapisnik')
-            ->get('/zapisnik/delete/'.$this->zapisnik->id);
+            ->delete('/zapisnik/delete/'.$this->zapisnik->id);
 
         $response->assertRedirect('/zapisnik');
         $this->assertDatabaseMissing('zapisnik_o_polaganju_ispita', [
@@ -489,7 +495,7 @@ class IspitControllerTest extends TestCase
         ]);
 
         $response = $this->from('/zapisnik/pregled/'.$this->zapisnik->id)
-            ->get('/ispit/delete/'.$polozeniIspit->id.'?brisiZapisnik=0');
+            ->delete('/ispit/delete/'.$polozeniIspit->id.'?brisiZapisnik=0');
 
         $response->assertRedirect('/zapisnik/pregled/'.$this->zapisnik->id);
         $this->assertDatabaseHas('polozeni_ispiti', [
@@ -534,7 +540,7 @@ class IspitControllerTest extends TestCase
         ]);
 
         $response = $this->from('/zapisnik/pregled/'.$this->zapisnik->id)
-            ->get('/zapisnik/pregled/'.$this->zapisnik->id.'/'.$this->kandidat->id.'/delete');
+            ->delete('/zapisnik/pregled/'.$this->zapisnik->id.'/'.$this->kandidat->id.'/delete');
 
         $response->assertRedirect('/zapisnik/pregled/'.$this->zapisnik->id);
     }

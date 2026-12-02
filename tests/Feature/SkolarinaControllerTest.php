@@ -376,7 +376,7 @@ class SkolarinaControllerTest extends TestCase
             'datum' => '2024-10-15',
         ]);
 
-        $response = $this->get('/skolarina/uplata/delete/'.$uplata->id);
+        $response = $this->delete('/skolarina/uplata/delete/'.$uplata->id);
 
         $response->assertRedirect('/skolarina/'.$this->kandidat->id);
         $this->assertDatabaseMissing('uplata_skolarine', [
@@ -464,7 +464,7 @@ class SkolarinaControllerTest extends TestCase
             'studijskiProgram_id' => $this->program->id,
         ]);
 
-        $response = $this->get('/skolarina/delete/'.$skolarina->id);
+        $response = $this->delete('/skolarina/delete/'.$skolarina->id);
 
         $response->assertRedirect('/skolarina/arhiva/'.$this->kandidat->id);
         $this->assertDatabaseMissing('skolarina', [

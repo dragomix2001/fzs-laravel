@@ -80,8 +80,11 @@
                     <td>
                         <div class="flex gap-1">
                             <x-button variant="primary" size="xs" href="/zapisnik/pregled/{{ $zapisnik->id }}">Преглед полагања</x-button>
-                            <x-button variant="danger" size="xs" href="/zapisnik/delete/{{ $zapisnik->id }}"
-                               data-confirm="Да ли сте сигурни да желите да обришете овај записник?">Бриши</x-button>
+                            <form action="/zapisnik/delete/{{ $zapisnik->id }}" method="POST" class="inline" data-confirm-on-submit="Да ли сте сигурни да желите да обришете овај записник?">
+                                @csrf
+                                @method('DELETE')
+                                <x-button variant="danger" size="xs" type="submit">Бриши</x-button>
+                            </form>
                         </div>
                     </td>
                 </tr>
