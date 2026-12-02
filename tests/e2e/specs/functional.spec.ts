@@ -246,7 +246,7 @@ test.describe('Functional application flows', () => {
       await gradeForm.locator('input[name^="brojBodova["]').first().fill('88');
       await gradeForm.locator('select[name^="konacnaOcena["]').first().selectOption('9');
       await gradeForm.locator('select[name^="statusIspita["]').first().selectOption({ index: 1 });
-      await gradeForm.locator('button[type="submit"]').click();
+      await gradeForm.locator('button[type="submit"]:not([form])').click();
 
       await expect(page).toHaveURL(`/zapisnik/pregled/${zapisnikId}`);
       await page.reload();
@@ -339,10 +339,10 @@ test.describe('Functional application flows', () => {
       await page.locator('#myModal form[action*="dodajStudenta"] input[type="submit"]').click();
 
       await expect(page).toHaveURL(`/zapisnik/pregled/${zapisnikId}`);
-      const deleteStudentLink = page.locator(`a[href$="/${candidateId}/delete"]`);
-      await expect(deleteStudentLink).toBeVisible();
+      const deleteStudentButton = page.locator(`button[form="delete-student-${candidateId}"]`);
+      await expect(deleteStudentButton).toBeVisible();
       page.once('dialog', (dialog) => dialog.accept());
-      await deleteStudentLink.click();
+      await deleteStudentButton.click();
       await expect(page).toHaveURL(new RegExp(`/zapisnik/pregled/${zapisnikId}|/zapisnik/?$`));
     } finally {
       await deleteZapisnik(page, zapisnikId);
