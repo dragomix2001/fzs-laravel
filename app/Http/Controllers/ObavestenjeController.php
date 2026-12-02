@@ -17,6 +17,15 @@ class ObavestenjeController extends Controller
     public function __construct(NotificationService $notificationService)
     {
         $this->notificationService = $notificationService;
+        $this->middleware(['auth', 'role:admin,secretary,professor'])->only([
+            'create',
+            'store',
+            'edit',
+            'update',
+            'destroy',
+            'toggleStatus',
+        ]);
+        $this->middleware('auth')->only('moja');
     }
 
     public function index(Request $request)

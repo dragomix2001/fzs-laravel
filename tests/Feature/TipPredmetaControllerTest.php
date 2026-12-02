@@ -33,7 +33,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_index_displays_list_of_tip_predmeta(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         TipPredmeta::factory()->create(['naziv' => 'Obavezan predmet']);
         TipPredmeta::factory()->create(['naziv' => 'Izborni predmet']);
 
@@ -51,7 +51,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_index_returns_empty_collection_when_no_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/tipPredmeta');
 
@@ -76,7 +76,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_index_displays_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         TipPredmeta::factory()->count(5)->create();
 
         $response = $this->actingAs($user)->get('/tipPredmeta');
@@ -91,7 +91,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_index_displays_entries_with_correct_values(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         TipPredmeta::factory()->create(['naziv' => 'Test Naziv', 'skrNaziv' => 'TN']);
 
         $response = $this->actingAs($user)->get('/tipPredmeta');
@@ -108,7 +108,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_add_displays_create_form(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/tipPredmeta/add');
 
@@ -133,7 +133,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_unos_creates_new_tip_predmeta(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->post('/tipPredmeta/unos', [
             'naziv' => 'Obavezan predmet',
@@ -153,7 +153,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_unos_always_sets_indikator_aktivan_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/tipPredmeta/unos', [
             'naziv' => 'Izborni predmet',
@@ -182,7 +182,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_unos_creates_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/tipPredmeta/unos', [
             'naziv' => 'Predmet 1',
@@ -202,7 +202,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_unos_preserves_skr_naziv(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/tipPredmeta/unos', [
             'naziv' => 'Full Subject Name',
@@ -220,7 +220,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_edit_displays_form_with_existing_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPredmeta = TipPredmeta::factory()->create(['naziv' => 'Test predmet']);
 
         $response = $this->actingAs($user)->get("/tipPredmeta/{$tipPredmeta->id}/edit");
@@ -249,7 +249,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_edit_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPredmeta1 = TipPredmeta::factory()->create(['naziv' => 'Predmet 1']);
         $tipPredmeta2 = TipPredmeta::factory()->create(['naziv' => 'Predmet 2']);
 
@@ -265,7 +265,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_edit_with_nonexistent_id_returns_404(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/tipPredmeta/9999/edit');
 
@@ -279,7 +279,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_update_modifies_tip_predmeta(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPredmeta = TipPredmeta::factory()->create([
             'naziv' => 'Original',
             'indikatorAktivan' => 1,
@@ -305,7 +305,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_update_checkbox_on_sets_indikator_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPredmeta = TipPredmeta::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/tipPredmeta/{$tipPredmeta->id}", [
@@ -323,7 +323,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_update_checkbox_numeric_one_sets_indikator_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPredmeta = TipPredmeta::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/tipPredmeta/{$tipPredmeta->id}", [
@@ -341,7 +341,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_update_checkbox_missing_sets_indikator_to_zero(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPredmeta = TipPredmeta::factory()->create(['indikatorAktivan' => 1]);
 
         $this->actingAs($user)->patch("/tipPredmeta/{$tipPredmeta->id}", [
@@ -373,7 +373,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_update_transitions_from_active_to_inactive(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPredmeta = TipPredmeta::factory()->create([
             'naziv' => 'Test Subject',
             'indikatorAktivan' => 1,
@@ -394,7 +394,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_update_transitions_from_inactive_to_active(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPredmeta = TipPredmeta::factory()->create([
             'naziv' => 'Inactive Subject',
             'indikatorAktivan' => 0,
@@ -415,7 +415,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_update_only_modifies_specified_record(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPredmeta1 = TipPredmeta::factory()->create(['naziv' => 'Original 1']);
         $tipPredmeta2 = TipPredmeta::factory()->create(['naziv' => 'Original 2']);
 
@@ -439,7 +439,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_update_with_nonexistent_id_returns_404(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->patch('/tipPredmeta/9999', [
             'naziv' => 'Test',
@@ -456,10 +456,10 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_delete_removes_tip_predmeta(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPredmeta = TipPredmeta::factory()->create(['naziv' => 'To Delete']);
 
-        $response = $this->actingAs($user)->get("/tipPredmeta/{$tipPredmeta->id}/delete");
+        $response = $this->actingAs($user)->delete("/tipPredmeta/{$tipPredmeta->id}/delete");
 
         $response->assertRedirect();
         $this->assertDatabaseMissing('tip_predmeta', ['id' => $tipPredmeta->id]);
@@ -472,7 +472,7 @@ class TipPredmetaControllerTest extends TestCase
     {
         $tipPredmeta = TipPredmeta::factory()->create();
 
-        $response = $this->get("/tipPredmeta/{$tipPredmeta->id}/delete");
+        $response = $this->delete("/tipPredmeta/{$tipPredmeta->id}/delete");
 
         $response->assertRedirect('/login');
     }
@@ -482,9 +482,9 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_delete_with_nonexistent_id_returns_404(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-        $response = $this->actingAs($user)->get('/tipPredmeta/9999/delete');
+        $response = $this->actingAs($user)->delete('/tipPredmeta/9999/delete');
 
         $response->assertStatus(404);
     }
@@ -494,11 +494,11 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_delete_only_removes_specified_record(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPredmeta1 = TipPredmeta::factory()->create(['naziv' => 'Keep This']);
         $tipPredmeta2 = TipPredmeta::factory()->create(['naziv' => 'Delete This']);
 
-        $this->actingAs($user)->get("/tipPredmeta/{$tipPredmeta2->id}/delete");
+        $this->actingAs($user)->delete("/tipPredmeta/{$tipPredmeta2->id}/delete");
 
         $this->assertDatabaseHas('tip_predmeta', ['id' => $tipPredmeta1->id, 'naziv' => 'Keep This']);
         $this->assertDatabaseMissing('tip_predmeta', ['id' => $tipPredmeta2->id]);
@@ -509,12 +509,12 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_delete_multiple_entries_sequentially(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPredmeta1 = TipPredmeta::factory()->create(['naziv' => 'Delete 1']);
         $tipPredmeta2 = TipPredmeta::factory()->create(['naziv' => 'Delete 2']);
 
-        $this->actingAs($user)->get("/tipPredmeta/{$tipPredmeta1->id}/delete");
-        $this->actingAs($user)->get("/tipPredmeta/{$tipPredmeta2->id}/delete");
+        $this->actingAs($user)->delete("/tipPredmeta/{$tipPredmeta1->id}/delete");
+        $this->actingAs($user)->delete("/tipPredmeta/{$tipPredmeta2->id}/delete");
 
         $this->assertDatabaseMissing('tip_predmeta', ['id' => $tipPredmeta1->id]);
         $this->assertDatabaseMissing('tip_predmeta', ['id' => $tipPredmeta2->id]);
@@ -527,8 +527,8 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_multiple_users_see_same_data(): void
     {
-        $user1 = User::factory()->create();
-        $user2 = User::factory()->create();
+        $user1 = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $user2 = User::factory()->create(['role' => User::ROLE_ADMIN]);
         TipPredmeta::factory()->create(['naziv' => 'Shared Subject']);
 
         $response1 = $this->actingAs($user1)->get('/tipPredmeta');
@@ -548,7 +548,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_index_handles_query_exception(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         // Verify the error handling exists and basic flow works
         $response = $this->actingAs($user)->get('/tipPredmeta');
@@ -560,7 +560,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_unos_handles_query_exception(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         // Test that the unos endpoint is protected and handles errors
         $response = $this->actingAs($user)->post('/tipPredmeta/unos', [
@@ -576,7 +576,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_update_handles_query_exception(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPredmeta = TipPredmeta::factory()->create();
 
         // Test that the update endpoint handles errors
@@ -593,11 +593,11 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_delete_handles_query_exception(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPredmeta = TipPredmeta::factory()->create();
 
         // Test that the delete endpoint handles errors
-        $response = $this->actingAs($user)->get("/tipPredmeta/{$tipPredmeta->id}/delete");
+        $response = $this->actingAs($user)->delete("/tipPredmeta/{$tipPredmeta->id}/delete");
 
         $response->assertRedirect();
     }
@@ -609,7 +609,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_update_with_string_zero_sets_indikator_to_zero(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPredmeta = TipPredmeta::factory()->create(['indikatorAktivan' => 1]);
 
         $this->actingAs($user)->patch("/tipPredmeta/{$tipPredmeta->id}", [
@@ -628,7 +628,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_update_with_empty_string_sets_indikator_to_zero(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPredmeta = TipPredmeta::factory()->create(['indikatorAktivan' => 1]);
 
         $this->actingAs($user)->patch("/tipPredmeta/{$tipPredmeta->id}", [
@@ -646,7 +646,7 @@ class TipPredmetaControllerTest extends TestCase
      */
     public function test_update_with_boolean_true_sets_indikator_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPredmeta = TipPredmeta::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/tipPredmeta/{$tipPredmeta->id}", [

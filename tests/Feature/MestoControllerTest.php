@@ -29,7 +29,7 @@ class MestoControllerTest extends TestCase
 
     public function test_index_displays_list_of_mesta(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina = Opstina::factory()->create();
         Mesto::factory()->create(['naziv' => 'Crveni Krst', 'opstina_id' => $opstina->id]);
         Mesto::factory()->create(['naziv' => 'Banovo Brdo', 'opstina_id' => $opstina->id]);
@@ -44,9 +44,16 @@ class MestoControllerTest extends TestCase
         $this->assertCount(2, $mesta);
     }
 
+    public function test_guest_can_read_mesto_index(): void
+    {
+        auth()->logout();
+
+        $this->get('/mesto')->assertOk();
+    }
+
     public function test_index_returns_empty_collection_when_no_mesta_exist(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/mesto');
 
@@ -58,7 +65,7 @@ class MestoControllerTest extends TestCase
 
     public function test_index_includes_all_opstine(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina1 = Opstina::factory()->create();
         $opstina2 = Opstina::factory()->create();
         Mesto::factory()->create(['opstina_id' => $opstina1->id]);
@@ -73,7 +80,7 @@ class MestoControllerTest extends TestCase
 
     public function test_unos_creates_new_mesto_with_naziv_and_opstina_id(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina = Opstina::factory()->create();
 
         $response = $this->actingAs($user)->post('/mesto/unos', [
@@ -87,9 +94,22 @@ class MestoControllerTest extends TestCase
         ]);
     }
 
+    public function test_guest_cannot_create_mesto(): void
+    {
+        $opstina = Opstina::factory()->create();
+
+        $response = $this->post('/mesto/unos', [
+            'naziv' => 'Guest place',
+            'opstina_id' => $opstina->id,
+        ]);
+
+        $response->assertRedirect('/login');
+        $this->assertDatabaseMissing('mesto', ['naziv' => 'Guest place']);
+    }
+
     public function test_unos_creates_mesto_with_specific_opstina(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina1 = Opstina::factory()->create();
         $opstina2 = Opstina::factory()->create();
 
@@ -111,7 +131,7 @@ class MestoControllerTest extends TestCase
 
     public function test_unos_redirects_back_after_creation(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina = Opstina::factory()->create();
 
         $response = $this->actingAs($user)->post('/mesto/unos', [
@@ -124,7 +144,7 @@ class MestoControllerTest extends TestCase
 
     public function test_unos_stores_naziv_field_correctly(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina = Opstina::factory()->create();
 
         $this->actingAs($user)->post('/mesto/unos', [
@@ -139,7 +159,7 @@ class MestoControllerTest extends TestCase
 
     public function test_unos_creates_multiple_mesta_in_same_opstina(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina = Opstina::factory()->create();
 
         $this->actingAs($user)->post('/mesto/unos', [
@@ -158,7 +178,7 @@ class MestoControllerTest extends TestCase
 
     public function test_edit_displays_form_with_existing_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina = Opstina::factory()->create();
         $mesto = Mesto::factory()->create(['naziv' => 'Savski Venac', 'opstina_id' => $opstina->id]);
 
@@ -172,7 +192,7 @@ class MestoControllerTest extends TestCase
 
     public function test_edit_passes_all_opstine_in_view(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina1 = Opstina::factory()->create();
         $opstina2 = Opstina::factory()->create();
         $mesto = Mesto::factory()->create(['opstina_id' => $opstina1->id]);
@@ -186,7 +206,7 @@ class MestoControllerTest extends TestCase
 
     public function test_edit_returns_404_for_nonexistent_mesto(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/mesto/99999/edit');
 
@@ -195,7 +215,7 @@ class MestoControllerTest extends TestCase
 
     public function test_edit_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina = Opstina::factory()->create();
         $mesto = Mesto::factory()->create(['naziv' => 'Obilićev Venac', 'opstina_id' => $opstina->id]);
 
@@ -208,7 +228,7 @@ class MestoControllerTest extends TestCase
 
     public function test_edit_shows_correct_place_for_selected_opstina(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina1 = Opstina::factory()->create(['naziv' => 'Čukarica']);
         $opstina2 = Opstina::factory()->create(['naziv' => 'Voždovac']);
         $mesto = Mesto::factory()->create(['naziv' => 'Test Mesto', 'opstina_id' => $opstina1->id]);
@@ -222,7 +242,7 @@ class MestoControllerTest extends TestCase
 
     public function test_update_updates_existing_mesto(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina = Opstina::factory()->create();
         $mesto = Mesto::factory()->create(['naziv' => 'Old Name', 'opstina_id' => $opstina->id]);
 
@@ -240,7 +260,7 @@ class MestoControllerTest extends TestCase
 
     public function test_update_changes_opstina_id(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina1 = Opstina::factory()->create();
         $opstina2 = Opstina::factory()->create();
         $mesto = Mesto::factory()->create(['naziv' => 'Centar', 'opstina_id' => $opstina1->id]);
@@ -256,7 +276,7 @@ class MestoControllerTest extends TestCase
 
     public function test_update_redirects_to_mesto_index_after_success(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina = Opstina::factory()->create();
         $mesto = Mesto::factory()->create(['opstina_id' => $opstina->id]);
 
@@ -270,7 +290,7 @@ class MestoControllerTest extends TestCase
 
     public function test_update_does_not_affect_other_mesta(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina = Opstina::factory()->create();
         $mesto1 = Mesto::factory()->create(['naziv' => 'Mesto 1', 'opstina_id' => $opstina->id]);
         $mesto2 = Mesto::factory()->create(['naziv' => 'Mesto 2', 'opstina_id' => $opstina->id]);
@@ -293,7 +313,7 @@ class MestoControllerTest extends TestCase
 
     public function test_update_returns_404_for_nonexistent_mesto(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->patch('/mesto/99999', [
             'naziv' => 'Test',
@@ -305,7 +325,7 @@ class MestoControllerTest extends TestCase
 
     public function test_update_uses_route_model_binding_for_correct_record(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina = Opstina::factory()->create();
         $mesto1 = Mesto::factory()->create(['naziv' => 'Mesto A', 'opstina_id' => $opstina->id]);
         $mesto2 = Mesto::factory()->create(['naziv' => 'Mesto B', 'opstina_id' => $opstina->id]);
@@ -328,7 +348,7 @@ class MestoControllerTest extends TestCase
 
     public function test_update_maintains_data_integrity_across_multiple_updates(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina1 = Opstina::factory()->create();
         $opstina2 = Opstina::factory()->create();
         $mesto = Mesto::factory()->create(['naziv' => 'Original', 'opstina_id' => $opstina1->id]);
@@ -350,13 +370,13 @@ class MestoControllerTest extends TestCase
 
     public function test_delete_removes_mesto_from_database(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina = Opstina::factory()->create();
         $mesto = Mesto::factory()->create(['naziv' => 'To Delete', 'opstina_id' => $opstina->id]);
 
         $mestoId = $mesto->id;
 
-        $this->actingAs($user)->get("/mesto/{$mesto->id}/delete");
+        $this->actingAs($user)->delete("/mesto/{$mesto->id}/delete");
 
         $this->assertDatabaseMissing('mesto', [
             'id' => $mestoId,
@@ -365,23 +385,23 @@ class MestoControllerTest extends TestCase
 
     public function test_delete_redirects_back_after_success(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina = Opstina::factory()->create();
         $mesto = Mesto::factory()->create(['opstina_id' => $opstina->id]);
 
-        $response = $this->actingAs($user)->get("/mesto/{$mesto->id}/delete");
+        $response = $this->actingAs($user)->delete("/mesto/{$mesto->id}/delete");
 
         $response->assertRedirect('/');
     }
 
     public function test_delete_does_not_affect_other_mesta(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina = Opstina::factory()->create();
         $mesto1 = Mesto::factory()->create(['naziv' => 'To Delete', 'opstina_id' => $opstina->id]);
         $mesto2 = Mesto::factory()->create(['naziv' => 'To Keep', 'opstina_id' => $opstina->id]);
 
-        $this->actingAs($user)->get("/mesto/{$mesto1->id}/delete");
+        $this->actingAs($user)->delete("/mesto/{$mesto1->id}/delete");
 
         $this->assertDatabaseHas('mesto', [
             'id' => $mesto2->id,
@@ -395,21 +415,21 @@ class MestoControllerTest extends TestCase
 
     public function test_delete_returns_404_for_nonexistent_mesto(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-        $response = $this->actingAs($user)->get('/mesto/99999/delete');
+        $response = $this->actingAs($user)->delete('/mesto/99999/delete');
 
         $response->assertNotFound();
     }
 
     public function test_delete_uses_route_model_binding_for_correct_record(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina = Opstina::factory()->create();
         $mesto1 = Mesto::factory()->create(['naziv' => 'Mesto A', 'opstina_id' => $opstina->id]);
         $mesto2 = Mesto::factory()->create(['naziv' => 'Mesto B', 'opstina_id' => $opstina->id]);
 
-        $this->actingAs($user)->get("/mesto/{$mesto1->id}/delete");
+        $this->actingAs($user)->delete("/mesto/{$mesto1->id}/delete");
 
         $this->assertDatabaseMissing('mesto', [
             'id' => $mesto1->id,
@@ -422,7 +442,7 @@ class MestoControllerTest extends TestCase
 
     public function test_data_isolation_multiple_mesta_operations(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina1 = Opstina::factory()->create();
         $opstina2 = Opstina::factory()->create();
 
@@ -442,7 +462,7 @@ class MestoControllerTest extends TestCase
 
     public function test_mesto_relationship_with_opstina(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $opstina = Opstina::factory()->create(['naziv' => 'Test Opstina']);
         $mesto = Mesto::factory()->create(['naziv' => 'Test Mesto', 'opstina_id' => $opstina->id]);
 

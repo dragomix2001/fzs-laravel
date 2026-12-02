@@ -8,7 +8,9 @@
             <thead>
             <th>Naziv srednje škole/fakulteta</th>
             <th>Indikator</th>
-            <th>Akcije</th>
+            @if(auth()->check() && auth()->user()->isAdmin())
+                <th>Akcije</th>
+            @endif
             </thead>
 
             @foreach($srednjeSkoleFakulteti as $srednjeSkoleFakulteti)
@@ -21,20 +23,25 @@
                             Fakultet
                         @endif
                     </td>
-                    <td>
-                        <div class="inline-flex gap-2">
-                            <form class="inline-block" action="srednjeSkoleFakulteti/{{$srednjeSkoleFakulteti->id}}/edit">
-                                <x-button variant="primary" size="sm">Promeni</x-button>
-                            </form>
-                            <form class="inline-block" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="srednjeSkoleFakulteti/{{$srednjeSkoleFakulteti->id}}/delete">
-                                <x-button variant="danger" size="sm">Izbriši</x-button>
-                            </form>
-                        </div>
-                    </td>
+                    @if(auth()->check() && auth()->user()->isAdmin())
+                        <td>
+                            <div class="inline-flex gap-2">
+                                <form class="inline-block" action="srednjeSkoleFakulteti/{{$srednjeSkoleFakulteti->id}}/edit">
+                                    <x-button variant="primary" size="sm">Promeni</x-button>
+                                </form>
+                                <form class="inline-block" method="POST" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="srednjeSkoleFakulteti/{{$srednjeSkoleFakulteti->id}}/delete">
+                                    @csrf
+                                    @method('DELETE')
+                                    <x-button variant="danger" size="sm">Izbriši</x-button>
+                                </form>
+                            </div>
+                        </td>
+                    @endif
                 </tr>
             @endforeach
         </x-table>
 
+        @if(auth()->check() && auth()->user()->isAdmin())
         <div class="mt-6">
             <x-card variant="success">
                 <x-slot:header>
@@ -47,6 +54,7 @@
                         <x-form-select label="Škola/Fakultet:" name="indSkoleFakulteta"
                                        :options="['1'=>'Škola','2'=>'Fakultet']" />
                     </div>
+                    @endif
                     <div class="mt-6">
                         <x-button variant="primary">Dodaj</x-button>
                     </div>

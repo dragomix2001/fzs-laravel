@@ -63,15 +63,21 @@
                     <td>
                         <div class="inline-flex gap-1 flex-wrap">
                             <x-button variant="primary" size="xs" href="{{ url('/obavestenja/' . $obavestenje->id) }}">Прикажи</x-button>
-                            <x-button variant="primary" size="xs" href="{{ url('/obavestenja/' . ($obavestenje->id ?? '0') . '/edit') }}">Измени</x-button>
-                            <a href="{{ url('/obavestenja/' . $obavestenje->id . '/toggle') }}" class="inline-flex items-center px-2 py-1 bg-warning-500 text-white text-xs font-medium rounded hover:bg-warning-600">
-                                {{ $obavestenje->aktivan ? 'Деактивирај' : 'Активирај' }}
-                            </a>
-                            <form action="{{ url('/obavestenja/' . $obavestenje->id) }}" method="POST" class="inline-block">
-                                @csrf
-                                @method('DELETE')
-                                <x-button variant="danger" size="xs" type="submit" data-confirm="Да ли сте сигурни?">Обриши</x-button>
-                            </form>
+                            @if(auth()->check() && auth()->user()->hasAnyRole(['admin', 'secretary', 'professor']))
+                                <x-button variant="primary" size="xs" href="{{ url('/obavestenja/' . ($obavestenje->id ?? '0') . '/edit') }}">Измени</x-button>
+                                <form action="{{ url('/obavestenja/' . $obavestenje->id . '/toggle') }}" method="POST" class="inline-block">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="inline-flex items-center px-2 py-1 bg-warning-500 text-white text-xs font-medium rounded hover:bg-warning-600">
+                                        {{ $obavestenje->aktivan ? 'Деактивирај' : 'Активирај' }}
+                                    </button>
+                                </form>
+                                <form action="{{ url('/obavestenja/' . $obavestenje->id) }}" method="POST" class="inline-block">
+                                    @csrf
+                                    @method('DELETE')
+                                    <x-button variant="danger" size="xs" type="submit" data-confirm="Да ли сте сигурни?">Обриши</x-button>
+                                </form>
+                            @endif
                         </div>
                     </td>
                 </tr>
@@ -83,7 +89,9 @@
     @endif
 
     <div class="mt-4 flex gap-2">
-        <x-button variant="success" size="md" href="{{ route('obavestenja.create') }}">Додај обавештење</x-button>
+        @if(auth()->check() && auth()->user()->hasAnyRole(['admin', 'secretary', 'professor']))
+            <x-button variant="success" size="md" href="{{ route('obavestenja.create') }}">Додај обавештење</x-button>
+        @endif
         <x-button variant="primary" size="md" href="{{ route('obavestenja.javna') }}">Јавна обавештења</x-button>
     </div>
 </div>

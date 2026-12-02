@@ -237,7 +237,7 @@ class PredmetControllerTest extends TestCase
         ]);
 
         $response = $this->from('/predmet/'.$this->predmet->id.'/editProgram')
-            ->get('/predmet/'.$predmetProgram->id.'/deleteProgram');
+            ->delete('/predmet/'.$predmetProgram->id.'/deleteProgram');
 
         $response->assertRedirect('/predmet/'.$this->predmet->id.'/editProgram');
         $this->assertDatabaseMissing('predmet_program', [
@@ -248,7 +248,7 @@ class PredmetControllerTest extends TestCase
     public function test_delete_removes_subject_and_redirects_back(): void
     {
         $response = $this->from('/predmet')
-            ->get('/predmet/'.$this->predmet->id.'/delete');
+            ->delete('/predmet/'.$this->predmet->id.'/delete');
 
         $response->assertRedirect('/predmet');
         $this->assertDatabaseMissing('predmet', [

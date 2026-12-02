@@ -32,7 +32,7 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_index_displays_list_of_ispitni_rokovi(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         IspitniRok::factory()->create(['naziv' => 'Redovni rok']);
         IspitniRok::factory()->create(['naziv' => 'Septembarski rok']);
 
@@ -50,7 +50,7 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_index_returns_empty_collection_when_no_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/ispitniRok');
 
@@ -75,7 +75,7 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_add_displays_create_form(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/ispitniRok/add');
 
@@ -98,7 +98,7 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_unos_creates_new_ispitni_rok(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->post('/ispitniRok/unos', [
             'naziv' => 'Februarski rok',
@@ -116,7 +116,7 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_unos_always_sets_indikator_aktivan_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/ispitniRok/unos', [
             'naziv' => 'Testni rok',
@@ -143,7 +143,7 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_unos_creates_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/ispitniRok/unos', ['naziv' => 'Rok 1']);
         $this->actingAs($user)->post('/ispitniRok/unos', ['naziv' => 'Rok 2']);
@@ -157,7 +157,7 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_edit_displays_form_with_existing_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $ispitniRok = IspitniRok::factory()->create(['naziv' => 'Redovni rok']);
 
         $response = $this->actingAs($user)->get("/ispitniRok/{$ispitniRok->id}/edit");
@@ -186,7 +186,7 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_edit_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $rok1 = IspitniRok::factory()->create(['naziv' => 'Rok 1']);
         $rok2 = IspitniRok::factory()->create(['naziv' => 'Rok 2']);
 
@@ -202,7 +202,7 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_update_modifies_ispitni_rok(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $ispitniRok = IspitniRok::factory()->create(['naziv' => 'Original', 'indikatorAktivan' => 1]);
 
         $response = $this->actingAs($user)->patch("/ispitniRok/{$ispitniRok->id}", [
@@ -223,7 +223,7 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_update_checkbox_on_sets_indikator_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $ispitniRok = IspitniRok::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/ispitniRok/{$ispitniRok->id}", [
@@ -240,7 +240,7 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_update_checkbox_missing_sets_indikator_to_zero(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $ispitniRok = IspitniRok::factory()->create(['indikatorAktivan' => 1]);
 
         $this->actingAs($user)->patch("/ispitniRok/{$ispitniRok->id}", [
@@ -270,7 +270,7 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_update_transitions_from_active_to_inactive(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $ispitniRok = IspitniRok::factory()->create([
             'naziv' => 'Redovni rok',
             'indikatorAktivan' => 1,
@@ -290,7 +290,7 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_update_transitions_from_inactive_to_active(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $ispitniRok = IspitniRok::factory()->create([
             'naziv' => 'Redovni rok',
             'indikatorAktivan' => 0,
@@ -310,11 +310,11 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_delete_removes_ispitni_rok(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $ispitniRok = IspitniRok::factory()->create(['naziv' => 'Rok za brisanje']);
         $rokId = $ispitniRok->id;
 
-        $response = $this->actingAs($user)->get("/ispitniRok/{$ispitniRok->id}/delete");
+        $response = $this->actingAs($user)->delete("/ispitniRok/{$ispitniRok->id}/delete");
 
         $response->assertRedirect();
         $this->assertDatabaseMissing('ispitni_rok', ['id' => $rokId]);
@@ -327,7 +327,7 @@ class IspitniRokControllerTest extends TestCase
     {
         $ispitniRok = IspitniRok::factory()->create();
 
-        $response = $this->get("/ispitniRok/{$ispitniRok->id}/delete");
+        $response = $this->delete("/ispitniRok/{$ispitniRok->id}/delete");
 
         $response->assertRedirect('/login');
     }
@@ -337,11 +337,11 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_delete_only_removes_specified_record(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $rok1 = IspitniRok::factory()->create(['naziv' => 'Rok 1']);
         $rok2 = IspitniRok::factory()->create(['naziv' => 'Rok 2']);
 
-        $this->actingAs($user)->get("/ispitniRok/{$rok1->id}/delete");
+        $this->actingAs($user)->delete("/ispitniRok/{$rok1->id}/delete");
 
         $this->assertDatabaseMissing('ispitni_rok', ['id' => $rok1->id]);
         $this->assertDatabaseHas('ispitni_rok', ['id' => $rok2->id]);
@@ -352,10 +352,10 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_delete_returns_back_redirect(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $ispitniRok = IspitniRok::factory()->create();
 
-        $response = $this->actingAs($user)->get("/ispitniRok/{$ispitniRok->id}/delete");
+        $response = $this->actingAs($user)->delete("/ispitniRok/{$ispitniRok->id}/delete");
 
         $response->assertRedirect();
     }
@@ -365,13 +365,13 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_multiple_delete_operations(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $rok1 = IspitniRok::factory()->create(['naziv' => 'Rok 1']);
         $rok2 = IspitniRok::factory()->create(['naziv' => 'Rok 2']);
         $rok3 = IspitniRok::factory()->create(['naziv' => 'Rok 3']);
 
-        $this->actingAs($user)->get("/ispitniRok/{$rok1->id}/delete");
-        $this->actingAs($user)->get("/ispitniRok/{$rok2->id}/delete");
+        $this->actingAs($user)->delete("/ispitniRok/{$rok1->id}/delete");
+        $this->actingAs($user)->delete("/ispitniRok/{$rok2->id}/delete");
 
         $this->assertDatabaseMissing('ispitni_rok', ['id' => $rok1->id]);
         $this->assertDatabaseMissing('ispitni_rok', ['id' => $rok2->id]);
@@ -383,7 +383,7 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_index_displays_all_records(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         IspitniRok::factory()->count(5)->create();
 
         $response = $this->actingAs($user)->get('/ispitniRok');
@@ -397,7 +397,7 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_unos_preserves_naziv(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $naziv = 'Junski ispitni rok 2026';
 
         $this->actingAs($user)->post('/ispitniRok/unos', [
@@ -414,7 +414,7 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_edit_with_nonexistent_id_returns_404(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/ispitniRok/9999/edit');
 
@@ -426,7 +426,7 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_update_with_nonexistent_id_returns_404(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->patch('/ispitniRok/9999', [
             'naziv' => 'Test',
@@ -440,9 +440,9 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_delete_with_nonexistent_id_returns_404(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-        $response = $this->actingAs($user)->get('/ispitniRok/9999/delete');
+        $response = $this->actingAs($user)->delete('/ispitniRok/9999/delete');
 
         $response->assertStatus(404);
     }
@@ -452,7 +452,7 @@ class IspitniRokControllerTest extends TestCase
      */
     public function test_update_only_modifies_specified_record(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $rok1 = IspitniRok::factory()->create(['naziv' => 'Original 1']);
         $rok2 = IspitniRok::factory()->create(['naziv' => 'Original 2']);
 

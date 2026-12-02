@@ -28,6 +28,7 @@ class TipStudijaControllerTest extends TestCase
             'name' => 'Test User',
             'email' => 'user_'.uniqid().'@test.com',
             'password' => bcrypt('password'),
+            'role' => User::ROLE_ADMIN,
         ]);
     }
 
@@ -379,7 +380,7 @@ class TipStudijaControllerTest extends TestCase
 
         $tipStudijaId = $tipStudija->id;
 
-        $this->get("/tipStudija/{$tipStudija->id}/delete");
+        $this->delete("/tipStudija/{$tipStudija->id}/delete");
 
         $this->assertDatabaseMissing('tip_studija', [
             'id' => $tipStudijaId,
@@ -397,7 +398,7 @@ class TipStudijaControllerTest extends TestCase
             'indikatorAktivan' => 1,
         ]);
 
-        $response = $this->get("/tipStudija/{$tipStudija->id}/delete");
+        $response = $this->delete("/tipStudija/{$tipStudija->id}/delete");
 
         $response->assertStatus(302);
         $response->assertRedirect('/');
@@ -411,7 +412,7 @@ class TipStudijaControllerTest extends TestCase
             'indikatorAktivan' => 1,
         ]);
 
-        $response = $this->get("/tipStudija/{$tipStudija->id}/delete");
+        $response = $this->delete("/tipStudija/{$tipStudija->id}/delete");
 
         $response->assertStatus(302);
         $response->assertRedirect('/login');

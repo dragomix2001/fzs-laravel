@@ -7,11 +7,13 @@
     <div>
         <h2 class="text-xl font-semibold text-secondary-900">Аналитика и статистика</h2>
     </div>
-    <div class="text-right">
-        <x-button variant="secondary-soft" size="sm">
-            <i class="fas fa-cog mr-1"></i> Виџети
-        </x-button>
-    </div>
+    @auth
+        <div class="text-right">
+            <x-button variant="secondary-soft" size="sm">
+                <i class="fas fa-cog mr-1"></i> Виџети
+            </x-button>
+        </div>
+    @endauth
 </div>
 
     <form method="GET" action="{{ route('dashboard.index') }}" class="mb-4">
@@ -218,6 +220,7 @@
     </div>
 </div>
 
+@auth
 <div x-data="{ open: false }" x-show="open" x-cloak @open-modal.window="if ($event.detail === 'widgetSettings') open = true" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
     <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div x-show="open" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-secondary-500 bg-opacity-75 transition-opacity" @click="open = false"></div>
@@ -280,4 +283,5 @@
         </div>
     </div>
 </div>
+@endauth
 @endsection

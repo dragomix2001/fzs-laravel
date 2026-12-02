@@ -33,7 +33,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_index_displays_list_of_krsna_slava(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         KrsnaSlava::factory()->create(['naziv' => 'Sv. Stefan']);
         KrsnaSlava::factory()->create(['naziv' => 'Sv. Sava']);
 
@@ -51,7 +51,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_index_returns_empty_collection_when_no_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/krsnaSlava');
 
@@ -76,7 +76,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_index_displays_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         KrsnaSlava::factory()->count(5)->create();
 
         $response = $this->actingAs($user)->get('/krsnaSlava');
@@ -93,7 +93,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_add_displays_create_form(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/krsnaSlava/add');
 
@@ -118,7 +118,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_unos_creates_new_krsna_slava(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->post('/krsnaSlava/unos', [
             'naziv' => 'Sv. Nikola',
@@ -137,7 +137,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_unos_always_sets_indikator_aktivan_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/krsnaSlava/unos', [
             'naziv' => 'Sv. Marko',
@@ -166,7 +166,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_unos_creates_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/krsnaSlava/unos', [
             'naziv' => 'Sv. Teodor',
@@ -186,7 +186,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_unos_preserves_datum_slave(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $datum = '2024-05-24';
 
         $this->actingAs($user)->post('/krsnaSlava/unos', [
@@ -205,7 +205,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_edit_displays_form_with_existing_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $krsnaSlava = KrsnaSlava::factory()->create(['naziv' => 'Sv. Dimitrije']);
 
         $response = $this->actingAs($user)->get("/krsnaSlava/{$krsnaSlava->id}/edit");
@@ -234,7 +234,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_edit_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $krsnaSlava1 = KrsnaSlava::factory()->create(['naziv' => 'Slava 1']);
         $krsnaSlava2 = KrsnaSlava::factory()->create(['naziv' => 'Slava 2']);
 
@@ -250,7 +250,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_edit_with_nonexistent_id_returns_404(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/krsnaSlava/9999/edit');
 
@@ -264,7 +264,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_update_modifies_krsna_slava(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $krsnaSlava = KrsnaSlava::factory()->create([
             'naziv' => 'Original',
             'indikatorAktivan' => 1,
@@ -289,7 +289,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_update_checkbox_on_sets_indikator_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $krsnaSlava = KrsnaSlava::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/krsnaSlava/{$krsnaSlava->id}", [
@@ -307,7 +307,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_update_checkbox_numeric_one_sets_indikator_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $krsnaSlava = KrsnaSlava::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/krsnaSlava/{$krsnaSlava->id}", [
@@ -325,7 +325,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_update_checkbox_missing_sets_indikator_to_zero(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $krsnaSlava = KrsnaSlava::factory()->create(['indikatorAktivan' => 1]);
 
         $this->actingAs($user)->patch("/krsnaSlava/{$krsnaSlava->id}", [
@@ -357,7 +357,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_update_transitions_from_active_to_inactive(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $krsnaSlava = KrsnaSlava::factory()->create([
             'naziv' => 'Sv. Petka',
             'indikatorAktivan' => 1,
@@ -378,7 +378,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_update_transitions_from_inactive_to_active(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $krsnaSlava = KrsnaSlava::factory()->create([
             'naziv' => 'Sv. Kozma',
             'indikatorAktivan' => 0,
@@ -399,7 +399,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_update_only_modifies_specified_record(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $krsnaSlava1 = KrsnaSlava::factory()->create(['naziv' => 'Original 1']);
         $krsnaSlava2 = KrsnaSlava::factory()->create(['naziv' => 'Original 2']);
 
@@ -423,7 +423,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_update_with_nonexistent_id_returns_404(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->patch('/krsnaSlava/9999', [
             'naziv' => 'Test',
@@ -440,10 +440,10 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_delete_removes_krsna_slava(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $krsnaSlava = KrsnaSlava::factory()->create(['naziv' => 'To Delete']);
 
-        $response = $this->actingAs($user)->get("/krsnaSlava/{$krsnaSlava->id}/delete");
+        $response = $this->actingAs($user)->delete("/krsnaSlava/{$krsnaSlava->id}/delete");
 
         $response->assertRedirect();
         $this->assertDatabaseMissing('krsna_slava', ['id' => $krsnaSlava->id]);
@@ -456,7 +456,7 @@ class KrsnaSlavaControllerTest extends TestCase
     {
         $krsnaSlava = KrsnaSlava::factory()->create();
 
-        $response = $this->get("/krsnaSlava/{$krsnaSlava->id}/delete");
+        $response = $this->delete("/krsnaSlava/{$krsnaSlava->id}/delete");
 
         $response->assertRedirect('/login');
     }
@@ -466,9 +466,9 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_delete_with_nonexistent_id_returns_404(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-        $response = $this->actingAs($user)->get('/krsnaSlava/9999/delete');
+        $response = $this->actingAs($user)->delete('/krsnaSlava/9999/delete');
 
         $response->assertStatus(404);
     }
@@ -478,11 +478,11 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_delete_only_removes_specified_record(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $krsnaSlava1 = KrsnaSlava::factory()->create(['naziv' => 'Keep This']);
         $krsnaSlava2 = KrsnaSlava::factory()->create(['naziv' => 'Delete This']);
 
-        $this->actingAs($user)->get("/krsnaSlava/{$krsnaSlava2->id}/delete");
+        $this->actingAs($user)->delete("/krsnaSlava/{$krsnaSlava2->id}/delete");
 
         $this->assertDatabaseHas('krsna_slava', ['id' => $krsnaSlava1->id, 'naziv' => 'Keep This']);
         $this->assertDatabaseMissing('krsna_slava', ['id' => $krsnaSlava2->id]);
@@ -493,12 +493,12 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_delete_multiple_entries_sequentially(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $krsnaSlava1 = KrsnaSlava::factory()->create(['naziv' => 'Delete 1']);
         $krsnaSlava2 = KrsnaSlava::factory()->create(['naziv' => 'Delete 2']);
 
-        $this->actingAs($user)->get("/krsnaSlava/{$krsnaSlava1->id}/delete");
-        $this->actingAs($user)->get("/krsnaSlava/{$krsnaSlava2->id}/delete");
+        $this->actingAs($user)->delete("/krsnaSlava/{$krsnaSlava1->id}/delete");
+        $this->actingAs($user)->delete("/krsnaSlava/{$krsnaSlava2->id}/delete");
 
         $this->assertDatabaseMissing('krsna_slava', ['id' => $krsnaSlava1->id]);
         $this->assertDatabaseMissing('krsna_slava', ['id' => $krsnaSlava2->id]);
@@ -511,8 +511,8 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_multiple_users_see_same_data(): void
     {
-        $user1 = User::factory()->create();
-        $user2 = User::factory()->create();
+        $user1 = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $user2 = User::factory()->create(['role' => User::ROLE_ADMIN]);
         KrsnaSlava::factory()->create(['naziv' => 'Sv. Uros']);
 
         $response1 = $this->actingAs($user1)->get('/krsnaSlava');
@@ -532,7 +532,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_index_handles_query_exception(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         // We'll verify the error handling exists by checking the controller has try-catch
         // This test ensures the middleware and basic flow works
@@ -545,7 +545,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_unos_handles_query_exception(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         // Test that the unos endpoint is protected and handles errors
         $response = $this->actingAs($user)->post('/krsnaSlava/unos', [
@@ -561,7 +561,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_update_handles_query_exception(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $krsnaSlava = KrsnaSlava::factory()->create();
 
         // Test that the update endpoint handles errors
@@ -578,11 +578,11 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_delete_handles_query_exception(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $krsnaSlava = KrsnaSlava::factory()->create();
 
         // Test that the delete endpoint handles errors
-        $response = $this->actingAs($user)->get("/krsnaSlava/{$krsnaSlava->id}/delete");
+        $response = $this->actingAs($user)->delete("/krsnaSlava/{$krsnaSlava->id}/delete");
 
         $response->assertRedirect();
     }
@@ -594,7 +594,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_update_with_string_zero_sets_indikator_to_zero(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $krsnaSlava = KrsnaSlava::factory()->create(['indikatorAktivan' => 1]);
 
         $this->actingAs($user)->patch("/krsnaSlava/{$krsnaSlava->id}", [
@@ -613,7 +613,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_update_with_empty_string_sets_indikator_to_zero(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $krsnaSlava = KrsnaSlava::factory()->create(['indikatorAktivan' => 1]);
 
         $this->actingAs($user)->patch("/krsnaSlava/{$krsnaSlava->id}", [
@@ -631,7 +631,7 @@ class KrsnaSlavaControllerTest extends TestCase
      */
     public function test_update_with_boolean_true_sets_indikator_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $krsnaSlava = KrsnaSlava::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/krsnaSlava/{$krsnaSlava->id}", [

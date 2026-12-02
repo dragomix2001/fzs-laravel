@@ -76,11 +76,15 @@
                     <x-button variant="success">
                         <span class="fa fa-save"></span> Сачувај
                     </x-button>
-                    <x-button variant="danger" size="md" href="/kalendar/deleteRok/{{ $rok->id }}">
-                        <span class="fa fa-trash"></span> Бриши рок
-                    </x-button>
                 </div>
 
+            </form>
+            <form method="POST" action="/kalendar/deleteRok/{{ $rok->id }}" class="mt-2 text-center" data-confirm-on-submit="Да ли сте сигурни да желите да обришете испитни рок?">
+                @csrf
+                @method('DELETE')
+                <x-button variant="danger" size="md" type="submit">
+                    <span class="fa fa-trash"></span> Бриши рок
+                </x-button>
             </form>
         </x-card>
     </div>

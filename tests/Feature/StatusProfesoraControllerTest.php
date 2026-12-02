@@ -33,7 +33,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_index_displays_list_of_status_profesora(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         StatusProfesora::factory()->create(['naziv' => 'Aktivan']);
         StatusProfesora::factory()->create(['naziv' => 'Neaktivan']);
 
@@ -51,7 +51,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_index_returns_empty_collection_when_no_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/statusProfesora');
 
@@ -76,7 +76,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_index_displays_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         StatusProfesora::factory()->count(5)->create();
 
         $response = $this->actingAs($user)->get('/statusProfesora');
@@ -91,7 +91,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_index_displays_entries_with_correct_attributes(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $entry = StatusProfesora::factory()->create(['naziv' => 'Test Status']);
 
         $response = $this->actingAs($user)->get('/statusProfesora');
@@ -107,7 +107,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_add_displays_create_form(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/statusProfesora/add');
 
@@ -132,7 +132,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_unos_creates_new_status_profesora(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->post('/statusProfesora/unos', [
             'naziv' => 'Aktivan profesor',
@@ -150,7 +150,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_unos_always_sets_indikator_aktivan_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/statusProfesora/unos', [
             'naziv' => 'Neaktivan profesor',
@@ -177,7 +177,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_unos_creates_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/statusProfesora/unos', [
             'naziv' => 'Прихваћен',
@@ -195,7 +195,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_unos_preserves_naziv(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $naziv = 'Test Status Profesora';
 
         $this->actingAs($user)->post('/statusProfesora/unos', [
@@ -213,7 +213,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_edit_displays_form_with_existing_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusProfesora = StatusProfesora::factory()->create(['naziv' => 'Aktivan']);
 
         $response = $this->actingAs($user)->get("/statusProfesora/{$statusProfesora->id}/edit");
@@ -242,7 +242,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_edit_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusProfesora1 = StatusProfesora::factory()->create(['naziv' => 'Status 1']);
         $statusProfesora2 = StatusProfesora::factory()->create(['naziv' => 'Status 2']);
 
@@ -258,7 +258,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_edit_returns_404_for_nonexistent(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/statusProfesora/99999/edit');
 
@@ -272,7 +272,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_update_modifies_existing_status_profesora(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusProfesora = StatusProfesora::factory()->create(['naziv' => 'Old Name']);
 
         $response = $this->actingAs($user)->patch("/statusProfesora/{$statusProfesora->id}", [
@@ -291,7 +291,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_update_checkbox_on_sets_indikator_aktivan_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusProfesora = StatusProfesora::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/statusProfesora/{$statusProfesora->id}", [
@@ -308,7 +308,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_update_checkbox_value_one_keeps_aktivan(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusProfesora = StatusProfesora::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/statusProfesora/{$statusProfesora->id}", [
@@ -325,7 +325,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_update_unchecked_checkbox_sets_indikator_aktivan_to_zero(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusProfesora = StatusProfesora::factory()->create(['indikatorAktivan' => 1]);
 
         $this->actingAs($user)->patch("/statusProfesora/{$statusProfesora->id}", [
@@ -356,7 +356,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_update_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusProfesora1 = StatusProfesora::factory()->create(['naziv' => 'Status 1']);
         $statusProfesora2 = StatusProfesora::factory()->create(['naziv' => 'Status 2']);
 
@@ -373,7 +373,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_update_handles_missing_indikator_aktivan_field(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusProfesora = StatusProfesora::factory()->create(['indikatorAktivan' => 1]);
 
         $this->actingAs($user)->patch("/statusProfesora/{$statusProfesora->id}", [
@@ -389,7 +389,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_update_data_isolation(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusProfesora1 = StatusProfesora::factory()->create(['naziv' => 'Original 1']);
         $statusProfesora2 = StatusProfesora::factory()->create(['naziv' => 'Original 2']);
 
@@ -408,10 +408,10 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_delete_removes_status_profesora(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusProfesora = StatusProfesora::factory()->create();
 
-        $response = $this->actingAs($user)->get("/statusProfesora/{$statusProfesora->id}/delete");
+        $response = $this->actingAs($user)->delete("/statusProfesora/{$statusProfesora->id}/delete");
 
         $response->assertRedirect();
         $this->assertDatabaseMissing('status_profesora', ['id' => $statusProfesora->id]);
@@ -424,7 +424,7 @@ class StatusProfesoraControllerTest extends TestCase
     {
         $statusProfesora = StatusProfesora::factory()->create();
 
-        $response = $this->get("/statusProfesora/{$statusProfesora->id}/delete");
+        $response = $this->delete("/statusProfesora/{$statusProfesora->id}/delete");
 
         $response->assertRedirect('/login');
     }
@@ -434,11 +434,11 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_delete_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusProfesora1 = StatusProfesora::factory()->create(['naziv' => 'To Delete']);
         $statusProfesora2 = StatusProfesora::factory()->create(['naziv' => 'To Keep']);
 
-        $this->actingAs($user)->get("/statusProfesora/{$statusProfesora1->id}/delete");
+        $this->actingAs($user)->delete("/statusProfesora/{$statusProfesora1->id}/delete");
 
         $this->assertDatabaseMissing('status_profesora', ['id' => $statusProfesora1->id]);
         $this->assertDatabaseHas('status_profesora', ['id' => $statusProfesora2->id]);
@@ -449,12 +449,12 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_delete_data_isolation(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusProfesora1 = StatusProfesora::factory()->create();
         $statusProfesora2 = StatusProfesora::factory()->create();
         $statusProfesora3 = StatusProfesora::factory()->create();
 
-        $this->actingAs($user)->get("/statusProfesora/{$statusProfesora2->id}/delete");
+        $this->actingAs($user)->delete("/statusProfesora/{$statusProfesora2->id}/delete");
 
         $this->assertDatabaseHas('status_profesora', ['id' => $statusProfesora1->id]);
         $this->assertDatabaseMissing('status_profesora', ['id' => $statusProfesora2->id]);
@@ -466,9 +466,9 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_delete_returns_404_for_nonexistent(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-        $response = $this->actingAs($user)->get('/statusProfesora/99999/delete');
+        $response = $this->actingAs($user)->delete('/statusProfesora/99999/delete');
 
         $response->assertNotFound();
     }
@@ -480,7 +480,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_index_handles_database_error(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         StatusProfesora::factory()->create();
 
@@ -494,7 +494,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_unos_handles_database_error_gracefully(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->post('/statusProfesora/unos', [
             'naziv' => 'Test',
@@ -508,7 +508,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_update_handles_database_error_gracefully(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusProfesora = StatusProfesora::factory()->create();
 
         $response = $this->actingAs($user)->patch("/statusProfesora/{$statusProfesora->id}", [
@@ -523,10 +523,10 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_delete_handles_database_error_gracefully(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusProfesora = StatusProfesora::factory()->create();
 
-        $response = $this->actingAs($user)->get("/statusProfesora/{$statusProfesora->id}/delete");
+        $response = $this->actingAs($user)->delete("/statusProfesora/{$statusProfesora->id}/delete");
 
         $response->assertRedirect();
     }
@@ -538,7 +538,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_complete_crud_workflow(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/statusProfesora/unos', [
             'naziv' => 'New Status',
@@ -562,7 +562,7 @@ class StatusProfesoraControllerTest extends TestCase
         $this->assertEquals('Updated Status', $created->naziv);
         $this->assertEquals(0, $created->indikatorAktivan);
 
-        $this->actingAs($user)->get("/statusProfesora/{$created->id}/delete");
+        $this->actingAs($user)->delete("/statusProfesora/{$created->id}/delete");
         $this->assertDatabaseMissing('status_profesora', ['id' => $created->id]);
     }
 
@@ -571,7 +571,7 @@ class StatusProfesoraControllerTest extends TestCase
      */
     public function test_crud_workflow_with_checkbox_toggling(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/statusProfesora/unos', [
             'naziv' => 'Toggled Status',
@@ -596,7 +596,7 @@ class StatusProfesoraControllerTest extends TestCase
         $created->refresh();
         $this->assertEquals(1, $created->indikatorAktivan);
 
-        $this->actingAs($user)->get("/statusProfesora/{$created->id}/delete");
+        $this->actingAs($user)->delete("/statusProfesora/{$created->id}/delete");
         $this->assertDatabaseMissing('status_profesora', ['id' => $created->id]);
     }
 }

@@ -33,7 +33,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_index_displays_list_of_tip_prijave(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         TipPrijave::factory()->create(['naziv' => 'Prijava']);
         TipPrijave::factory()->create(['naziv' => 'Odbijanje']);
 
@@ -51,7 +51,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_index_returns_empty_collection_when_no_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/tipPrijave');
 
@@ -76,7 +76,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_index_displays_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         TipPrijave::factory()->count(5)->create();
 
         $response = $this->actingAs($user)->get('/tipPrijave');
@@ -91,7 +91,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_index_displays_entries_with_correct_attributes(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $entry = TipPrijave::factory()->create(['naziv' => 'Test Prijava']);
 
         $response = $this->actingAs($user)->get('/tipPrijave');
@@ -107,7 +107,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_add_displays_create_form(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/tipPrijave/add');
 
@@ -132,7 +132,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_unos_creates_new_tip_prijave(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->post('/tipPrijave/unos', [
             'naziv' => 'Aktivna prijava',
@@ -150,7 +150,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_unos_always_sets_indikator_aktivan_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/tipPrijave/unos', [
             'naziv' => 'Neaktivna prijava',
@@ -177,7 +177,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_unos_creates_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/tipPrijave/unos', [
             'naziv' => 'Прихваћена',
@@ -195,7 +195,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_unos_preserves_naziv(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $naziv = 'Test Tip Prijave';
 
         $this->actingAs($user)->post('/tipPrijave/unos', [
@@ -213,7 +213,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_edit_displays_form_with_existing_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPrijave = TipPrijave::factory()->create(['naziv' => 'Aktivna']);
 
         $response = $this->actingAs($user)->get("/tipPrijave/{$tipPrijave->id}/edit");
@@ -242,7 +242,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_edit_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPrijave1 = TipPrijave::factory()->create(['naziv' => 'Prijava 1']);
         $tipPrijave2 = TipPrijave::factory()->create(['naziv' => 'Prijava 2']);
 
@@ -258,7 +258,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_edit_returns_404_for_nonexistent(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/tipPrijave/99999/edit');
 
@@ -272,7 +272,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_update_modifies_existing_tip_prijave(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPrijave = TipPrijave::factory()->create(['naziv' => 'Old Name']);
 
         $response = $this->actingAs($user)->patch("/tipPrijave/{$tipPrijave->id}", [
@@ -291,7 +291,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_update_checkbox_on_sets_indikator_aktivan_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPrijave = TipPrijave::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/tipPrijave/{$tipPrijave->id}", [
@@ -308,7 +308,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_update_checkbox_value_one_keeps_aktivan(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPrijave = TipPrijave::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/tipPrijave/{$tipPrijave->id}", [
@@ -325,7 +325,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_update_unchecked_checkbox_sets_indikator_aktivan_to_zero(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPrijave = TipPrijave::factory()->create(['indikatorAktivan' => 1]);
 
         $this->actingAs($user)->patch("/tipPrijave/{$tipPrijave->id}", [
@@ -356,7 +356,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_update_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPrijave1 = TipPrijave::factory()->create(['naziv' => 'Prijava 1']);
         $tipPrijave2 = TipPrijave::factory()->create(['naziv' => 'Prijava 2']);
 
@@ -373,7 +373,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_update_handles_missing_indikator_aktivan_field(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPrijave = TipPrijave::factory()->create(['indikatorAktivan' => 1]);
 
         $this->actingAs($user)->patch("/tipPrijave/{$tipPrijave->id}", [
@@ -389,7 +389,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_update_data_isolation(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPrijave1 = TipPrijave::factory()->create(['naziv' => 'Original 1']);
         $tipPrijave2 = TipPrijave::factory()->create(['naziv' => 'Original 2']);
 
@@ -408,10 +408,10 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_delete_removes_tip_prijave(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPrijave = TipPrijave::factory()->create();
 
-        $response = $this->actingAs($user)->get("/tipPrijave/{$tipPrijave->id}/delete");
+        $response = $this->actingAs($user)->delete("/tipPrijave/{$tipPrijave->id}/delete");
 
         $response->assertRedirect();
         $this->assertDatabaseMissing('tip_prijave', ['id' => $tipPrijave->id]);
@@ -424,7 +424,7 @@ class TipPrijaveControllerTest extends TestCase
     {
         $tipPrijave = TipPrijave::factory()->create();
 
-        $response = $this->get("/tipPrijave/{$tipPrijave->id}/delete");
+        $response = $this->delete("/tipPrijave/{$tipPrijave->id}/delete");
 
         $response->assertRedirect('/login');
     }
@@ -434,11 +434,11 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_delete_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPrijave1 = TipPrijave::factory()->create(['naziv' => 'To Delete']);
         $tipPrijave2 = TipPrijave::factory()->create(['naziv' => 'To Keep']);
 
-        $this->actingAs($user)->get("/tipPrijave/{$tipPrijave1->id}/delete");
+        $this->actingAs($user)->delete("/tipPrijave/{$tipPrijave1->id}/delete");
 
         $this->assertDatabaseMissing('tip_prijave', ['id' => $tipPrijave1->id]);
         $this->assertDatabaseHas('tip_prijave', ['id' => $tipPrijave2->id]);
@@ -449,12 +449,12 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_delete_data_isolation(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPrijave1 = TipPrijave::factory()->create();
         $tipPrijave2 = TipPrijave::factory()->create();
         $tipPrijave3 = TipPrijave::factory()->create();
 
-        $this->actingAs($user)->get("/tipPrijave/{$tipPrijave2->id}/delete");
+        $this->actingAs($user)->delete("/tipPrijave/{$tipPrijave2->id}/delete");
 
         $this->assertDatabaseHas('tip_prijave', ['id' => $tipPrijave1->id]);
         $this->assertDatabaseMissing('tip_prijave', ['id' => $tipPrijave2->id]);
@@ -466,9 +466,9 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_delete_returns_404_for_nonexistent(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-        $response = $this->actingAs($user)->get('/tipPrijave/99999/delete');
+        $response = $this->actingAs($user)->delete('/tipPrijave/99999/delete');
 
         $response->assertNotFound();
     }
@@ -480,7 +480,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_index_handles_database_error(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         TipPrijave::factory()->create();
 
@@ -494,7 +494,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_unos_handles_database_error_gracefully(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->post('/tipPrijave/unos', [
             'naziv' => 'Test',
@@ -508,7 +508,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_update_handles_database_error_gracefully(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPrijave = TipPrijave::factory()->create();
 
         $response = $this->actingAs($user)->patch("/tipPrijave/{$tipPrijave->id}", [
@@ -523,10 +523,10 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_delete_handles_database_error_gracefully(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $tipPrijave = TipPrijave::factory()->create();
 
-        $response = $this->actingAs($user)->get("/tipPrijave/{$tipPrijave->id}/delete");
+        $response = $this->actingAs($user)->delete("/tipPrijave/{$tipPrijave->id}/delete");
 
         $response->assertRedirect();
     }
@@ -538,7 +538,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_complete_crud_workflow(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/tipPrijave/unos', [
             'naziv' => 'New Prijava',
@@ -562,7 +562,7 @@ class TipPrijaveControllerTest extends TestCase
         $this->assertEquals('Updated Prijava', $created->naziv);
         $this->assertEquals(0, $created->indikatorAktivan);
 
-        $this->actingAs($user)->get("/tipPrijave/{$created->id}/delete");
+        $this->actingAs($user)->delete("/tipPrijave/{$created->id}/delete");
         $this->assertDatabaseMissing('tip_prijave', ['id' => $created->id]);
     }
 
@@ -571,7 +571,7 @@ class TipPrijaveControllerTest extends TestCase
      */
     public function test_crud_workflow_with_checkbox_toggling(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/tipPrijave/unos', [
             'naziv' => 'Toggled Prijava',
@@ -596,7 +596,7 @@ class TipPrijaveControllerTest extends TestCase
         $created->refresh();
         $this->assertEquals(1, $created->indikatorAktivan);
 
-        $this->actingAs($user)->get("/tipPrijave/{$created->id}/delete");
+        $this->actingAs($user)->delete("/tipPrijave/{$created->id}/delete");
         $this->assertDatabaseMissing('tip_prijave', ['id' => $created->id]);
     }
 }

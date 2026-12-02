@@ -11,6 +11,11 @@ use Illuminate\Support\Facades\Auth;
 
 class PrisustvoController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(['auth', 'role:admin,secretary,professor']);
+    }
+
     public function index(Request $request)
     {
         $predmeti = Predmet::all();

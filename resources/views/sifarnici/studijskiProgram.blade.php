@@ -36,7 +36,9 @@
                             <form action="studijskiProgram/{{$studijskiProgram->id}}/edit" class="inline">
                                 <x-button variant="primary" size="sm">Измени</x-button>
                             </form>
-                            <form data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="studijskiProgram/{{$studijskiProgram->id}}/delete" class="inline">
+                            <form method="POST" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="studijskiProgram/{{$studijskiProgram->id}}/delete" class="inline">
+                                @csrf
+                                @method('DELETE')
                                 <x-button variant="danger" size="sm">Обриши</x-button>
                             </form>
                         </div>

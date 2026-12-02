@@ -15,6 +15,17 @@ use Illuminate\Http\Request;
 
 class RasporedController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(['auth', 'role:admin,secretary'])->only([
+            'create',
+            'store',
+            'edit',
+            'update',
+            'destroy',
+        ]);
+    }
+
     public function index(Request $request)
     {
         $query = Raspored::with([

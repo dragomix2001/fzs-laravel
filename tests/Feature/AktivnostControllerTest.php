@@ -113,6 +113,13 @@ class AktivnostControllerTest extends TestCase
         $response->assertViewHas('aktivnosti');
     }
 
+    public function test_guest_cannot_access_activities(): void
+    {
+        auth()->logout();
+
+        $this->get('/aktivnost')->assertRedirect('/login');
+    }
+
     public function test_index_returns_activities_with_predmet_relationship(): void
     {
         $response = $this->get('/aktivnost');

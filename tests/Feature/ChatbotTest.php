@@ -16,7 +16,7 @@ class ChatbotTest extends TestCase
         config(['openai.api_key' => 'sk-your-openai-api-key-here']);
 
         $chatbot = new ChatbotService(
-            $this->createMock(RagService::class)
+            $this->createStub(RagService::class)
         );
 
         $response = $chatbot->chat('hello');
@@ -29,7 +29,7 @@ class ChatbotTest extends TestCase
 
     public function test_chatbot_handles_openai_exceptions_gracefully(): void
     {
-        $ragMock = $this->createMock(RagService::class);
+        $ragMock = $this->createStub(RagService::class);
         $ragMock->method('findRelevantContext')->willReturn('Mock context');
 
         $chatbot = new ChatbotService($ragMock);
@@ -45,7 +45,7 @@ class ChatbotTest extends TestCase
 
     public function test_chatbot_returns_quick_questions(): void
     {
-        $ragMock = $this->createMock(RagService::class);
+        $ragMock = $this->createStub(RagService::class);
         $chatbot = new ChatbotService($ragMock);
 
         $questions = $chatbot->getQuickQuestions();
@@ -61,7 +61,7 @@ class ChatbotTest extends TestCase
     {
         config(['openai.api_key' => 'sk-your-openai-api-key-here']);
 
-        $ragMock = $this->createMock(RagService::class);
+        $ragMock = $this->createStub(RagService::class);
         $ragMock->method('findRelevantContext')->willReturn('Mock context');
 
         $chatbot = new ChatbotService($ragMock);

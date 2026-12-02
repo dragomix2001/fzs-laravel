@@ -23,6 +23,15 @@ class RouteBootstrapTest extends TestCase
         $this->assertNotNull($saveWidgets);
         $this->assertSame('dashboard/widgets', $saveWidgets->uri());
         $this->assertContains('POST', $saveWidgets->methods());
+        $this->assertContains('auth', $saveWidgets->gatherMiddleware());
+
+        $sportDelete = collect($routes)->first(
+            fn ($route) => $route->uri() === 'sport/{sport}/delete',
+        );
+        $this->assertNotNull($sportDelete);
+        $this->assertContains('DELETE', $sportDelete->methods());
+        $this->assertContains('auth', $sportDelete->gatherMiddleware());
+        $this->assertContains('role:admin', $sportDelete->gatherMiddleware());
 
         $this->assertNull($routes->getByName('dashboard.saveWidgets'));
 

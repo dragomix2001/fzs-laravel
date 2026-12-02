@@ -33,7 +33,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_index_displays_list_of_oblik_nastave(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         OblikNastave::factory()->create(['naziv' => 'Predavanja']);
         OblikNastave::factory()->create(['naziv' => 'Vježbe']);
 
@@ -51,7 +51,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_index_returns_empty_collection_when_no_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/oblikNastave');
 
@@ -76,7 +76,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_index_displays_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         OblikNastave::factory()->count(5)->create();
 
         $response = $this->actingAs($user)->get('/oblikNastave');
@@ -91,7 +91,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_index_displays_entries_with_correct_attributes(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $entry = OblikNastave::factory()->create(['naziv' => 'Test', 'skrNaziv' => 'T']);
 
         $response = $this->actingAs($user)->get('/oblikNastave');
@@ -107,7 +107,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_add_displays_create_form(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/oblikNastave/add');
 
@@ -132,7 +132,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_unos_creates_new_oblik_nastave(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->post('/oblikNastave/unos', [
             'naziv' => 'Predavanja',
@@ -152,7 +152,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_unos_always_sets_indikator_aktivan_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/oblikNastave/unos', [
             'naziv' => 'Vježbe',
@@ -181,7 +181,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_unos_creates_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/oblikNastave/unos', [
             'naziv' => 'Predavanja',
@@ -201,7 +201,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_unos_preserves_skr_naziv(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $skrNaziv = 'TestSkr';
 
         $this->actingAs($user)->post('/oblikNastave/unos', [
@@ -220,7 +220,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_edit_displays_form_with_existing_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $oblikNastave = OblikNastave::factory()->create(['naziv' => 'Predavanja']);
 
         $response = $this->actingAs($user)->get("/oblikNastave/{$oblikNastave->id}/edit");
@@ -249,7 +249,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_edit_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $oblikNastave1 = OblikNastave::factory()->create(['naziv' => 'Oblik 1']);
         $oblikNastave2 = OblikNastave::factory()->create(['naziv' => 'Oblik 2']);
 
@@ -265,7 +265,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_edit_returns_404_for_nonexistent(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/oblikNastave/99999/edit');
 
@@ -279,7 +279,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_update_modifies_existing_oblik_nastave(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $oblikNastave = OblikNastave::factory()->create(['naziv' => 'Old Name']);
 
         $response = $this->actingAs($user)->patch("/oblikNastave/{$oblikNastave->id}", [
@@ -300,7 +300,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_update_checkbox_on_sets_indikator_aktivan_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $oblikNastave = OblikNastave::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/oblikNastave/{$oblikNastave->id}", [
@@ -318,7 +318,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_update_checkbox_value_one_keeps_aktivan(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $oblikNastave = OblikNastave::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/oblikNastave/{$oblikNastave->id}", [
@@ -336,7 +336,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_update_unchecked_checkbox_sets_indikator_aktivan_to_zero(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $oblikNastave = OblikNastave::factory()->create(['indikatorAktivan' => 1]);
 
         $this->actingAs($user)->patch("/oblikNastave/{$oblikNastave->id}", [
@@ -369,7 +369,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_update_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $oblikNastave1 = OblikNastave::factory()->create(['naziv' => 'Oblik 1']);
         $oblikNastave2 = OblikNastave::factory()->create(['naziv' => 'Oblik 2']);
 
@@ -387,7 +387,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_update_handles_missing_indikator_aktivan_field(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $oblikNastave = OblikNastave::factory()->create(['indikatorAktivan' => 1]);
 
         $this->actingAs($user)->patch("/oblikNastave/{$oblikNastave->id}", [
@@ -404,7 +404,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_update_data_isolation(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $oblikNastave1 = OblikNastave::factory()->create(['naziv' => 'Original 1']);
         $oblikNastave2 = OblikNastave::factory()->create(['naziv' => 'Original 2']);
 
@@ -424,10 +424,10 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_delete_removes_oblik_nastave(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $oblikNastave = OblikNastave::factory()->create();
 
-        $response = $this->actingAs($user)->get("/oblikNastave/{$oblikNastave->id}/delete");
+        $response = $this->actingAs($user)->delete("/oblikNastave/{$oblikNastave->id}/delete");
 
         $response->assertRedirect();
         $this->assertDatabaseMissing('oblik_nastave', ['id' => $oblikNastave->id]);
@@ -440,7 +440,7 @@ class OblikNastaveControllerTest extends TestCase
     {
         $oblikNastave = OblikNastave::factory()->create();
 
-        $response = $this->get("/oblikNastave/{$oblikNastave->id}/delete");
+        $response = $this->delete("/oblikNastave/{$oblikNastave->id}/delete");
 
         $response->assertRedirect('/login');
     }
@@ -450,11 +450,11 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_delete_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $oblikNastave1 = OblikNastave::factory()->create(['naziv' => 'To Delete']);
         $oblikNastave2 = OblikNastave::factory()->create(['naziv' => 'To Keep']);
 
-        $this->actingAs($user)->get("/oblikNastave/{$oblikNastave1->id}/delete");
+        $this->actingAs($user)->delete("/oblikNastave/{$oblikNastave1->id}/delete");
 
         $this->assertDatabaseMissing('oblik_nastave', ['id' => $oblikNastave1->id]);
         $this->assertDatabaseHas('oblik_nastave', ['id' => $oblikNastave2->id]);
@@ -465,12 +465,12 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_delete_data_isolation(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $oblikNastave1 = OblikNastave::factory()->create();
         $oblikNastave2 = OblikNastave::factory()->create();
         $oblikNastave3 = OblikNastave::factory()->create();
 
-        $this->actingAs($user)->get("/oblikNastave/{$oblikNastave2->id}/delete");
+        $this->actingAs($user)->delete("/oblikNastave/{$oblikNastave2->id}/delete");
 
         $this->assertDatabaseHas('oblik_nastave', ['id' => $oblikNastave1->id]);
         $this->assertDatabaseMissing('oblik_nastave', ['id' => $oblikNastave2->id]);
@@ -482,9 +482,9 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_delete_returns_404_for_nonexistent(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-        $response = $this->actingAs($user)->get('/oblikNastave/99999/delete');
+        $response = $this->actingAs($user)->delete('/oblikNastave/99999/delete');
 
         $response->assertNotFound();
     }
@@ -496,7 +496,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_index_handles_database_error(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         // Create entry to ensure table exists
         OblikNastave::factory()->create();
@@ -511,7 +511,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_unos_handles_database_error_gracefully(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->post('/oblikNastave/unos', [
             'naziv' => 'Test',
@@ -526,7 +526,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_update_handles_database_error_gracefully(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $oblikNastave = OblikNastave::factory()->create();
 
         $response = $this->actingAs($user)->patch("/oblikNastave/{$oblikNastave->id}", [
@@ -542,10 +542,10 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_delete_handles_database_error_gracefully(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $oblikNastave = OblikNastave::factory()->create();
 
-        $response = $this->actingAs($user)->get("/oblikNastave/{$oblikNastave->id}/delete");
+        $response = $this->actingAs($user)->delete("/oblikNastave/{$oblikNastave->id}/delete");
 
         $response->assertRedirect();
     }
@@ -557,7 +557,7 @@ class OblikNastaveControllerTest extends TestCase
      */
     public function test_complete_crud_workflow(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         // CREATE
         $this->actingAs($user)->post('/oblikNastave/unos', [
@@ -587,7 +587,7 @@ class OblikNastaveControllerTest extends TestCase
         $this->assertEquals(0, $created->indikatorAktivan);
 
         // DELETE
-        $this->actingAs($user)->get("/oblikNastave/{$created->id}/delete");
+        $this->actingAs($user)->delete("/oblikNastave/{$created->id}/delete");
         $this->assertDatabaseMissing('oblik_nastave', ['id' => $created->id]);
     }
 }

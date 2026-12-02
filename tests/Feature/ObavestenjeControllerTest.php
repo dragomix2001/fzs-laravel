@@ -102,6 +102,13 @@ class ObavestenjeControllerTest extends TestCase
         });
     }
 
+    public function test_guest_can_read_notices(): void
+    {
+        auth()->logout();
+
+        $this->get('/obavestenja')->assertOk();
+    }
+
     public function test_create_returns_form_with_professors_and_types(): void
     {
         $response = $this->get('/obavestenja/create');
@@ -114,6 +121,22 @@ class ObavestenjeControllerTest extends TestCase
         $response->assertViewHas('tipovi', function (array $tipovi) {
             return isset($tipovi['opste'], $tipovi['ispit'], $tipovi['raspored']);
         });
+    }
+
+    public function test_student_cannot_create_notice(): void
+    {
+        $student = User::factory()->create(['role' => User::ROLE_STUDENT]);
+
+        $response = $this->actingAs($student)->post('/obavestenja', [
+            'naslov' => 'Unauthorized notice',
+            'sadrzaj' => 'Should not be stored',
+            'tip' => 'opste',
+        ]);
+
+        $response->assertRedirect('/');
+        $this->assertDatabaseMissing('obavestenja', [
+            'naslov' => 'Unauthorized notice',
+        ]);
     }
 
     public function test_store_creates_notice_and_uses_authenticated_professor_email_mapping(): void
@@ -234,7 +257,7 @@ class ObavestenjeControllerTest extends TestCase
             'profesor_id' => $this->profesor->id,
         ]);
 
-        $response = $this->get('/obavestenja/'.$obavestenje->id.'/toggle');
+        $response = $this->patch('/obavestenja/'.$obavestenje->id.'/toggle');
 
         $response->assertRedirect(route('obavestenja.index'));
         $response->assertSessionHas('success', 'Статус промењен');

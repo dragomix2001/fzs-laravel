@@ -43,7 +43,9 @@
                     <th>Година</th>
                     <th>Просторија</th>
                     <th>Група</th>
-                    <th>Акције</th>
+                    @if(auth()->check() && auth()->user()->hasAnyRole(['admin', 'secretary']))
+                        <th>Акције</th>
+                    @endif
                 </tr>
             </thead>
             <tbody>
@@ -67,16 +69,18 @@
                     <td>{{ $r->godinaStudija->naziv ?? '-' }}</td>
                     <td>{{ $r->prostorija ?? '-' }}</td>
                     <td>{{ $r->grupa ?? '-' }}</td>
-                    <td>
-                        <div class="inline-flex gap-1">
-                            <a href="{{ route('raspored.edit', $r->id) }}" class="inline-flex items-center px-3 py-1.5 bg-primary-600 text-white text-xs font-medium rounded hover:bg-primary-700">Измени</a>
-                            <form action="{{ route('raspored.destroy', $r->id) }}" method="POST" class="inline-block">
-                                @csrf
-                                @method('DELETE')
-                                <x-button variant="danger" size="xs" type="submit" data-confirm="Да ли сте сигурни?">Обриши</x-button>
-                            </form>
-                        </div>
-                    </td>
+                    @if(auth()->check() && auth()->user()->hasAnyRole(['admin', 'secretary']))
+                        <td>
+                            <div class="inline-flex gap-1">
+                                <a href="{{ route('raspored.edit', $r->id) }}" class="inline-flex items-center px-3 py-1.5 bg-primary-600 text-white text-xs font-medium rounded hover:bg-primary-700">Измени</a>
+                                <form action="{{ route('raspored.destroy', $r->id) }}" method="POST" class="inline-block">
+                                    @csrf
+                                    @method('DELETE')
+                                    <x-button variant="danger" size="xs" type="submit" data-confirm="Да ли сте сигурни?">Обриши</x-button>
+                                </form>
+                            </div>
+                        </td>
+                    @endif
                 </tr>
                 @endforeach
             </tbody>
@@ -88,7 +92,9 @@
     @endif
 
     <div class="mt-4 flex gap-2">
-        <x-button variant="success" size="md" href="{{ route('raspored.create') }}">Додај час</x-button>
+        @if(auth()->check() && auth()->user()->hasAnyRole(['admin', 'secretary']))
+            <x-button variant="success" size="md" href="{{ route('raspored.create') }}">Додај час</x-button>
+        @endif
         <x-button variant="primary" size="md" href="{{ route('raspored.pregled') }}">Преглед распореда</x-button>
     </div>
 </div>

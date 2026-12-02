@@ -33,7 +33,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_index_displays_list_of_records(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         SrednjeSkoleFakulteti::factory()->create([
             'naziv' => 'Srednja škola 1',
         ]);
@@ -52,7 +52,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_index_returns_empty_collection_when_no_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/srednjeSkoleFakulteti');
 
@@ -75,7 +75,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_index_displays_multiple_records(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         SrednjeSkoleFakulteti::factory()->count(5)->create();
 
         $response = $this->actingAs($user)->get('/srednjeSkoleFakulteti');
@@ -90,7 +90,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_index_displays_records_with_correct_attributes(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $entry = SrednjeSkoleFakulteti::factory()->create([
             'naziv' => 'Test Škola',
             'indSkoleFakulteta' => 1,
@@ -110,7 +110,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_unos_creates_new_record_with_all_fields(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->post('/srednjeSkoleFakulteti/unos', [
             'naziv' => 'Nova škola',
@@ -127,14 +127,17 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
     /**
      * Test unos allows unauthenticated access
      */
-    public function test_unos_allows_unauthenticated_access(): void
+    public function test_unos_rejects_unauthenticated_access(): void
     {
         $response = $this->post('/srednjeSkoleFakulteti/unos', [
             'naziv' => 'Nova škola',
             'indSkoleFakulteta' => 1,
         ]);
 
-        $response->assertRedirect();
+        $response->assertRedirect('/login');
+        $this->assertDatabaseMissing('srednje_skole_fakulteti', [
+            'naziv' => 'Nova škola',
+        ]);
     }
 
     /**
@@ -142,7 +145,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_unos_creates_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/srednjeSkoleFakulteti/unos', [
             'naziv' => 'Škola 1',
@@ -169,7 +172,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_edit_displays_edit_form(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $record = SrednjeSkoleFakulteti::factory()->create();
 
         $response = $this->actingAs($user)->get("/srednjeSkoleFakulteti/{$record->id}/edit");
@@ -181,13 +184,13 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
     /**
      * Test edit allows unauthenticated access
      */
-    public function test_edit_allows_unauthenticated_access(): void
+    public function test_edit_rejects_unauthenticated_access(): void
     {
         $record = SrednjeSkoleFakulteti::factory()->create();
 
         $response = $this->get("/srednjeSkoleFakulteti/{$record->id}/edit");
 
-        $response->assertOk();
+        $response->assertRedirect('/login');
     }
 
     /**
@@ -195,7 +198,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_edit_model_binding_works_correctly(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $record = SrednjeSkoleFakulteti::factory()->create([
             'naziv' => 'Original School',
         ]);
@@ -212,7 +215,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_edit_returns_404_for_non_existent_record(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/srednjeSkoleFakulteti/99999/edit');
 
@@ -226,7 +229,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_update_modifies_record_with_all_fields(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $record = SrednjeSkoleFakulteti::factory()->create([
             'naziv' => 'Original',
             'indSkoleFakulteta' => 0,
@@ -248,7 +251,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
     /**
      * Test update allows unauthenticated access
      */
-    public function test_update_allows_unauthenticated_access(): void
+    public function test_update_rejects_unauthenticated_access(): void
     {
         $record = SrednjeSkoleFakulteti::factory()->create();
 
@@ -257,7 +260,11 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
             'indSkoleFakulteta' => 1,
         ]);
 
-        $response->assertRedirect();
+        $response->assertRedirect('/login');
+        $this->assertDatabaseMissing('srednje_skole_fakulteti', [
+            'id' => $record->id,
+            'naziv' => 'Updated',
+        ]);
     }
 
     /**
@@ -265,7 +272,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_update_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $record = SrednjeSkoleFakulteti::factory()->create();
 
         $this->actingAs($user)->patch("/srednjeSkoleFakulteti/{$record->id}", [
@@ -284,7 +291,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_update_isolation(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $record1 = SrednjeSkoleFakulteti::factory()->create([
             'naziv' => 'School 1',
         ]);
@@ -312,7 +319,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_update_modifies_naziv(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $record = SrednjeSkoleFakulteti::factory()->create([
             'naziv' => 'Original',
         ]);
@@ -335,11 +342,11 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_delete_removes_record(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $record = SrednjeSkoleFakulteti::factory()->create();
         $recordId = $record->id;
 
-        $this->actingAs($user)->get("/srednjeSkoleFakulteti/{$recordId}/delete");
+        $this->actingAs($user)->delete("/srednjeSkoleFakulteti/{$recordId}/delete");
 
         $this->assertDatabaseMissing('srednje_skole_fakulteti', [
             'id' => $recordId,
@@ -349,13 +356,31 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
     /**
      * Test delete allows unauthenticated access
      */
-    public function test_delete_allows_unauthenticated_access(): void
+    public function test_delete_rejects_unauthenticated_access(): void
     {
         $record = SrednjeSkoleFakulteti::factory()->create();
 
-        $response = $this->get("/srednjeSkoleFakulteti/{$record->id}/delete");
+        $response = $this->delete("/srednjeSkoleFakulteti/{$record->id}/delete");
 
-        $response->assertRedirect();
+        $response->assertRedirect('/login');
+        $this->assertDatabaseHas('srednje_skole_fakulteti', [
+            'id' => $record->id,
+        ]);
+    }
+
+    public function test_non_admin_cannot_create_records(): void
+    {
+        $user = User::factory()->create(['role' => 'student']);
+
+        $response = $this->actingAs($user)->post('/srednjeSkoleFakulteti/unos', [
+            'naziv' => 'Student-created school',
+            'indSkoleFakulteta' => 1,
+        ]);
+
+        $response->assertRedirect('/');
+        $this->assertDatabaseMissing('srednje_skole_fakulteti', [
+            'naziv' => 'Student-created school',
+        ]);
     }
 
     /**
@@ -363,9 +388,9 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_delete_returns_404_for_non_existent_record(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-        $response = $this->actingAs($user)->get('/srednjeSkoleFakulteti/99999/delete');
+        $response = $this->actingAs($user)->delete('/srednjeSkoleFakulteti/99999/delete');
 
         $response->assertNotFound();
     }
@@ -375,11 +400,11 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_delete_isolation(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $record1 = SrednjeSkoleFakulteti::factory()->create();
         $record2 = SrednjeSkoleFakulteti::factory()->create();
 
-        $this->actingAs($user)->get("/srednjeSkoleFakulteti/{$record1->id}/delete");
+        $this->actingAs($user)->delete("/srednjeSkoleFakulteti/{$record1->id}/delete");
 
         $this->assertDatabaseMissing('srednje_skole_fakulteti', [
             'id' => $record1->id,
@@ -396,7 +421,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_complete_crud_workflow(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/srednjeSkoleFakulteti/unos', [
             'naziv' => 'Test Škola',
@@ -417,7 +442,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
         $updated = SrednjeSkoleFakulteti::find($record->id);
         $this->assertEquals('Updated Škola', $updated->naziv);
 
-        $this->actingAs($user)->get("/srednjeSkoleFakulteti/{$record->id}/delete");
+        $this->actingAs($user)->delete("/srednjeSkoleFakulteti/{$record->id}/delete");
         $this->assertNull(SrednjeSkoleFakulteti::find($record->id));
     }
 
@@ -426,7 +451,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_field_modification_workflow(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $record = SrednjeSkoleFakulteti::factory()->create([
             'naziv' => 'Initial',
             'indSkoleFakulteta' => 0,
@@ -460,7 +485,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_index_handles_database_errors_gracefully(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/srednjeSkoleFakulteti');
 
@@ -472,7 +497,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_unos_redirects_on_success(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->post('/srednjeSkoleFakulteti/unos', [
             'naziv' => 'Test Škola',
@@ -487,7 +512,7 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_update_redirects_on_success(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $record = SrednjeSkoleFakulteti::factory()->create();
 
         $response = $this->actingAs($user)->patch("/srednjeSkoleFakulteti/{$record->id}", [
@@ -503,10 +528,10 @@ class SrednjeSkoleFakultetiControllerTest extends TestCase
      */
     public function test_delete_redirects_back_on_success(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $record = SrednjeSkoleFakulteti::factory()->create();
 
-        $response = $this->actingAs($user)->get("/srednjeSkoleFakulteti/{$record->id}/delete");
+        $response = $this->actingAs($user)->delete("/srednjeSkoleFakulteti/{$record->id}/delete");
 
         $response->assertRedirect();
     }

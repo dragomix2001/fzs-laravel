@@ -12,6 +12,11 @@ use Illuminate\Support\Facades\Redirect;
 
 class SrednjeSkoleFakultetiController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(['auth', 'role:admin'])->only(['add', 'unos', 'edit', 'update', 'delete']);
+    }
+
     public function index()
     {
         try {

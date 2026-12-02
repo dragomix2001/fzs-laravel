@@ -28,6 +28,7 @@ class SportControllerTest extends TestCase
             'name' => 'Test User',
             'email' => 'user_'.uniqid().'@test.com',
             'password' => bcrypt('password'),
+            'role' => User::ROLE_ADMIN,
         ]);
     }
 
@@ -353,11 +354,25 @@ class SportControllerTest extends TestCase
 
         $sportId = $sport->id;
 
-        $this->get("/sport/{$sport->id}/delete");
+        $this->delete("/sport/{$sport->id}/delete");
 
         $this->assertDatabaseMissing('sport', [
             'id' => $sportId,
         ]);
+    }
+
+    public function test_get_delete_no_longer_removes_sport(): void
+    {
+        $user = $this->authenticatedUser();
+        $this->actingAs($user);
+        $sport = Sport::create([
+            'naziv' => 'GET must not delete',
+            'indikatorAktivan' => 1,
+        ]);
+
+        $this->get("/sport/{$sport->id}/delete")->assertMethodNotAllowed();
+
+        $this->assertDatabaseHas('sport', ['id' => $sport->id]);
     }
 
     public function test_delete_redirects_back_after_success(): void
@@ -370,7 +385,7 @@ class SportControllerTest extends TestCase
             'indikatorAktivan' => 1,
         ]);
 
-        $response = $this->get("/sport/{$sport->id}/delete");
+        $response = $this->delete("/sport/{$sport->id}/delete");
 
         $response->assertStatus(302);
         $response->assertRedirect('/');
@@ -383,7 +398,7 @@ class SportControllerTest extends TestCase
             'indikatorAktivan' => 1,
         ]);
 
-        $response = $this->get("/sport/{$sport->id}/delete");
+        $response = $this->delete("/sport/{$sport->id}/delete");
 
         $response->assertStatus(302);
         $response->assertRedirect('/login');

@@ -30,6 +30,7 @@ class OpstinaControllerTest extends TestCase
             'name' => 'Test User',
             'email' => 'user_'.uniqid().'@test.com',
             'password' => bcrypt('password'),
+            'role' => User::ROLE_ADMIN,
         ]);
 
         $this->region = Region::create([
@@ -366,7 +367,7 @@ class OpstinaControllerTest extends TestCase
             'region_id' => $this->region->id,
         ]);
 
-        $response = $this->get('/opstina/'.$opstina->id.'/delete');
+        $response = $this->delete('/opstina/'.$opstina->id.'/delete');
 
         $response->assertRedirect();
         $this->assertDatabaseMissing('opstina', [
@@ -386,7 +387,7 @@ class OpstinaControllerTest extends TestCase
             'region_id' => $this->region->id,
         ]);
 
-        $response = $this->get('/opstina/'.$opstina1->id.'/delete');
+        $response = $this->delete('/opstina/'.$opstina1->id.'/delete');
 
         $response->assertRedirect();
         $this->assertDatabaseMissing('opstina', [
@@ -406,7 +407,7 @@ class OpstinaControllerTest extends TestCase
 
         Auth::logout();
 
-        $response = $this->get('/opstina/'.$opstina->id.'/delete');
+        $response = $this->delete('/opstina/'.$opstina->id.'/delete');
 
         $response->assertRedirect('/login');
     }

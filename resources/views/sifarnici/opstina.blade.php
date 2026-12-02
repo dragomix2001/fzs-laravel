@@ -34,7 +34,9 @@
                             <form class="inline-block" action="opstina/{{$opstina->id}}/edit">
                                 <x-button variant="primary" size="sm" type="submit">Измени</x-button>
                             </form>
-                            <form class="inline-block" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="opstina/{{$opstina->id}}/delete">
+                            <form method="POST" class="inline-block" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="opstina/{{$opstina->id}}/delete">
+                                @csrf
+                                @method('DELETE')
                                 <x-button variant="danger" size="sm" type="submit">Обриши</x-button>
                             </form>
                         </div>

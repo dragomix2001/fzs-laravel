@@ -28,6 +28,7 @@ class StatusStudiranjaControllerTest extends TestCase
             'name' => 'Test User',
             'email' => 'user_'.uniqid().'@test.com',
             'password' => bcrypt('password'),
+            'role' => User::ROLE_ADMIN,
         ]);
     }
 
@@ -353,7 +354,7 @@ class StatusStudiranjaControllerTest extends TestCase
 
         $statusStudiranjaId = $statusStudiranja->id;
 
-        $this->get("/statusStudiranja/{$statusStudiranja->id}/delete");
+        $this->delete("/statusStudiranja/{$statusStudiranja->id}/delete");
 
         $this->assertDatabaseMissing('status_studiranja', [
             'id' => $statusStudiranjaId,
@@ -370,7 +371,7 @@ class StatusStudiranjaControllerTest extends TestCase
             'indikatorAktivan' => 1,
         ]);
 
-        $response = $this->get("/statusStudiranja/{$statusStudiranja->id}/delete");
+        $response = $this->delete("/statusStudiranja/{$statusStudiranja->id}/delete");
 
         $response->assertStatus(302);
         $response->assertRedirect('/');
@@ -383,7 +384,7 @@ class StatusStudiranjaControllerTest extends TestCase
             'indikatorAktivan' => 1,
         ]);
 
-        $response = $this->get("/statusStudiranja/{$statusStudiranja->id}/delete");
+        $response = $this->delete("/statusStudiranja/{$statusStudiranja->id}/delete");
 
         $response->assertStatus(302);
         $response->assertRedirect('/login');

@@ -27,7 +27,9 @@
                             <form class="inline-block" action="statusIspita/{{$status->id}}/edit">
                                 <x-button variant="primary" size="sm">Измени</x-button>
                             </form>
-                            <form class="inline-block" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="statusIspita/{{$status->id}}/delete">
+                            <form method="POST" class="inline-block" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="statusIspita/{{$status->id}}/delete">
+                                @csrf
+                                @method('DELETE')
                                 <x-button variant="danger" size="sm">Обриши</x-button>
                             </form>
                         </div>

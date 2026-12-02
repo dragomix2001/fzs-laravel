@@ -8,6 +8,17 @@ use Illuminate\Http\Request;
 
 class KalendarController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(['auth', 'role:admin,secretary'])->only([
+            'createRok',
+            'editRok',
+            'storeRok',
+            'updateRok',
+            'deleteRok',
+        ]);
+    }
+
     public function index()
     {
         return view('kalendar.kalendar');

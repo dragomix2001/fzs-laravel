@@ -15,6 +15,11 @@ use Illuminate\Support\Facades\Session;
 
 class SportskoAngazovanjeController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(['auth', 'role:admin'])->only(['add', 'unos', 'edit', 'update', 'delete']);
+    }
+
     public function index(Kandidat $kandidat)
     {
         // PrilozenaDokumenta::where('indGodina','2')->get()

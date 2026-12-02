@@ -26,6 +26,7 @@ class GodinaStudijaControllerTest extends TestCase
             'name' => 'Test User',
             'email' => 'test_'.uniqid().'@test.com',
             'password' => bcrypt('password'),
+            'role' => User::ROLE_ADMIN,
         ]);
 
         $this->actingAs($this->user);
@@ -324,7 +325,7 @@ class GodinaStudijaControllerTest extends TestCase
             'indikatorAktivan' => 1,
         ]);
 
-        $response = $this->get('/godinaStudija/'.$godina->id.'/delete');
+        $response = $this->delete('/godinaStudija/'.$godina->id.'/delete');
 
         $response->assertRedirect();
         $this->assertDatabaseMissing('godina_studija', [
@@ -350,7 +351,7 @@ class GodinaStudijaControllerTest extends TestCase
             'indikatorAktivan' => 1,
         ]);
 
-        $response = $this->get('/godinaStudija/'.$godina1->id.'/delete');
+        $response = $this->delete('/godinaStudija/'.$godina1->id.'/delete');
 
         $response->assertRedirect();
         $this->assertDatabaseMissing('godina_studija', [

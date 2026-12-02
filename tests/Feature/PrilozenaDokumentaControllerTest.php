@@ -34,7 +34,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_index_displays_list_of_documents(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         PrilozenaDokumenta::factory()->create([
             'redniBrojDokumenta' => 1,
             'naziv' => 'Diploma',
@@ -58,7 +58,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_index_returns_empty_collection_when_no_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/prilozenaDokumenta');
 
@@ -83,7 +83,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_index_displays_multiple_documents(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         PrilozenaDokumenta::factory()->count(5)->create();
 
         $response = $this->actingAs($user)->get('/prilozenaDokumenta');
@@ -98,7 +98,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_index_displays_documents_with_correct_attributes(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $godinaStudija = GodinaStudija::factory()->create();
         $entry = PrilozenaDokumenta::factory()->create([
             'redniBrojDokumenta' => 5,
@@ -120,7 +120,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_add_displays_create_form(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/prilozenaDokumenta/add');
 
@@ -145,7 +145,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_unos_creates_new_document_with_all_fields(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $godinaStudija = GodinaStudija::factory()->create();
 
         $response = $this->actingAs($user)->post('/prilozenaDokumenta/unos', [
@@ -183,7 +183,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_unos_creates_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $godinaStudija = GodinaStudija::factory()->create();
 
         $this->actingAs($user)->post('/prilozenaDokumenta/unos', [
@@ -213,7 +213,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_unos_preserves_all_fields(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $godinaStudija = GodinaStudija::factory()->create();
 
         $this->actingAs($user)->post('/prilozenaDokumenta/unos', [
@@ -236,7 +236,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_edit_displays_edit_form(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $godinaStudija = GodinaStudija::factory()->create();
         $dokument = PrilozenaDokumenta::factory()->create([
             'skolskaGodina_id' => $godinaStudija->id,
@@ -267,7 +267,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_edit_model_binding_works_correctly(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $dokument = PrilozenaDokumenta::factory()->create([
             'naziv' => 'Original Document',
         ]);
@@ -284,7 +284,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_edit_returns_404_for_non_existent_document(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/prilozenaDokumenta/99999/edit');
 
@@ -298,7 +298,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_update_modifies_document_with_all_fields(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $dokument = PrilozenaDokumenta::factory()->create([
             'redniBrojDokumenta' => 1,
             'naziv' => 'Original',
@@ -342,7 +342,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_update_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $dokument = PrilozenaDokumenta::factory()->create();
         $godinaStudija = GodinaStudija::factory()->create();
 
@@ -362,7 +362,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_update_returns_404_for_non_existent_document(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $godinaStudija = GodinaStudija::factory()->create();
 
         $response = $this->actingAs($user)->patch('/prilozenaDokumenta/99999', [
@@ -379,7 +379,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_update_modifies_redni_broj_dokumenta(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $dokument = PrilozenaDokumenta::factory()->create([
             'redniBrojDokumenta' => 1,
             'naziv' => 'Original',
@@ -403,7 +403,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_update_modifies_naziv(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $dokument = PrilozenaDokumenta::factory()->create([
             'naziv' => 'Original',
         ]);
@@ -428,11 +428,11 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_delete_removes_document(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $dokument = PrilozenaDokumenta::factory()->create();
         $dokumentId = $dokument->id;
 
-        $this->actingAs($user)->get("/prilozenaDokumenta/{$dokumentId}/delete");
+        $this->actingAs($user)->delete("/prilozenaDokumenta/{$dokumentId}/delete");
 
         $this->assertDatabaseMissing('prilozena_dokumenta', [
             'id' => $dokumentId,
@@ -446,7 +446,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
     {
         $dokument = PrilozenaDokumenta::factory()->create();
 
-        $response = $this->get("/prilozenaDokumenta/{$dokument->id}/delete");
+        $response = $this->delete("/prilozenaDokumenta/{$dokument->id}/delete");
 
         $response->assertRedirect('/login');
     }
@@ -456,9 +456,9 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_delete_returns_404_for_non_existent_document(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-        $response = $this->actingAs($user)->get('/prilozenaDokumenta/99999/delete');
+        $response = $this->actingAs($user)->delete('/prilozenaDokumenta/99999/delete');
 
         $response->assertNotFound();
     }
@@ -468,11 +468,11 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_delete_isolation(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $dokument1 = PrilozenaDokumenta::factory()->create();
         $dokument2 = PrilozenaDokumenta::factory()->create();
 
-        $this->actingAs($user)->get("/prilozenaDokumenta/{$dokument1->id}/delete");
+        $this->actingAs($user)->delete("/prilozenaDokumenta/{$dokument1->id}/delete");
 
         $this->assertDatabaseMissing('prilozena_dokumenta', [
             'id' => $dokument1->id,
@@ -489,7 +489,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_index_handles_database_errors_gracefully(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/prilozenaDokumenta');
 
@@ -501,7 +501,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_unos_redirects_on_success(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $godinaStudija = GodinaStudija::factory()->create();
 
         $response = $this->actingAs($user)->post('/prilozenaDokumenta/unos', [
@@ -518,7 +518,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_update_redirects_on_success(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $dokument = PrilozenaDokumenta::factory()->create();
         $godinaStudija = $dokument->godinaStudija;
 
@@ -536,10 +536,10 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_delete_redirects_back_on_success(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $dokument = PrilozenaDokumenta::factory()->create();
 
-        $response = $this->actingAs($user)->get("/prilozenaDokumenta/{$dokument->id}/delete");
+        $response = $this->actingAs($user)->delete("/prilozenaDokumenta/{$dokument->id}/delete");
 
         $response->assertRedirect();
     }
@@ -549,7 +549,7 @@ class PrilozenaDokumentaControllerTest extends TestCase
      */
     public function test_foreign_key_relationship_with_godina_studija(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $godinaStudija = GodinaStudija::factory()->create([
             'naziv' => 'Prva godina',
         ]);

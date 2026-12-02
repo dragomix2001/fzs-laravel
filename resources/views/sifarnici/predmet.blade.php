@@ -29,7 +29,9 @@
                             <form action="predmet/{{$predmet->id}}/editProgram" class="inline">
                                 <x-button variant="success" size="sm">Додај програм</x-button>
                             </form>
-                            <form data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="predmet/{{$predmet->id}}/delete" class="inline">
+                            <form method="POST" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="predmet/{{$predmet->id}}/delete" class="inline">
+                                @csrf
+                                @method('DELETE')
                                 <x-button variant="danger" size="sm">Обриши</x-button>
                             </form>
                         </div>

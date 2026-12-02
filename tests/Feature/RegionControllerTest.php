@@ -30,7 +30,7 @@ class RegionControllerTest extends TestCase
 
     public function test_index_displays_list_of_regions(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         Region::factory()->create(['naziv' => 'Region 1']);
         Region::factory()->create(['naziv' => 'Region 2']);
 
@@ -45,7 +45,7 @@ class RegionControllerTest extends TestCase
 
     public function test_index_returns_empty_collection_when_no_regions_exist(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/region');
 
@@ -66,7 +66,7 @@ class RegionControllerTest extends TestCase
 
     public function test_add_displays_form(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/region/add');
 
@@ -85,7 +85,7 @@ class RegionControllerTest extends TestCase
 
     public function test_unos_creates_new_region_with_naziv(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->post('/region/unos', [
             'naziv' => 'Test Region',
@@ -98,7 +98,7 @@ class RegionControllerTest extends TestCase
 
     public function test_unos_creates_region_with_specific_naziv(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/region/unos', [
             'naziv' => 'Region A',
@@ -115,7 +115,7 @@ class RegionControllerTest extends TestCase
 
     public function test_unos_redirects_to_region_index_after_creation(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->post('/region/unos', [
             'naziv' => 'New Region',
@@ -126,7 +126,7 @@ class RegionControllerTest extends TestCase
 
     public function test_unos_stores_naziv_field_correctly(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/region/unos', [
             'naziv' => 'Stored Region',
@@ -139,7 +139,7 @@ class RegionControllerTest extends TestCase
 
     public function test_unos_creates_multiple_regions(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/region/unos', [
             'naziv' => 'Region 1',
@@ -164,7 +164,7 @@ class RegionControllerTest extends TestCase
 
     public function test_unos_with_empty_naziv(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $countBefore = Region::count();
 
         $this->actingAs($user)->post('/region/unos', [
@@ -178,7 +178,7 @@ class RegionControllerTest extends TestCase
 
     public function test_unos_persists_data_correctly_in_database(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $nazivValue = 'Persistent Region Name';
 
         $this->actingAs($user)->post('/region/unos', [
@@ -194,7 +194,7 @@ class RegionControllerTest extends TestCase
 
     public function test_edit_displays_form_with_existing_region(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $region = Region::factory()->create(['naziv' => 'Test Region']);
 
         $response = $this->actingAs($user)->get("/region/{$region->id}/edit");
@@ -206,7 +206,7 @@ class RegionControllerTest extends TestCase
 
     public function test_edit_returns_404_for_nonexistent_region(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/region/99999/edit');
 
@@ -215,7 +215,7 @@ class RegionControllerTest extends TestCase
 
     public function test_edit_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $region = Region::factory()->create(['naziv' => 'Binding Test']);
 
         $response = $this->actingAs($user)->get("/region/{$region->id}/edit");
@@ -238,7 +238,7 @@ class RegionControllerTest extends TestCase
 
     public function test_update_modifies_existing_region(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $region = Region::factory()->create(['naziv' => 'Old Name']);
 
         $response = $this->actingAs($user)->patch("/region/{$region->id}", [
@@ -253,7 +253,7 @@ class RegionControllerTest extends TestCase
 
     public function test_update_redirects_to_region_index_after_success(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $region = Region::factory()->create();
 
         $response = $this->actingAs($user)->patch("/region/{$region->id}", [
@@ -265,7 +265,7 @@ class RegionControllerTest extends TestCase
 
     public function test_update_does_not_affect_other_regions(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $region1 = Region::factory()->create(['naziv' => 'Region 1']);
         $region2 = Region::factory()->create(['naziv' => 'Region 2']);
 
@@ -286,7 +286,7 @@ class RegionControllerTest extends TestCase
 
     public function test_update_returns_404_for_nonexistent_region(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->patch('/region/99999', [
             'naziv' => 'Test',
@@ -297,7 +297,7 @@ class RegionControllerTest extends TestCase
 
     public function test_update_uses_route_model_binding_for_correct_record(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $region1 = Region::factory()->create(['naziv' => 'Region A']);
         $region2 = Region::factory()->create(['naziv' => 'Region B']);
 
@@ -318,7 +318,7 @@ class RegionControllerTest extends TestCase
 
     public function test_update_maintains_data_integrity_across_multiple_updates(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $region = Region::factory()->create(['naziv' => 'Original']);
 
         $this->actingAs($user)->patch("/region/{$region->id}", [
@@ -348,12 +348,12 @@ class RegionControllerTest extends TestCase
 
     public function test_delete_removes_region_from_database(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $region = Region::factory()->create(['naziv' => 'To Delete']);
 
         $regionId = $region->id;
 
-        $this->actingAs($user)->get("/region/{$region->id}/delete");
+        $this->actingAs($user)->delete("/region/{$region->id}/delete");
 
         $this->assertDatabaseMissing('region', [
             'id' => $regionId,
@@ -362,21 +362,21 @@ class RegionControllerTest extends TestCase
 
     public function test_delete_redirects_back_after_success(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $region = Region::factory()->create();
 
-        $response = $this->actingAs($user)->get("/region/{$region->id}/delete");
+        $response = $this->actingAs($user)->delete("/region/{$region->id}/delete");
 
         $response->assertRedirect('/');
     }
 
     public function test_delete_does_not_affect_other_regions(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $region1 = Region::factory()->create(['naziv' => 'To Delete']);
         $region2 = Region::factory()->create(['naziv' => 'To Keep']);
 
-        $this->actingAs($user)->get("/region/{$region1->id}/delete");
+        $this->actingAs($user)->delete("/region/{$region1->id}/delete");
 
         $this->assertDatabaseHas('region', [
             'id' => $region2->id,
@@ -390,20 +390,20 @@ class RegionControllerTest extends TestCase
 
     public function test_delete_returns_404_for_nonexistent_region(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-        $response = $this->actingAs($user)->get('/region/99999/delete');
+        $response = $this->actingAs($user)->delete('/region/99999/delete');
 
         $response->assertNotFound();
     }
 
     public function test_delete_uses_route_model_binding_for_correct_record(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $region1 = Region::factory()->create(['naziv' => 'Region A']);
         $region2 = Region::factory()->create(['naziv' => 'Region B']);
 
-        $this->actingAs($user)->get("/region/{$region1->id}/delete");
+        $this->actingAs($user)->delete("/region/{$region1->id}/delete");
 
         $this->assertDatabaseMissing('region', [
             'id' => $region1->id,
@@ -418,7 +418,7 @@ class RegionControllerTest extends TestCase
     {
         $region = Region::factory()->create();
 
-        $response = $this->get("/region/{$region->id}/delete");
+        $response = $this->delete("/region/{$region->id}/delete");
 
         $response->assertRedirect('/login');
     }
@@ -427,7 +427,7 @@ class RegionControllerTest extends TestCase
 
     public function test_data_isolation_multiple_region_operations(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/region/unos', [
             'naziv' => 'Region 1',
@@ -443,7 +443,7 @@ class RegionControllerTest extends TestCase
 
     public function test_crud_operations_complete_workflow(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         // Create
         $this->actingAs($user)->post('/region/unos', [
@@ -466,7 +466,7 @@ class RegionControllerTest extends TestCase
         $this->assertEquals('Workflow Region Updated', $region->naziv);
 
         // Delete
-        $this->actingAs($user)->get("/region/{$region->id}/delete");
+        $this->actingAs($user)->delete("/region/{$region->id}/delete");
 
         $this->assertDatabaseMissing('region', [
             'id' => $region->id,
@@ -475,7 +475,7 @@ class RegionControllerTest extends TestCase
 
     public function test_update_preserves_id_on_update(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $region = Region::factory()->create(['naziv' => 'Original']);
 
         $originalId = $region->id;
@@ -490,20 +490,20 @@ class RegionControllerTest extends TestCase
 
     public function test_delete_actually_removes_all_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $region = Region::factory()->create(['naziv' => 'Test Region']);
 
         $regionId = $region->id;
 
-        $this->actingAs($user)->get("/region/{$region->id}/delete");
+        $this->actingAs($user)->delete("/region/{$region->id}/delete");
 
         $this->assertNull(Region::find($regionId));
     }
 
     public function test_multiple_users_can_create_regions(): void
     {
-        $user1 = User::factory()->create();
-        $user2 = User::factory()->create();
+        $user1 = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $user2 = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user1)->post('/region/unos', [
             'naziv' => 'User1 Region',
@@ -519,7 +519,7 @@ class RegionControllerTest extends TestCase
 
     public function test_index_displays_all_created_regions(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         for ($i = 1; $i <= 5; $i++) {
             $this->actingAs($user)->post('/region/unos', [

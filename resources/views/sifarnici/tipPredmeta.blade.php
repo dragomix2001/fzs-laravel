@@ -31,7 +31,9 @@
                             <form class="inline-block" action="tipPredmeta/{{$tipPredmeta->id}}/edit">
                                 <x-button variant="primary" size="sm">Измени</x-button>
                             </form>
-                            <form class="inline-block" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="tipPredmeta/{{$tipPredmeta->id}}/delete">
+                            <form method="POST" class="inline-block" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="tipPredmeta/{{$tipPredmeta->id}}/delete">
+                                @csrf
+                                @method('DELETE')
                                 <x-button variant="danger" size="sm">Обриши</x-button>
                             </form>
                         </div>

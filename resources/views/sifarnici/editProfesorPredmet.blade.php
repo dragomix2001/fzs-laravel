@@ -33,7 +33,9 @@
                     <td>{{$predmet->oblik_nastave->naziv}}</td>
                     <td>
                         <div class="flex gap-2">
-                            <form data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="/profesor/{{$predmet->id}}/deletePredmet" class="inline">
+                            <form method="POST" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="/profesor/{{$predmet->id}}/deletePredmet" class="inline">
+                                @csrf
+                                @method('DELETE')
                                 <x-button variant="danger" size="sm">Обриши</x-button>
                             </form>
                         </div>

@@ -120,6 +120,13 @@ class PrisustvoControllerTest extends TestCase
         ]);
     }
 
+    public function test_guest_cannot_access_attendance(): void
+    {
+        auth()->logout();
+
+        $this->get(route('prisustvo.index'))->assertRedirect('/login');
+    }
+
     /**
      * Test index returns null prisanstva when no filters provided
      */

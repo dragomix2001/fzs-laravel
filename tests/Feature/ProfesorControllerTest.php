@@ -311,7 +311,7 @@ class ProfesorControllerTest extends TestCase
         ]);
 
         $response = $this->from('/profesor/'.$this->profesor->id.'/editPredmet')
-            ->get('/profesor/'.$angazovanje->id.'/deletePredmet');
+            ->delete('/profesor/'.$angazovanje->id.'/deletePredmet');
 
         $response->assertRedirect('/profesor/'.$this->profesor->id.'/editPredmet');
         $this->assertDatabaseMissing('profesor_predmet', [
@@ -322,7 +322,7 @@ class ProfesorControllerTest extends TestCase
     public function test_delete_removes_professor_and_redirects_back(): void
     {
         $response = $this->from('/profesor')
-            ->get('/profesor/'.$this->profesor->id.'/delete');
+            ->delete('/profesor/'.$this->profesor->id.'/delete');
 
         $response->assertRedirect('/profesor');
         $this->assertDatabaseMissing('profesor', [

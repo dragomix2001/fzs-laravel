@@ -383,7 +383,7 @@ class DashboardTest extends TestCase
 
     public function test_dashboard_widgets_can_be_saved_to_session(): void
     {
-        $response = $this->post('/dashboard/widgets', [
+        $response = $this->actingAs(User::factory()->create())->post('/dashboard/widgets', [
             'studenti_ukupno' => 'on',
             'aktivna_obavestenja' => 'on',
         ]);
@@ -400,6 +400,18 @@ class DashboardTest extends TestCase
             'neuspesni_predmeti' => false,
             'operativni_pregled' => false,
         ]);
+    }
+
+    public function test_guest_cannot_save_dashboard_widgets(): void
+    {
+        auth()->logout();
+
+        $response = $this->post('/dashboard/widgets', [
+            'studenti_ukupno' => 'on',
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionMissing('dashboard_widgets');
     }
 
     public function test_dashboard_operational_overview_includes_next_month_deadlines_and_applications(): void

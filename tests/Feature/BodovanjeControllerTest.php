@@ -33,7 +33,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_index_displays_list_of_bodovanje(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         Bodovanje::factory()->create([
             'opisnaOcena' => 'Одличан',
             'poeniMin' => 91,
@@ -61,7 +61,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_index_returns_empty_collection_when_no_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/bodovanje');
 
@@ -86,7 +86,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_index_displays_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         Bodovanje::factory()->count(5)->create();
 
         $response = $this->actingAs($user)->get('/bodovanje');
@@ -101,7 +101,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_index_displays_entries_with_correct_attributes(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $entry = Bodovanje::factory()->create([
             'opisnaOcena' => 'Добар',
             'poeniMin' => 71,
@@ -122,7 +122,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_add_displays_create_form(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/bodovanje/add');
 
@@ -147,7 +147,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_unos_creates_new_bodovanje_with_all_fields(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->post('/bodovanje/unos', [
             'opisnaOcena' => 'Одличан',
@@ -171,7 +171,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_unos_always_sets_indikator_aktivan_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/bodovanje/unos', [
             'opisnaOcena' => 'Врлодобар',
@@ -204,7 +204,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_unos_creates_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/bodovanje/unos', [
             'opisnaOcena' => 'Одличан',
@@ -240,7 +240,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_unos_preserves_opisna_ocena(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/bodovanje/unos', [
             'opisnaOcena' => 'Одличан',
@@ -258,7 +258,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_unos_preserves_poeni_ranges(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/bodovanje/unos', [
             'opisnaOcena' => 'Добар',
@@ -277,7 +277,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_unos_preserves_ocena(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/bodovanje/unos', [
             'opisnaOcena' => 'Довољан',
@@ -295,7 +295,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_unos_with_different_grade_levels(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         // Test grade 10
         $this->actingAs($user)->post('/bodovanje/unos', [
@@ -324,7 +324,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_edit_displays_form_with_existing_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $bodovanje = Bodovanje::factory()->create([
             'opisnaOcena' => 'Одличан',
             'poeniMin' => 91,
@@ -358,7 +358,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_edit_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $bodovanje1 = Bodovanje::factory()->create([
             'opisnaOcena' => 'Одличан',
             'ocena' => 10,
@@ -380,7 +380,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_edit_returns_404_for_nonexistent(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/bodovanje/99999/edit');
 
@@ -394,7 +394,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_update_modifies_all_fields(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $bodovanje = Bodovanje::factory()->create([
             'opisnaOcena' => 'Одличан',
             'poeniMin' => 91,
@@ -424,7 +424,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_update_checkbox_on_sets_indikator_aktivan_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $bodovanje = Bodovanje::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/bodovanje/{$bodovanje->id}", [
@@ -444,7 +444,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_update_checkbox_value_one_keeps_aktivan(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $bodovanje = Bodovanje::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/bodovanje/{$bodovanje->id}", [
@@ -464,7 +464,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_update_unchecked_checkbox_sets_indikator_aktivan_to_zero(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $bodovanje = Bodovanje::factory()->create(['indikatorAktivan' => 1]);
 
         $this->actingAs($user)->patch("/bodovanje/{$bodovanje->id}", [
@@ -501,7 +501,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_update_only_opisna_ocena(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $bodovanje = Bodovanje::factory()->create([
             'opisnaOcena' => 'Одличан',
             'poeniMin' => 91,
@@ -525,7 +525,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_update_only_poeni_ranges(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $bodovanje = Bodovanje::factory()->create([
             'opisnaOcena' => 'Добар',
             'poeniMin' => 71,
@@ -550,7 +550,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_update_only_ocena(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $bodovanje = Bodovanje::factory()->create([
             'opisnaOcena' => 'Довољан',
             'poeniMin' => 51,
@@ -574,7 +574,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_update_returns_404_for_nonexistent(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->patch('/bodovanje/99999', [
             'opisnaOcena' => 'Updated',
@@ -593,11 +593,11 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_delete_removes_bodovanje(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $bodovanje = Bodovanje::factory()->create();
         $bodovanjeId = $bodovanje->id;
 
-        $response = $this->actingAs($user)->get("/bodovanje/{$bodovanje->id}/delete");
+        $response = $this->actingAs($user)->delete("/bodovanje/{$bodovanje->id}/delete");
 
         $response->assertRedirect();
         $this->assertDatabaseMissing('bodovanje', [
@@ -612,7 +612,7 @@ class BodovanjeControllerTest extends TestCase
     {
         $bodovanje = Bodovanje::factory()->create();
 
-        $response = $this->get("/bodovanje/{$bodovanje->id}/delete");
+        $response = $this->delete("/bodovanje/{$bodovanje->id}/delete");
 
         $response->assertRedirect('/login');
     }
@@ -622,9 +622,9 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_delete_returns_404_for_nonexistent(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-        $response = $this->actingAs($user)->get('/bodovanje/99999/delete');
+        $response = $this->actingAs($user)->delete('/bodovanje/99999/delete');
 
         $response->assertNotFound();
     }
@@ -634,11 +634,11 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_delete_removes_specific_bodovanje(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $bodovanje1 = Bodovanje::factory()->create(['ocena' => 10]);
         $bodovanje2 = Bodovanje::factory()->create(['ocena' => 9]);
 
-        $this->actingAs($user)->get("/bodovanje/{$bodovanje1->id}/delete");
+        $this->actingAs($user)->delete("/bodovanje/{$bodovanje1->id}/delete");
 
         $this->assertDatabaseMissing('bodovanje', ['id' => $bodovanje1->id]);
         $this->assertDatabaseHas('bodovanje', ['id' => $bodovanje2->id]);
@@ -651,7 +651,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_unos_with_numeric_boundaries_poeni_min(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/bodovanje/unos', [
             'opisnaOcena' => 'Одличан',
@@ -668,7 +668,7 @@ class BodovanjeControllerTest extends TestCase
      */
     public function test_unos_with_numeric_boundaries_poeni_max(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/bodovanje/unos', [
             'opisnaOcena' => 'Одличан',

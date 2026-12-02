@@ -32,7 +32,7 @@ class SemestarControllerTest extends TestCase
      */
     public function test_index_displays_list_of_semestri(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         Semestar::factory()->create(['naziv' => 'Prvi semestar']);
         Semestar::factory()->create(['naziv' => 'Drugi semestar']);
 
@@ -50,7 +50,7 @@ class SemestarControllerTest extends TestCase
      */
     public function test_index_returns_empty_collection_when_no_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/semestar');
 
@@ -75,7 +75,7 @@ class SemestarControllerTest extends TestCase
      */
     public function test_add_displays_create_form(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/semestar/add');
 
@@ -98,7 +98,7 @@ class SemestarControllerTest extends TestCase
      */
     public function test_unos_creates_new_semestar(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->post('/semestar/unos', [
             'naziv' => 'Treći semestar',
@@ -118,7 +118,7 @@ class SemestarControllerTest extends TestCase
      */
     public function test_unos_always_sets_indikator_aktivan_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/semestar/unos', [
             'naziv' => 'Testni semestar',
@@ -147,7 +147,7 @@ class SemestarControllerTest extends TestCase
      */
     public function test_unos_creates_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/semestar/unos', ['naziv' => 'Semestar 1', 'nazivRimski' => 'I', 'nazivBrojcano' => '1']);
         $this->actingAs($user)->post('/semestar/unos', ['naziv' => 'Semestar 2', 'nazivRimski' => 'II', 'nazivBrojcano' => '2']);
@@ -161,7 +161,7 @@ class SemestarControllerTest extends TestCase
      */
     public function test_edit_displays_form_with_existing_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $semestar = Semestar::factory()->create(['naziv' => 'Prvi semestar']);
 
         $response = $this->actingAs($user)->get("/semestar/{$semestar->id}/edit");
@@ -190,7 +190,7 @@ class SemestarControllerTest extends TestCase
      */
     public function test_edit_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $semestar1 = Semestar::factory()->create(['naziv' => 'Semestar 1']);
         $semestar2 = Semestar::factory()->create(['naziv' => 'Semestar 2']);
 
@@ -206,7 +206,7 @@ class SemestarControllerTest extends TestCase
      */
     public function test_update_modifies_semestar(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $semestar = Semestar::factory()->create(['naziv' => 'Original', 'indikatorAktivan' => 1]);
 
         $response = $this->actingAs($user)->patch("/semestar/{$semestar->id}", [
@@ -229,7 +229,7 @@ class SemestarControllerTest extends TestCase
      */
     public function test_update_checkbox_on_sets_indikator_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $semestar = Semestar::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/semestar/{$semestar->id}", [
@@ -248,7 +248,7 @@ class SemestarControllerTest extends TestCase
      */
     public function test_update_checkbox_missing_sets_indikator_to_zero(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $semestar = Semestar::factory()->create(['indikatorAktivan' => 1]);
 
         $this->actingAs($user)->patch("/semestar/{$semestar->id}", [
@@ -280,7 +280,7 @@ class SemestarControllerTest extends TestCase
      */
     public function test_update_transitions_from_active_to_inactive(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $semestar = Semestar::factory()->create([
             'naziv' => 'Prvi semestar',
             'indikatorAktivan' => 1,
@@ -302,7 +302,7 @@ class SemestarControllerTest extends TestCase
      */
     public function test_update_transitions_from_inactive_to_active(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $semestar = Semestar::factory()->create([
             'naziv' => 'Prvi semestar',
             'indikatorAktivan' => 0,
@@ -324,10 +324,10 @@ class SemestarControllerTest extends TestCase
      */
     public function test_delete_removes_semestar(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $semestar = Semestar::factory()->create(['naziv' => 'To Delete']);
 
-        $response = $this->actingAs($user)->get("/semestar/{$semestar->id}/delete");
+        $response = $this->actingAs($user)->delete("/semestar/{$semestar->id}/delete");
 
         $response->assertRedirect();
         $this->assertDatabaseMissing('semestar', ['id' => $semestar->id]);
@@ -340,7 +340,7 @@ class SemestarControllerTest extends TestCase
     {
         $semestar = Semestar::factory()->create();
 
-        $response = $this->get("/semestar/{$semestar->id}/delete");
+        $response = $this->delete("/semestar/{$semestar->id}/delete");
 
         $response->assertRedirect('/login');
     }
@@ -350,9 +350,9 @@ class SemestarControllerTest extends TestCase
      */
     public function test_delete_with_nonexistent_id_returns_404(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-        $response = $this->actingAs($user)->get('/semestar/9999/delete');
+        $response = $this->actingAs($user)->delete('/semestar/9999/delete');
 
         $response->assertStatus(404);
     }
@@ -362,7 +362,7 @@ class SemestarControllerTest extends TestCase
      */
     public function test_update_with_nonexistent_id_returns_404(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->patch('/semestar/9999', [
             'naziv' => 'Test',
@@ -376,7 +376,7 @@ class SemestarControllerTest extends TestCase
      */
     public function test_update_only_modifies_specified_record(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $semestar1 = Semestar::factory()->create(['naziv' => 'Original 1']);
         $semestar2 = Semestar::factory()->create(['naziv' => 'Original 2']);
 

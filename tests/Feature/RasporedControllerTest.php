@@ -165,6 +165,13 @@ class RasporedControllerTest extends TestCase
         });
     }
 
+    public function test_guest_can_read_schedule(): void
+    {
+        auth()->logout();
+
+        $this->get(route('raspored.index'))->assertOk();
+    }
+
     public function test_create_returns_form_with_lookup_data(): void
     {
         $response = $this->get('/raspored/create');

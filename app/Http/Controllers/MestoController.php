@@ -9,6 +9,11 @@ use Illuminate\Support\Facades\Redirect;
 
 class MestoController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(['auth', 'role:admin'])->only(['add', 'unos', 'edit', 'update', 'delete']);
+    }
+
     public function index()
     {
         $mesto = Mesto::with('opstina')->get();

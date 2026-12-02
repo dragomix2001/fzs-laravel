@@ -10,6 +10,11 @@ use Illuminate\Http\Request;
 
 class AktivnostController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(['auth', 'role:admin,secretary,professor']);
+    }
+
     public function index()
     {
         $aktivnosti = Aktivnost::with('predmet')->orderBy('datum', 'desc')->get();

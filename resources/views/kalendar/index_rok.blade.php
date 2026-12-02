@@ -19,9 +19,11 @@
         @endif
     </div>
 
-    <x-button variant="primary" size="md" href="/kalendar/createRok/">
-        <span class="fa fa-plus"></span> Нови рок
-    </x-button>
+    @if(auth()->check() && auth()->user()->hasAnyRole(['admin', 'secretary']))
+        <x-button variant="primary" size="md" href="/kalendar/createRok/">
+            <span class="fa fa-plus"></span> Нови рок
+        </x-button>
+    @endif
 
     <div class="mt-4">
         @if(!empty($ispitniRokovi))
@@ -46,15 +48,20 @@
                         <td>{{\App\Models\AktivniIspitniRokovi::tipRoka($rok->tipRoka_id)}}</td>
                         <td>{{$rok->komentar}}</td>
                         <td>
-                            <div class="inline-flex gap-1">
-                                <x-button variant="warning" size="xs" href="/kalendar/editRok/{{ $rok->id }}">
-                                    <span class="fa fa-edit" title="Измена"></span>
-                                </x-button>
-                                <x-button variant="danger" size="xs" href="/kalendar/deleteRok/{{ $rok->id }}"
-                                   data-confirm="Да ли сте сигурни да желите да обришете испитни рок?">
-                                    <span class="fa fa-trash" title="Брисање"></span>
-                                </x-button>
-                            </div>
+                            @if(auth()->check() && auth()->user()->hasAnyRole(['admin', 'secretary']))
+                                <div class="inline-flex gap-1">
+                                    <x-button variant="warning" size="xs" href="/kalendar/editRok/{{ $rok->id }}">
+                                        <span class="fa fa-edit" title="Измена"></span>
+                                    </x-button>
+                                    <form method="POST" action="/kalendar/deleteRok/{{ $rok->id }}" data-confirm-on-submit="Да ли сте сигурни да желите да обришете испитни рок?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <x-button variant="danger" size="xs" type="submit">
+                                            <span class="fa fa-trash" title="Брисање"></span>
+                                        </x-button>
+                                    </form>
+                                </div>
+                            @endif
                         </td>
                     </tr>
                 @endforeach

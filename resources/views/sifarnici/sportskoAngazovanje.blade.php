@@ -14,7 +14,9 @@
                 <th>Broj godina</th>
                 <th>Sport</th>
                 <th>Ime i prezime</th>
-                <th>Akcije</th>
+                @if(auth()->check() && auth()->user()->isAdmin())
+                    <th>Akcije</th>
+                @endif
                 </thead>
 
                 @foreach($kandidat->angazovanja as $sportskoAngazovanje)
@@ -25,21 +27,26 @@
                         <td>{{$sportskoAngazovanje->sport->naziv}}</td>
                         <td>{{$sportskoAngazovanje->kandidat->imeKandidata}}
                             &nbsp; {{$sportskoAngazovanje->kandidat->prezimeKandidata}}</td>
-                        <td>
-                            <div class="inline-flex gap-2">
-                                <form class="inline-block" action="/sportskoAngazovanje/{{$sportskoAngazovanje->id}}/edit">
-                                    <x-button variant="primary">Promeni</x-button>
-                                </form>
-                                <form class="inline-block" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="/sportskoAngazovanje/{{$sportskoAngazovanje->id}}/delete">
-                                    <x-button variant="danger">Izbriši</x-button>
-                                </form>
-                            </div>
-                        </td>
+                        @if(auth()->check() && auth()->user()->isAdmin())
+                            <td>
+                                <div class="inline-flex gap-2">
+                                    <form class="inline-block" action="/sportskoAngazovanje/{{$sportskoAngazovanje->id}}/edit">
+                                        <x-button variant="primary">Promeni</x-button>
+                                    </form>
+                                    <form class="inline-block" method="POST" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="/sportskoAngazovanje/{{$sportskoAngazovanje->id}}/delete">
+                                        @csrf
+                                        @method('DELETE')
+                                        <x-button variant="danger">Izbriši</x-button>
+                                    </form>
+                                </div>
+                            </td>
+                        @endif
                     </tr>
                 @endforeach
             </x-table>
         </div>
 
+        @if(auth()->check() && auth()->user()->isAdmin())
         <div class="mt-6">
             <x-card variant="success">
                 <x-slot:header>
@@ -54,6 +61,7 @@
                         <x-form-select label="Sport:" name="sport_id"
                                        :options="$sport->pluck('naziv','id')->toArray()" />
                     </div>
+                    @endif
                     <div class="mt-6">
                         <x-button variant="primary">Dodaj</x-button>
                     </div>

@@ -33,7 +33,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_index_displays_list_of_status_ispita(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         StatusIspita::factory()->create(['naziv' => 'Položio']);
         StatusIspita::factory()->create(['naziv' => 'Nije položio']);
 
@@ -51,7 +51,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_index_returns_empty_collection_when_no_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/statusIspita');
 
@@ -76,7 +76,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_index_displays_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         StatusIspita::factory()->count(5)->create();
 
         $response = $this->actingAs($user)->get('/statusIspita');
@@ -91,7 +91,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_index_displays_entries_with_correct_attributes(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $entry = StatusIspita::factory()->create(['naziv' => 'Test Status']);
 
         $response = $this->actingAs($user)->get('/statusIspita');
@@ -107,7 +107,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_add_displays_create_form(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/statusIspita/add');
 
@@ -132,7 +132,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_unos_creates_new_status_ispita(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->post('/statusIspita/unos', [
             'naziv' => 'Položio',
@@ -150,7 +150,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_unos_always_sets_indikator_aktivan_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/statusIspita/unos', [
             'naziv' => 'Nije položio',
@@ -177,7 +177,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_unos_creates_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/statusIspita/unos', [
             'naziv' => 'Положио',
@@ -195,7 +195,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_unos_preserves_naziv(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $naziv = 'Test Status Ispita';
 
         $this->actingAs($user)->post('/statusIspita/unos', [
@@ -213,7 +213,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_edit_displays_form_with_existing_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusIspita = StatusIspita::factory()->create(['naziv' => 'Položio']);
 
         $response = $this->actingAs($user)->get("/statusIspita/{$statusIspita->id}/edit");
@@ -242,7 +242,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_edit_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusIspita1 = StatusIspita::factory()->create(['naziv' => 'Status 1']);
         $statusIspita2 = StatusIspita::factory()->create(['naziv' => 'Status 2']);
 
@@ -258,7 +258,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_edit_returns_404_for_nonexistent(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/statusIspita/99999/edit');
 
@@ -272,7 +272,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_update_modifies_existing_status_ispita(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusIspita = StatusIspita::factory()->create(['naziv' => 'Old Name']);
 
         $response = $this->actingAs($user)->patch("/statusIspita/{$statusIspita->id}", [
@@ -291,7 +291,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_update_checkbox_on_sets_indikator_aktivan_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusIspita = StatusIspita::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/statusIspita/{$statusIspita->id}", [
@@ -308,7 +308,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_update_checkbox_value_one_keeps_aktivan(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusIspita = StatusIspita::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/statusIspita/{$statusIspita->id}", [
@@ -325,7 +325,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_update_unchecked_checkbox_sets_indikator_aktivan_to_zero(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusIspita = StatusIspita::factory()->create(['indikatorAktivan' => 1]);
 
         $this->actingAs($user)->patch("/statusIspita/{$statusIspita->id}", [
@@ -356,7 +356,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_update_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusIspita1 = StatusIspita::factory()->create(['naziv' => 'Status 1']);
         $statusIspita2 = StatusIspita::factory()->create(['naziv' => 'Status 2']);
 
@@ -373,7 +373,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_update_handles_missing_indikator_aktivan_field(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusIspita = StatusIspita::factory()->create(['indikatorAktivan' => 1]);
 
         $this->actingAs($user)->patch("/statusIspita/{$statusIspita->id}", [
@@ -389,7 +389,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_update_data_isolation(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusIspita1 = StatusIspita::factory()->create(['naziv' => 'Original 1']);
         $statusIspita2 = StatusIspita::factory()->create(['naziv' => 'Original 2']);
 
@@ -408,10 +408,10 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_delete_removes_status_ispita(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusIspita = StatusIspita::factory()->create();
 
-        $response = $this->actingAs($user)->get("/statusIspita/{$statusIspita->id}/delete");
+        $response = $this->actingAs($user)->delete("/statusIspita/{$statusIspita->id}/delete");
 
         $response->assertRedirect();
         $this->assertDatabaseMissing('status_ispita', ['id' => $statusIspita->id]);
@@ -424,7 +424,7 @@ class StatusIspitaControllerTest extends TestCase
     {
         $statusIspita = StatusIspita::factory()->create();
 
-        $response = $this->get("/statusIspita/{$statusIspita->id}/delete");
+        $response = $this->delete("/statusIspita/{$statusIspita->id}/delete");
 
         $response->assertRedirect('/login');
     }
@@ -434,11 +434,11 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_delete_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusIspita1 = StatusIspita::factory()->create(['naziv' => 'To Delete']);
         $statusIspita2 = StatusIspita::factory()->create(['naziv' => 'To Keep']);
 
-        $this->actingAs($user)->get("/statusIspita/{$statusIspita1->id}/delete");
+        $this->actingAs($user)->delete("/statusIspita/{$statusIspita1->id}/delete");
 
         $this->assertDatabaseMissing('status_ispita', ['id' => $statusIspita1->id]);
         $this->assertDatabaseHas('status_ispita', ['id' => $statusIspita2->id]);
@@ -449,12 +449,12 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_delete_data_isolation(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusIspita1 = StatusIspita::factory()->create();
         $statusIspita2 = StatusIspita::factory()->create();
         $statusIspita3 = StatusIspita::factory()->create();
 
-        $this->actingAs($user)->get("/statusIspita/{$statusIspita2->id}/delete");
+        $this->actingAs($user)->delete("/statusIspita/{$statusIspita2->id}/delete");
 
         $this->assertDatabaseHas('status_ispita', ['id' => $statusIspita1->id]);
         $this->assertDatabaseMissing('status_ispita', ['id' => $statusIspita2->id]);
@@ -466,9 +466,9 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_delete_returns_404_for_nonexistent(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-        $response = $this->actingAs($user)->get('/statusIspita/99999/delete');
+        $response = $this->actingAs($user)->delete('/statusIspita/99999/delete');
 
         $response->assertNotFound();
     }
@@ -480,7 +480,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_index_handles_database_error(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         // Create entry to ensure table exists
         StatusIspita::factory()->create();
@@ -495,7 +495,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_unos_handles_database_error_gracefully(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->post('/statusIspita/unos', [
             'naziv' => 'Test',
@@ -509,7 +509,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_update_handles_database_error_gracefully(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusIspita = StatusIspita::factory()->create();
 
         $response = $this->actingAs($user)->patch("/statusIspita/{$statusIspita->id}", [
@@ -524,10 +524,10 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_delete_handles_database_error_gracefully(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusIspita = StatusIspita::factory()->create();
 
-        $response = $this->actingAs($user)->get("/statusIspita/{$statusIspita->id}/delete");
+        $response = $this->actingAs($user)->delete("/statusIspita/{$statusIspita->id}/delete");
 
         $response->assertRedirect();
     }
@@ -539,7 +539,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_complete_crud_workflow(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         // CREATE
         $this->actingAs($user)->post('/statusIspita/unos', [
@@ -567,7 +567,7 @@ class StatusIspitaControllerTest extends TestCase
         $this->assertEquals(0, $created->indikatorAktivan);
 
         // DELETE
-        $this->actingAs($user)->get("/statusIspita/{$created->id}/delete");
+        $this->actingAs($user)->delete("/statusIspita/{$created->id}/delete");
         $this->assertDatabaseMissing('status_ispita', ['id' => $created->id]);
     }
 
@@ -576,7 +576,7 @@ class StatusIspitaControllerTest extends TestCase
      */
     public function test_crud_workflow_with_checkbox_toggling(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         // CREATE (indikatorAktivan hardcoded to 1)
         $this->actingAs($user)->post('/statusIspita/unos', [
@@ -605,7 +605,7 @@ class StatusIspitaControllerTest extends TestCase
         $this->assertEquals(1, $created->indikatorAktivan);
 
         // DELETE
-        $this->actingAs($user)->get("/statusIspita/{$created->id}/delete");
+        $this->actingAs($user)->delete("/statusIspita/{$created->id}/delete");
         $this->assertDatabaseMissing('status_ispita', ['id' => $created->id]);
     }
 }

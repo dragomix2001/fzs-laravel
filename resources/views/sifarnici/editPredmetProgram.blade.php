@@ -53,7 +53,9 @@
                     <td>{{$program->espb}}</td>
                     <td>
                         <div class="flex gap-2">
-                            <form data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="/predmet/{{$program->id}}/deleteProgram" class="inline">
+                            <form method="POST" data-confirm-on-submit="Да ли сте сигурни да желите да обришете податке?" action="/predmet/{{$program->id}}/deleteProgram" class="inline">
+                                @csrf
+                                @method('DELETE')
                                 <x-button variant="danger" size="sm">Обриши</x-button>
                             </form>
                         </div>

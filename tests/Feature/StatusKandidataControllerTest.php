@@ -33,7 +33,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_index_displays_list_of_status_kandidata(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         StatusGodine::factory()->create(['naziv' => 'Aktivan']);
         StatusGodine::factory()->create(['naziv' => 'Neaktivan']);
 
@@ -51,7 +51,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_index_returns_empty_collection_when_no_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/statusKandidata');
 
@@ -76,7 +76,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_index_displays_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         StatusGodine::factory()->count(5)->create();
 
         $response = $this->actingAs($user)->get('/statusKandidata');
@@ -91,7 +91,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_index_displays_entries_with_correct_attributes(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $entry = StatusGodine::factory()->create(['naziv' => 'Test Status']);
 
         $response = $this->actingAs($user)->get('/statusKandidata');
@@ -107,7 +107,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_add_displays_create_form(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/statusKandidata/add');
 
@@ -132,7 +132,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_unos_creates_new_status_kandidata(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->post('/statusKandidata/unos', [
             'naziv' => 'Aktivan kandidat',
@@ -150,7 +150,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_unos_always_sets_indikator_aktivan_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/statusKandidata/unos', [
             'naziv' => 'Neaktivan kandidat',
@@ -177,7 +177,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_unos_creates_multiple_entries(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/statusKandidata/unos', [
             'naziv' => 'Прихваћен',
@@ -195,7 +195,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_unos_preserves_naziv(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $naziv = 'Test Status Kandidata';
 
         $this->actingAs($user)->post('/statusKandidata/unos', [
@@ -213,7 +213,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_edit_displays_form_with_existing_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusGodine = StatusGodine::factory()->create(['naziv' => 'Aktivan']);
 
         $response = $this->actingAs($user)->get("/statusKandidata/{$statusGodine->id}/edit");
@@ -242,7 +242,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_edit_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusGodine1 = StatusGodine::factory()->create(['naziv' => 'Status 1']);
         $statusGodine2 = StatusGodine::factory()->create(['naziv' => 'Status 2']);
 
@@ -258,7 +258,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_edit_returns_404_for_nonexistent(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->get('/statusKandidata/99999/edit');
 
@@ -272,7 +272,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_update_modifies_existing_status_kandidata(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusGodine = StatusGodine::factory()->create(['naziv' => 'Old Name']);
 
         $response = $this->actingAs($user)->patch("/statusKandidata/{$statusGodine->id}", [
@@ -291,7 +291,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_update_checkbox_on_sets_indikator_aktivan_to_one(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusGodine = StatusGodine::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/statusKandidata/{$statusGodine->id}", [
@@ -308,7 +308,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_update_checkbox_value_one_keeps_aktivan(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusGodine = StatusGodine::factory()->create(['indikatorAktivan' => 0]);
 
         $this->actingAs($user)->patch("/statusKandidata/{$statusGodine->id}", [
@@ -325,7 +325,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_update_unchecked_checkbox_sets_indikator_aktivan_to_zero(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusGodine = StatusGodine::factory()->create(['indikatorAktivan' => 1]);
 
         $this->actingAs($user)->patch("/statusKandidata/{$statusGodine->id}", [
@@ -356,7 +356,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_update_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusGodine1 = StatusGodine::factory()->create(['naziv' => 'Status 1']);
         $statusGodine2 = StatusGodine::factory()->create(['naziv' => 'Status 2']);
 
@@ -373,7 +373,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_update_handles_missing_indikator_aktivan_field(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusGodine = StatusGodine::factory()->create(['indikatorAktivan' => 1]);
 
         $this->actingAs($user)->patch("/statusKandidata/{$statusGodine->id}", [
@@ -389,7 +389,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_update_data_isolation(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusGodine1 = StatusGodine::factory()->create(['naziv' => 'Original 1']);
         $statusGodine2 = StatusGodine::factory()->create(['naziv' => 'Original 2']);
 
@@ -408,10 +408,10 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_delete_removes_status_kandidata(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusGodine = StatusGodine::factory()->create();
 
-        $response = $this->actingAs($user)->get("/statusKandidata/{$statusGodine->id}/delete");
+        $response = $this->actingAs($user)->delete("/statusKandidata/{$statusGodine->id}/delete");
 
         $response->assertRedirect();
         $this->assertDatabaseMissing('status_godine', ['id' => $statusGodine->id]);
@@ -424,7 +424,7 @@ class StatusKandidataControllerTest extends TestCase
     {
         $statusGodine = StatusGodine::factory()->create();
 
-        $response = $this->get("/statusKandidata/{$statusGodine->id}/delete");
+        $response = $this->delete("/statusKandidata/{$statusGodine->id}/delete");
 
         $response->assertRedirect('/login');
     }
@@ -434,11 +434,11 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_delete_uses_route_model_binding(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusGodine1 = StatusGodine::factory()->create(['naziv' => 'To Delete']);
         $statusGodine2 = StatusGodine::factory()->create(['naziv' => 'To Keep']);
 
-        $this->actingAs($user)->get("/statusKandidata/{$statusGodine1->id}/delete");
+        $this->actingAs($user)->delete("/statusKandidata/{$statusGodine1->id}/delete");
 
         $this->assertDatabaseMissing('status_godine', ['id' => $statusGodine1->id]);
         $this->assertDatabaseHas('status_godine', ['id' => $statusGodine2->id]);
@@ -449,12 +449,12 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_delete_data_isolation(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusGodine1 = StatusGodine::factory()->create();
         $statusGodine2 = StatusGodine::factory()->create();
         $statusGodine3 = StatusGodine::factory()->create();
 
-        $this->actingAs($user)->get("/statusKandidata/{$statusGodine2->id}/delete");
+        $this->actingAs($user)->delete("/statusKandidata/{$statusGodine2->id}/delete");
 
         $this->assertDatabaseHas('status_godine', ['id' => $statusGodine1->id]);
         $this->assertDatabaseMissing('status_godine', ['id' => $statusGodine2->id]);
@@ -466,9 +466,9 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_delete_returns_404_for_nonexistent(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-        $response = $this->actingAs($user)->get('/statusKandidata/99999/delete');
+        $response = $this->actingAs($user)->delete('/statusKandidata/99999/delete');
 
         $response->assertNotFound();
     }
@@ -480,7 +480,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_index_handles_database_error(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         StatusGodine::factory()->create();
 
@@ -494,7 +494,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_unos_handles_database_error_gracefully(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $response = $this->actingAs($user)->post('/statusKandidata/unos', [
             'naziv' => 'Test',
@@ -508,7 +508,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_update_handles_database_error_gracefully(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusGodine = StatusGodine::factory()->create();
 
         $response = $this->actingAs($user)->patch("/statusKandidata/{$statusGodine->id}", [
@@ -523,10 +523,10 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_delete_handles_database_error_gracefully(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $statusGodine = StatusGodine::factory()->create();
 
-        $response = $this->actingAs($user)->get("/statusKandidata/{$statusGodine->id}/delete");
+        $response = $this->actingAs($user)->delete("/statusKandidata/{$statusGodine->id}/delete");
 
         $response->assertRedirect();
     }
@@ -538,7 +538,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_complete_crud_workflow(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/statusKandidata/unos', [
             'naziv' => 'New Status',
@@ -562,7 +562,7 @@ class StatusKandidataControllerTest extends TestCase
         $this->assertEquals('Updated Status', $created->naziv);
         $this->assertEquals(0, $created->indikatorAktivan);
 
-        $this->actingAs($user)->get("/statusKandidata/{$created->id}/delete");
+        $this->actingAs($user)->delete("/statusKandidata/{$created->id}/delete");
         $this->assertDatabaseMissing('status_godine', ['id' => $created->id]);
     }
 
@@ -571,7 +571,7 @@ class StatusKandidataControllerTest extends TestCase
      */
     public function test_crud_workflow_with_checkbox_toggling(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($user)->post('/statusKandidata/unos', [
             'naziv' => 'Toggled Status',
@@ -596,7 +596,7 @@ class StatusKandidataControllerTest extends TestCase
         $created->refresh();
         $this->assertEquals(1, $created->indikatorAktivan);
 
-        $this->actingAs($user)->get("/statusKandidata/{$created->id}/delete");
+        $this->actingAs($user)->delete("/statusKandidata/{$created->id}/delete");
         $this->assertDatabaseMissing('status_godine', ['id' => $created->id]);
     }
 }

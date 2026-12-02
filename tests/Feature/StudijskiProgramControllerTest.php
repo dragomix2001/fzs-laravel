@@ -29,6 +29,7 @@ class StudijskiProgramControllerTest extends TestCase
             'name' => 'Test User',
             'email' => 'user_'.uniqid().'@test.com',
             'password' => bcrypt('password'),
+            'role' => User::ROLE_ADMIN,
         ]);
     }
 
@@ -516,7 +517,7 @@ class StudijskiProgramControllerTest extends TestCase
 
         $programId = $program->id;
 
-        $this->get("/studijskiProgram/{$program->id}/delete");
+        $this->delete("/studijskiProgram/{$program->id}/delete");
 
         $this->assertDatabaseMissing('studijski_program', [
             'id' => $programId,
@@ -542,7 +543,7 @@ class StudijskiProgramControllerTest extends TestCase
             'indikatorAktivan' => 1,
         ]);
 
-        $response = $this->get("/studijskiProgram/{$program->id}/delete");
+        $response = $this->delete("/studijskiProgram/{$program->id}/delete");
 
         $response->assertStatus(302);
         $response->assertRedirect('/');
@@ -564,7 +565,7 @@ class StudijskiProgramControllerTest extends TestCase
             'indikatorAktivan' => 1,
         ]);
 
-        $response = $this->get("/studijskiProgram/{$program->id}/delete");
+        $response = $this->delete("/studijskiProgram/{$program->id}/delete");
 
         $response->assertStatus(302);
         $response->assertRedirect('/login');

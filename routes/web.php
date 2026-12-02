@@ -71,7 +71,7 @@ Route::group(['middleware' => ['web']], function () {
     Route::get('/kalendar/indexRok/', 'KalendarController@indexRok');
     Route::get('/kalendar/createRok/', 'KalendarController@createRok');
     Route::get('/kalendar/editRok/{id}', 'KalendarController@editRok');
-    Route::get('/kalendar/deleteRok/{id}', 'KalendarController@deleteRok');
+    Route::delete('/kalendar/deleteRok/{id}', 'KalendarController@deleteRok');
     Route::post('/kalendar/updateRok', 'KalendarController@updateRok');
     Route::post('/kalendar/storeRok/', 'KalendarController@storeRok');
     Route::get('/kalendar/eventSource/', 'KalendarController@eventSource');
@@ -209,154 +209,156 @@ Route::get('/statusProfesora', 'StatusProfesoraController@index');
 Route::get('/tipPrijave', 'TipPrijaveController@index');
 Route::get('/profesor', 'ProfesorController@index');
 
-Route::post('/tipStudija/unos', 'TipStudijaController@unos');
-Route::post('/studijskiProgram/unos', 'StudijskiProgramController@unos');
-Route::post('/godinaStudija/unos', 'GodinaStudijaController@unos');
-Route::post('/sport/unos', 'SportController@unos');
-Route::post('/srednjeSkoleFakulteti/unos', 'SrednjeSkoleFakultetiController@unos');
-Route::post('/krsnaSlava/unos', 'KrsnaSlavaController@unos');
-Route::post('/region/unos', 'RegionController@unos');
-Route::post('/opstina/unos', 'OpstinaController@unos');
-Route::post('/mesto/unos', 'MestoController@unos');
-Route::post('/statusStudiranja/unos', 'StatusStudiranjaController@unos');
-Route::post('/predmet/unos', 'PredmetController@unos');
-Route::post('/prilozenaDokumenta/unos', 'PrilozenaDokumentaController@unos');
-Route::post('/sportskoAngazovanje/unos', 'SportskoAngazovanjeController@unos');
-Route::post('/semestar/unos', 'SemestarController@unos');
-Route::post('/ispitniRok/unos', 'IspitniRokController@unos');
-Route::post('/oblikNastave/unos', 'OblikNastaveController@unos');
-Route::post('/tipPredmeta/unos', 'TipPredmetaController@unos');
-Route::post('/bodovanje/unos', 'BodovanjeController@unos');
-Route::post('/statusKandidata/unos', 'StatusKandidataController@unos');
-Route::post('/statusIspita/unos', 'StatusIspitaController@unos');
-Route::post('/statusProfesora/unos', 'StatusProfesoraController@unos');
-Route::post('/tipPrijave/unos', 'TipPrijaveController@unos');
-Route::post('/profesor/unos', 'ProfesorController@unos');
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::post('/tipStudija/unos', 'TipStudijaController@unos');
+    Route::post('/studijskiProgram/unos', 'StudijskiProgramController@unos');
+    Route::post('/godinaStudija/unos', 'GodinaStudijaController@unos');
+    Route::post('/sport/unos', 'SportController@unos');
+    Route::post('/srednjeSkoleFakulteti/unos', 'SrednjeSkoleFakultetiController@unos');
+    Route::post('/krsnaSlava/unos', 'KrsnaSlavaController@unos');
+    Route::post('/region/unos', 'RegionController@unos');
+    Route::post('/opstina/unos', 'OpstinaController@unos');
+    Route::post('/mesto/unos', 'MestoController@unos');
+    Route::post('/statusStudiranja/unos', 'StatusStudiranjaController@unos');
+    Route::post('/predmet/unos', 'PredmetController@unos');
+    Route::post('/prilozenaDokumenta/unos', 'PrilozenaDokumentaController@unos');
+    Route::post('/sportskoAngazovanje/unos', 'SportskoAngazovanjeController@unos');
+    Route::post('/semestar/unos', 'SemestarController@unos');
+    Route::post('/ispitniRok/unos', 'IspitniRokController@unos');
+    Route::post('/oblikNastave/unos', 'OblikNastaveController@unos');
+    Route::post('/tipPredmeta/unos', 'TipPredmetaController@unos');
+    Route::post('/bodovanje/unos', 'BodovanjeController@unos');
+    Route::post('/statusKandidata/unos', 'StatusKandidataController@unos');
+    Route::post('/statusIspita/unos', 'StatusIspitaController@unos');
+    Route::post('/statusProfesora/unos', 'StatusProfesoraController@unos');
+    Route::post('/tipPrijave/unos', 'TipPrijaveController@unos');
+    Route::post('/profesor/unos', 'ProfesorController@unos');
 
-Route::get('/tipStudija/add', 'TipStudijaController@add');
-Route::get('/studijskiProgram/add', 'StudijskiProgramController@add');
-Route::get('/godinaStudija/add', 'GodinaStudijaController@add');
-Route::get('/sport/add', 'SportController@add');
-Route::get('/srednjeSkoleFakulteti/add', 'SrednjeSkoleFakultetiController@add');
-Route::get('/krsnaSlava/add', 'KrsnaSlavaController@add');
-Route::get('/region/add', 'RegionController@add');
-Route::get('/opstina/add', 'OpstinaController@add');
-Route::get('/mesto/add', 'MestoController@add');
-Route::get('/statusStudiranja/add', 'StatusStudiranjaController@add');
-Route::get('/predmet/add', 'PredmetController@add');
-Route::get('/prilozenaDokumenta/add', 'PrilozenaDokumentaController@add');
-Route::get('/sportskoAngazovanje/add', 'SportskoAngazovanjeController@add');
-Route::get('/semestar/add', 'SemestarController@add');
-Route::get('/ispitniRok/add', 'IspitniRokController@add');
-Route::get('/oblikNastave/add', 'OblikNastaveController@add');
-Route::get('/tipPredmeta/add', 'TipPredmetaController@add');
-Route::get('/bodovanje/add', 'BodovanjeController@add');
-Route::get('/statusKandidata/add', 'StatusKandidataController@add');
-Route::get('/statusIspita/add', 'StatusIspitaController@add');
-Route::get('/statusProfesora/add', 'StatusProfesoraController@add');
-Route::get('/tipPrijave/add', 'TipPrijaveController@add');
-Route::get('/profesor/add', 'ProfesorController@add');
+    Route::get('/tipStudija/add', 'TipStudijaController@add');
+    Route::get('/studijskiProgram/add', 'StudijskiProgramController@add');
+    Route::get('/godinaStudija/add', 'GodinaStudijaController@add');
+    Route::get('/sport/add', 'SportController@add');
+    Route::get('/srednjeSkoleFakulteti/add', 'SrednjeSkoleFakultetiController@add');
+    Route::get('/krsnaSlava/add', 'KrsnaSlavaController@add');
+    Route::get('/region/add', 'RegionController@add');
+    Route::get('/opstina/add', 'OpstinaController@add');
+    Route::get('/mesto/add', 'MestoController@add');
+    Route::get('/statusStudiranja/add', 'StatusStudiranjaController@add');
+    Route::get('/predmet/add', 'PredmetController@add');
+    Route::get('/prilozenaDokumenta/add', 'PrilozenaDokumentaController@add');
+    Route::get('/sportskoAngazovanje/add', 'SportskoAngazovanjeController@add');
+    Route::get('/semestar/add', 'SemestarController@add');
+    Route::get('/ispitniRok/add', 'IspitniRokController@add');
+    Route::get('/oblikNastave/add', 'OblikNastaveController@add');
+    Route::get('/tipPredmeta/add', 'TipPredmetaController@add');
+    Route::get('/bodovanje/add', 'BodovanjeController@add');
+    Route::get('/statusKandidata/add', 'StatusKandidataController@add');
+    Route::get('/statusIspita/add', 'StatusIspitaController@add');
+    Route::get('/statusProfesora/add', 'StatusProfesoraController@add');
+    Route::get('/tipPrijave/add', 'TipPrijaveController@add');
+    Route::get('/profesor/add', 'ProfesorController@add');
 
-Route::get('/sport/{sport}/edit', 'SportController@edit');
-Route::patch('sport/{sport}', 'SportController@update');
-Route::get('sport/{sport}/delete', 'SportController@delete');
+    Route::get('/sport/{sport}/edit', 'SportController@edit');
+    Route::patch('sport/{sport}', 'SportController@update');
+    Route::delete('sport/{sport}/delete', 'SportController@delete');
 
-Route::get('/tipStudija/{tipStudija}/edit', 'TipStudijaController@edit');
-Route::patch('tipStudija/{tipStudija}', 'TipStudijaController@update');
-Route::get('tipStudija/{tipStudija}/delete', 'TipStudijaController@delete');
+    Route::get('/tipStudija/{tipStudija}/edit', 'TipStudijaController@edit');
+    Route::patch('tipStudija/{tipStudija}', 'TipStudijaController@update');
+    Route::delete('tipStudija/{tipStudija}/delete', 'TipStudijaController@delete');
 
-Route::get('/studijskiProgram/{studijskiProgram}/edit', 'StudijskiProgramController@edit');
-Route::patch('studijskiProgram/{studijskiProgram}', 'StudijskiProgramController@update');
-Route::get('studijskiProgram/{studijskiProgram}/delete', 'StudijskiProgramController@delete');
+    Route::get('/studijskiProgram/{studijskiProgram}/edit', 'StudijskiProgramController@edit');
+    Route::patch('studijskiProgram/{studijskiProgram}', 'StudijskiProgramController@update');
+    Route::delete('studijskiProgram/{studijskiProgram}/delete', 'StudijskiProgramController@delete');
 
-Route::get('/godinaStudija/{godinaStudija}/edit', 'GodinaStudijaController@edit');
-Route::patch('godinaStudija/{godinaStudija}', 'GodinaStudijaController@update');
-Route::get('godinaStudija/{godinaStudija}/delete', 'GodinaStudijaController@delete');
+    Route::get('/godinaStudija/{godinaStudija}/edit', 'GodinaStudijaController@edit');
+    Route::patch('godinaStudija/{godinaStudija}', 'GodinaStudijaController@update');
+    Route::delete('godinaStudija/{godinaStudija}/delete', 'GodinaStudijaController@delete');
 
-Route::get('/statusStudiranja/{statusStudiranja}/edit', 'StatusStudiranjaController@edit');
-Route::patch('statusStudiranja/{statusStudiranja}', 'StatusStudiranjaController@update');
-Route::get('statusStudiranja/{statusStudiranja}/delete', 'StatusStudiranjaController@delete');
+    Route::get('/statusStudiranja/{statusStudiranja}/edit', 'StatusStudiranjaController@edit');
+    Route::patch('statusStudiranja/{statusStudiranja}', 'StatusStudiranjaController@update');
+    Route::delete('statusStudiranja/{statusStudiranja}/delete', 'StatusStudiranjaController@delete');
 
-Route::get('/predmet/{predmet}/edit', 'PredmetController@edit');
-Route::patch('predmet/{predmet}', 'PredmetController@update');
-Route::get('predmet/{predmet}/delete', 'PredmetController@delete');
-Route::get('predmet/{program}/deleteProgram', 'PredmetController@deleteProgram');
-Route::get('/predmet/{predmet}/addProgram', 'PredmetController@addProgram');
-Route::post('predmet/addProgramUnos', 'PredmetController@addProgramUnos');
-Route::get('/predmet/{predmet}/editProgram', 'PredmetController@editProgram');
+    Route::get('/predmet/{predmet}/edit', 'PredmetController@edit');
+    Route::patch('predmet/{predmet}', 'PredmetController@update');
+    Route::delete('predmet/{predmet}/delete', 'PredmetController@delete');
+    Route::delete('predmet/{program}/deleteProgram', 'PredmetController@deleteProgram');
+    Route::get('/predmet/{predmet}/addProgram', 'PredmetController@addProgram');
+    Route::post('predmet/addProgramUnos', 'PredmetController@addProgramUnos');
+    Route::get('/predmet/{predmet}/editProgram', 'PredmetController@editProgram');
 
-Route::get('/krsnaSlava/{krsnaSlava}/edit', 'KrsnaSlavaController@edit');
-Route::patch('krsnaSlava/{krsnaSlava}', 'KrsnaSlavaController@update');
-Route::get('krsnaSlava/{krsnaSlava}/delete', 'KrsnaSlavaController@delete');
+    Route::get('/krsnaSlava/{krsnaSlava}/edit', 'KrsnaSlavaController@edit');
+    Route::patch('krsnaSlava/{krsnaSlava}', 'KrsnaSlavaController@update');
+    Route::delete('krsnaSlava/{krsnaSlava}/delete', 'KrsnaSlavaController@delete');
 
-Route::get('/region/{region}/edit', 'RegionController@edit');
-Route::patch('region/{region}', 'RegionController@update');
-Route::get('region/{region}/delete', 'RegionController@delete');
+    Route::get('/region/{region}/edit', 'RegionController@edit');
+    Route::patch('region/{region}', 'RegionController@update');
+    Route::delete('region/{region}/delete', 'RegionController@delete');
 
-Route::get('/opstina/{opstina}/edit', 'OpstinaController@edit');
-Route::patch('opstina/{opstina}', 'OpstinaController@update');
-Route::get('opstina/{opstina}/delete', 'OpstinaController@delete');
+    Route::get('/opstina/{opstina}/edit', 'OpstinaController@edit');
+    Route::patch('opstina/{opstina}', 'OpstinaController@update');
+    Route::delete('opstina/{opstina}/delete', 'OpstinaController@delete');
 
-Route::get('/mesto/{mesto}/edit', 'MestoController@edit');
-Route::patch('mesto/{mesto}', 'MestoController@update');
-Route::get('mesto/{mesto}/delete', 'MestoController@delete');
+    Route::get('/mesto/{mesto}/edit', 'MestoController@edit');
+    Route::patch('mesto/{mesto}', 'MestoController@update');
+    Route::delete('mesto/{mesto}/delete', 'MestoController@delete');
 
-Route::get('/srednjeSkoleFakulteti/{srednjeSkoleFakulteti}/edit', 'SrednjeSkoleFakultetiController@edit');
-Route::patch('srednjeSkoleFakulteti/{srednjeSkoleFakulteti}', 'SrednjeSkoleFakultetiController@update');
-Route::get('srednjeSkoleFakulteti/{srednjeSkoleFakulteti}/delete', 'SrednjeSkoleFakultetiController@delete');
+    Route::get('/srednjeSkoleFakulteti/{srednjeSkoleFakulteti}/edit', 'SrednjeSkoleFakultetiController@edit');
+    Route::patch('srednjeSkoleFakulteti/{srednjeSkoleFakulteti}', 'SrednjeSkoleFakultetiController@update');
+    Route::delete('srednjeSkoleFakulteti/{srednjeSkoleFakulteti}/delete', 'SrednjeSkoleFakultetiController@delete');
 
-Route::get('/prilozenaDokumenta/{dokument}/edit', 'PrilozenaDokumentaController@edit');
-Route::patch('prilozenaDokumenta/{dokument}', 'PrilozenaDokumentaController@update');
-Route::get('prilozenaDokumenta/{dokument}/delete', 'PrilozenaDokumentaController@delete');
+    Route::get('/prilozenaDokumenta/{dokument}/edit', 'PrilozenaDokumentaController@edit');
+    Route::patch('prilozenaDokumenta/{dokument}', 'PrilozenaDokumentaController@update');
+    Route::delete('prilozenaDokumenta/{dokument}/delete', 'PrilozenaDokumentaController@delete');
 
-Route::get('/sportskoAngazovanje/vrati', 'SportskoAngazovanjeController@vrati');
-Route::get('/sportskoAngazovanje/{angazovanje}/edit', 'SportskoAngazovanjeController@edit');
-Route::patch('sportskoAngazovanje/{angazovanje}', 'SportskoAngazovanjeController@update');
-Route::get('sportskoAngazovanje/{angazovanje}/delete', 'SportskoAngazovanjeController@delete');
+    Route::get('/sportskoAngazovanje/vrati', 'SportskoAngazovanjeController@vrati');
+    Route::get('/sportskoAngazovanje/{angazovanje}/edit', 'SportskoAngazovanjeController@edit');
+    Route::patch('sportskoAngazovanje/{angazovanje}', 'SportskoAngazovanjeController@update');
+    Route::delete('sportskoAngazovanje/{angazovanje}/delete', 'SportskoAngazovanjeController@delete');
 
-Route::get('/semestar/{semestar}/edit', 'SemestarController@edit');
-Route::patch('semestar/{semestar}', 'SemestarController@update');
-Route::get('semestar/{semestar}/delete', 'SemestarController@delete');
+    Route::get('/semestar/{semestar}/edit', 'SemestarController@edit');
+    Route::patch('semestar/{semestar}', 'SemestarController@update');
+    Route::delete('semestar/{semestar}/delete', 'SemestarController@delete');
 
-Route::get('/ispitniRok/{ispitniRok}/edit', 'IspitniRokController@edit');
-Route::patch('ispitniRok/{ispitniRok}', 'IspitniRokController@update');
-Route::get('ispitniRok/{ispitniRok}/delete', 'IspitniRokController@delete');
+    Route::get('/ispitniRok/{ispitniRok}/edit', 'IspitniRokController@edit');
+    Route::patch('ispitniRok/{ispitniRok}', 'IspitniRokController@update');
+    Route::delete('ispitniRok/{ispitniRok}/delete', 'IspitniRokController@delete');
 
-Route::get('/oblikNastave/{oblikNastave}/edit', 'OblikNastaveController@edit');
-Route::patch('oblikNastave/{oblikNastave}', 'OblikNastaveController@update');
-Route::get('oblikNastave/{oblikNastave}/delete', 'OblikNastaveController@delete');
+    Route::get('/oblikNastave/{oblikNastave}/edit', 'OblikNastaveController@edit');
+    Route::patch('oblikNastave/{oblikNastave}', 'OblikNastaveController@update');
+    Route::delete('oblikNastave/{oblikNastave}/delete', 'OblikNastaveController@delete');
 
-Route::get('/tipPredmeta/{tipPredmeta}/edit', 'TipPredmetaController@edit');
-Route::patch('tipPredmeta/{tipPredmeta}', 'TipPredmetaController@update');
-Route::get('tipPredmeta/{tipPredmeta}/delete', 'TipPredmetaController@delete');
+    Route::get('/tipPredmeta/{tipPredmeta}/edit', 'TipPredmetaController@edit');
+    Route::patch('tipPredmeta/{tipPredmeta}', 'TipPredmetaController@update');
+    Route::delete('tipPredmeta/{tipPredmeta}/delete', 'TipPredmetaController@delete');
 
-Route::get('/bodovanje/{bodovanje}/edit', 'BodovanjeController@edit');
-Route::patch('bodovanje/{bodovanje}', 'BodovanjeController@update');
-Route::get('bodovanje/{bodovanje}/delete', 'BodovanjeController@delete');
+    Route::get('/bodovanje/{bodovanje}/edit', 'BodovanjeController@edit');
+    Route::patch('bodovanje/{bodovanje}', 'BodovanjeController@update');
+    Route::delete('bodovanje/{bodovanje}/delete', 'BodovanjeController@delete');
 
-Route::get('/statusKandidata/{status}/edit', 'StatusKandidataController@edit');
-Route::patch('statusKandidata/{status}', 'StatusKandidataController@update');
-Route::get('statusKandidata/{status}/delete', 'StatusKandidataController@delete');
+    Route::get('/statusKandidata/{status}/edit', 'StatusKandidataController@edit');
+    Route::patch('statusKandidata/{status}', 'StatusKandidataController@update');
+    Route::delete('statusKandidata/{status}/delete', 'StatusKandidataController@delete');
 
-Route::get('/statusIspita/{status}/edit', 'StatusIspitaController@edit');
-Route::patch('statusIspita/{status}', 'StatusIspitaController@update');
-Route::get('statusIspita/{status}/delete', 'StatusIspitaController@delete');
+    Route::get('/statusIspita/{status}/edit', 'StatusIspitaController@edit');
+    Route::patch('statusIspita/{status}', 'StatusIspitaController@update');
+    Route::delete('statusIspita/{status}/delete', 'StatusIspitaController@delete');
 
-Route::get('/statusProfesora/{status}/edit', 'StatusProfesoraController@edit');
-Route::patch('statusProfesora/{status}', 'StatusProfesoraController@update');
-Route::get('statusProfesora/{status}/delete', 'StatusProfesoraController@delete');
+    Route::get('/statusProfesora/{status}/edit', 'StatusProfesoraController@edit');
+    Route::patch('statusProfesora/{status}', 'StatusProfesoraController@update');
+    Route::delete('statusProfesora/{status}/delete', 'StatusProfesoraController@delete');
 
-Route::get('/tipPrijave/{tip}/edit', 'TipPrijaveController@edit');
-Route::patch('tipPrijave/{tip}', 'TipPrijaveController@update');
-Route::get('tipPrijave/{tip}/delete', 'TipPrijaveController@delete');
+    Route::get('/tipPrijave/{tip}/edit', 'TipPrijaveController@edit');
+    Route::patch('tipPrijave/{tip}', 'TipPrijaveController@update');
+    Route::delete('tipPrijave/{tip}/delete', 'TipPrijaveController@delete');
 
-Route::get('/profesor/{profesor}/edit', 'ProfesorController@edit');
-Route::patch('profesor/{profesor}', 'ProfesorController@update');
-Route::get('profesor/{profesor}/delete', 'ProfesorController@delete');
-Route::get('profesor/{predmet}/deletePredmet', 'ProfesorController@deletePredmet');
-Route::get('/profesor/{profesor}/addPredmet', 'ProfesorController@addPredmet');
-Route::post('profesor/addPredmetUnos', 'ProfesorController@addPredmetUnos');
-Route::get('/profesor/{profesor}/editPredmet', 'ProfesorController@editPredmet');
+    Route::get('/profesor/{profesor}/edit', 'ProfesorController@edit');
+    Route::patch('profesor/{profesor}', 'ProfesorController@update');
+    Route::delete('profesor/{profesor}/delete', 'ProfesorController@delete');
+    Route::delete('profesor/{predmet}/deletePredmet', 'ProfesorController@deletePredmet');
+    Route::get('/profesor/{profesor}/addPredmet', 'ProfesorController@addPredmet');
+    Route::post('profesor/addPredmetUnos', 'ProfesorController@addPredmetUnos');
+    Route::get('/profesor/{profesor}/editPredmet', 'ProfesorController@editPredmet');
+});
 
 // /izvestaji
 
@@ -433,10 +435,10 @@ Route::get('/obavestenja/{obavestenje}', 'ObavestenjeController@show')->name('ob
 Route::get('/obavestenja/{obavestenje}/edit', 'ObavestenjeController@edit')->name('obavestenja.edit');
 Route::put('/obavestenja/{obavestenje}', 'ObavestenjeController@update')->name('obavestenja.update');
 Route::delete('/obavestenja/{obavestenje}', 'ObavestenjeController@destroy')->name('obavestenja.destroy');
-Route::get('/obavestenja/{obavestenje}/toggle', 'ObavestenjeController@toggleStatus')->name('obavestenja.toggle');
+Route::patch('/obavestenja/{obavestenje}/toggle', 'ObavestenjeController@toggleStatus')->name('obavestenja.toggle');
 
 Route::get('/dashboard', 'DashboardController@index')->name('dashboard.index');
-Route::post('/dashboard/widgets', 'DashboardController@saveWidgets')->name('dashboard.widgets');
+Route::post('/dashboard/widgets', 'DashboardController@saveWidgets')->middleware('auth')->name('dashboard.widgets');
 Route::get('/dashboard/studenti', 'DashboardController@studenti')->name('dashboard.studenti');
 Route::get('/dashboard/ispiti', 'DashboardController@ispiti')->name('dashboard.ispiti');
 
