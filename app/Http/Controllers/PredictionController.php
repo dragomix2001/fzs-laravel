@@ -12,6 +12,7 @@ class PredictionController extends Controller
     public function __construct(PredictionService $predictionService)
     {
         $this->middleware('auth');
+        $this->middleware('role:admin,secretary,professor');
         $this->predictionService = $predictionService;
     }
 

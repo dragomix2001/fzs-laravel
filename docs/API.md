@@ -110,7 +110,7 @@ Change user password. Requires authentication.
 ### Kandidati (Candidates)
 
 #### GET /api/v1/kandidati
-List all candidates. This is a public read-only endpoint protected by rate limiting.
+List candidates. Requires an authenticated admin, secretary, or professor.
 
 **Response:**
 ```json
@@ -125,8 +125,10 @@ List all candidates. This is a public read-only endpoint protected by rate limit
 ]
 ```
 
+Candidate records contain personal information and are not publicly accessible.
+
 #### POST /api/v1/kandidati
-Create a new candidate. Requires authentication.
+Create a new candidate. Requires an authenticated admin or secretary.
 
 **Request:**
 ```json
@@ -150,13 +152,13 @@ Create a new candidate. Requires authentication.
 ```
 
 #### GET /api/v1/kandidati/{id}
-Get a specific candidate. Public read-only endpoint with rate limiting.
+Get a specific candidate. Requires an authenticated admin, secretary, or professor.
 
 #### PUT /api/v1/kandidati/{id}
-Update a candidate. Requires authentication.
+Update a candidate. Requires an authenticated admin or secretary.
 
 #### DELETE /api/v1/kandidati/{id}
-Delete a candidate. Requires authentication.
+Delete a candidate. Requires an authenticated admin.
 
 ---
 
@@ -177,16 +179,26 @@ List all exams. Public read-only endpoint with rate limiting.
 ```
 
 #### POST /api/v1/ispiti
-Create a new exam. Requires authentication.
+Create a new subject. Requires an authenticated admin.
 
 #### GET /api/v1/ispiti/{id}
 Get a specific exam. Public read-only endpoint with rate limiting.
 
 #### PUT /api/v1/ispiti/{id}
-Update an exam. Requires authentication.
+Update a subject. Requires an authenticated admin.
 
 #### DELETE /api/v1/ispiti/{id}
-Delete an exam. Requires authentication.
+Delete a subject. Requires an authenticated admin.
+
+### Prediction
+
+#### GET /api/v1/prediction/student/{id}
+Get a student's prediction. Admins, secretaries, and professors may request any
+student. A student may request only their own record.
+
+#### GET /api/v1/prediction/statistics
+Get class-wide statistics. Requires an authenticated admin, secretary, or
+professor.
 
 ---
 

@@ -28,9 +28,7 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::prefix('v1')->group(function () {
     // Public read-only endpoints with rate limiting
     Route::middleware('throttle:60,1')->group(function () {
-        // Read-only endpoints for kandidati and ispiti
-        Route::get('/kandidati', [ApiKandidatController::class, 'index']);
-        Route::get('/kandidati/{kandidat}', [ApiKandidatController::class, 'show']);
+        // Public read-only endpoints for subjects
         Route::get('/ispiti', [ApiIspitController::class, 'index']);
         Route::get('/ispiti/{predmet}', [ApiIspitController::class, 'show']);
 
@@ -53,13 +51,25 @@ Route::prefix('v1')->group(function () {
         });
     });
 
-    // Protected write operations for kandidati and ispiti
-    Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
+    // Candidate data contains personal information and is limited to staff.
+    Route::middleware(['auth:sanctum', 'role:admin,secretary,professor', 'throttle:60,1'])->group(function () {
+        Route::get('/kandidati', [ApiKandidatController::class, 'index']);
+        Route::get('/kandidati/{kandidat}', [ApiKandidatController::class, 'show']);
+    });
+
+    // Candidate records can be managed by administrative staff.
+    Route::middleware(['auth:sanctum', 'role:admin,secretary', 'throttle:60,1'])->group(function () {
         Route::post('/kandidati', [ApiKandidatController::class, 'store']);
         Route::put('/kandidati/{kandidat}', [ApiKandidatController::class, 'update']);
         Route::patch('/kandidati/{kandidat}', [ApiKandidatController::class, 'update']);
-        Route::delete('/kandidati/{kandidat}', [ApiKandidatController::class, 'destroy']);
+    });
 
+    Route::middleware(['auth:sanctum', 'role:admin', 'throttle:60,1'])->group(function () {
+        Route::delete('/kandidati/{kandidat}', [ApiKandidatController::class, 'destroy']);
+    });
+
+    // Subject catalog changes are admin-only, matching the web routes.
+    Route::middleware(['auth:sanctum', 'role:admin', 'throttle:60,1'])->group(function () {
         Route::post('/ispiti', [ApiIspitController::class, 'store']);
         Route::put('/ispiti/{predmet}', [ApiIspitController::class, 'update']);
         Route::patch('/ispiti/{predmet}', [ApiIspitController::class, 'update']);
@@ -92,7 +102,7 @@ Route::prefix('v1')->group(function () {
 
         Route::prefix('prediction')->group(function () {
             Route::get('/student/{id}', [PredictionController::class, 'studentPrediction']);
-            Route::get('/statistics', [PredictionController::class, 'statistics']);
+            Route::middleware('role:admin,secretary,professor')->get('/statistics', [PredictionController::class, 'statistics']);
         });
     });
 });

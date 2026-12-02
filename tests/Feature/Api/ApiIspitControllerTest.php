@@ -128,6 +128,23 @@ class ApiIspitControllerTest extends TestCase
         $response->assertStatus(401);
     }
 
+    public function test_student_cannot_create_subject(): void
+    {
+        $student = User::factory()->create(['role' => User::ROLE_STUDENT]);
+        Sanctum::actingAs($student);
+
+        $this->postJson('/api/v1/ispiti', ['naziv' => 'Biohemija'])
+            ->assertForbidden();
+    }
+
+    public function test_secretary_cannot_create_subject(): void
+    {
+        Sanctum::actingAs(User::factory()->create(['role' => 'secretary']));
+
+        $this->postJson('/api/v1/ispiti', ['naziv' => 'Biohemija'])
+            ->assertForbidden();
+    }
+
     /**
      * Test store validates required naziv with auth
      */

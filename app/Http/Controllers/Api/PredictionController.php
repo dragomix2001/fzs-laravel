@@ -26,6 +26,21 @@ class PredictionController extends Controller
      */
     public function studentPrediction(Request $request, int $id): JsonResponse
     {
+        $user = $request->user();
+        if ($user === null) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
+        }
+
+        $staffRoles = ['admin', 'secretary', 'professor'];
+
+        if (! $user->hasAnyRole($staffRoles)) {
+            $candidate = $user->isStudent() ? $user->kandidat : null;
+
+            if ($candidate === null || (int) $candidate->getKey() !== $id) {
+                return response()->json(['message' => 'This action is unauthorized.'], 403);
+            }
+        }
+
         $prediction = $this->predictionService->predictStudentSuccess($id);
 
         if (isset($prediction['error'])) {

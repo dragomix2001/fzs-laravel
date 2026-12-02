@@ -257,6 +257,44 @@ class PredictionControllerTest extends TestCase
         $response->assertExactJson($payload);
     }
 
+    public function test_student_can_request_only_their_own_prediction(): void
+    {
+        $studentUser = User::factory()->create([
+            'email' => $this->student->email,
+            'role' => User::ROLE_STUDENT,
+        ]);
+        Sanctum::actingAs($studentUser);
+
+        $this->mockPredictionService()
+            ->shouldReceive('predictStudentSuccess')
+            ->once()
+            ->with($this->student->id)
+            ->andReturn(['student' => ['id' => $this->student->id]]);
+
+        $this->getJson('/api/v1/prediction/student/'.$this->student->id)
+            ->assertOk()
+            ->assertJsonPath('student.id', $this->student->id);
+    }
+
+    public function test_student_cannot_request_another_students_prediction(): void
+    {
+        $studentUser = User::factory()->create([
+            'email' => $this->student->email,
+            'role' => User::ROLE_STUDENT,
+        ]);
+        Sanctum::actingAs($studentUser);
+
+        $this->getJson('/api/v1/prediction/student/'.($this->student->id + 1))
+            ->assertForbidden();
+    }
+
+    public function test_student_cannot_access_class_prediction_statistics(): void
+    {
+        Sanctum::actingAs(User::factory()->create(['role' => User::ROLE_STUDENT]));
+
+        $this->getJson('/api/v1/prediction/statistics')->assertForbidden();
+    }
+
     public function test_web_api_student_prediction_endpoint_returns_payload(): void
     {
         $payload = [
@@ -277,6 +315,17 @@ class PredictionControllerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertExactJson($payload);
+    }
+
+    public function test_student_cannot_access_legacy_prediction_api_for_other_students(): void
+    {
+        Sanctum::actingAs(User::factory()->create([
+            'email' => $this->student->email,
+            'role' => User::ROLE_STUDENT,
+        ]));
+
+        $this->getJson('/api/prediction/student/'.$this->student->id)
+            ->assertForbidden();
     }
 
     private function mockPredictionService(): MockInterface

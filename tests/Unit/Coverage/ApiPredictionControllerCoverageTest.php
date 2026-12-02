@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Coverage;
 
 use App\Http\Controllers\Api\PredictionController;
+use App\Models\User;
 use App\Services\PredictionService;
 use Illuminate\Http\Request;
 use Mockery;
@@ -24,7 +25,10 @@ class ApiPredictionControllerCoverageTest extends TestCase
 
         $controller = new PredictionController($service);
 
-        $response = $controller->studentPrediction(Request::create('/'), 7);
+        $request = Request::create('/');
+        $request->setUserResolver(static fn () => new User(['role' => User::ROLE_ADMIN]));
+
+        $response = $controller->studentPrediction($request, 7);
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame('{"predicted_pass_rate":88.2}', $response->getContent());
@@ -44,7 +48,10 @@ class ApiPredictionControllerCoverageTest extends TestCase
 
         $controller = new PredictionController($service);
 
-        $errorResponse = $controller->studentPrediction(Request::create('/'), 9);
+        $request = Request::create('/');
+        $request->setUserResolver(static fn () => new User(['role' => User::ROLE_ADMIN]));
+
+        $errorResponse = $controller->studentPrediction($request, 9);
         $this->assertSame(404, $errorResponse->getStatusCode());
         $this->assertSame('{"error":"not found"}', $errorResponse->getContent());
 
