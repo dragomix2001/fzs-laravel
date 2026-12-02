@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Models\GodinaStudija;
 use App\Models\Kandidat;
 use App\Models\NastavnaNedelja;
 use App\Models\Predmet;
+use App\Models\PredmetProgram;
 use App\Models\Prisanstvo;
 use App\Models\Profesor;
+use App\Models\ProfesorPredmet;
 use App\Models\SkolskaGodUpisa;
 use App\Models\StatusStudiranja;
 use App\Models\StudijskiProgram;
@@ -28,6 +31,8 @@ class PrisustvoControllerTest extends TestCase
     protected Profesor $profesor;
 
     protected Predmet $predmet;
+
+    protected PredmetProgram $predmetProgram;
 
     protected Kandidat $student1;
 
@@ -73,6 +78,7 @@ class PrisustvoControllerTest extends TestCase
         $studijskiProgram = StudijskiProgram::factory()->create([
             'tipStudija_id' => $tipStudija->id,
         ]);
+        $godinaStudija = GodinaStudija::factory()->create();
         $this->skolskaGodina = SkolskaGodUpisa::factory()->create();
         $enrolledStatus = StatusStudiranja::factory()->create([
             'id' => 3,
@@ -82,11 +88,19 @@ class PrisustvoControllerTest extends TestCase
 
         // Create predmet
         $this->predmet = Predmet::factory()->create();
+        $this->predmetProgram = PredmetProgram::factory()->create([
+            'studijskiProgram_id' => $studijskiProgram->id,
+            'godinaStudija_id' => $godinaStudija->id,
+            'tipStudija_id' => $tipStudija->id,
+            'predmet_id' => $this->predmet->id,
+            'skolskaGodina_id' => $this->skolskaGodina->id,
+        ]);
 
         // Create students with statusUpisa_id = 3 for enrollment
         $this->student1 = Kandidat::factory()->create([
             'tipStudija_id' => $tipStudija->id,
             'studijskiProgram_id' => $studijskiProgram->id,
+            'godinaStudija_id' => $godinaStudija->id,
             'skolskaGodinaUpisa_id' => $this->skolskaGodina->id,
             'statusUpisa_id' => $enrolledStatus->id,
             'imeKandidata' => 'John',
@@ -96,6 +110,7 @@ class PrisustvoControllerTest extends TestCase
         $this->student2 = Kandidat::factory()->create([
             'tipStudija_id' => $tipStudija->id,
             'studijskiProgram_id' => $studijskiProgram->id,
+            'godinaStudija_id' => $godinaStudija->id,
             'skolskaGodinaUpisa_id' => $this->skolskaGodina->id,
             'statusUpisa_id' => $enrolledStatus->id,
             'imeKandidata' => 'Jane',
@@ -105,6 +120,7 @@ class PrisustvoControllerTest extends TestCase
         $this->student3 = Kandidat::factory()->create([
             'tipStudija_id' => $tipStudija->id,
             'studijskiProgram_id' => $studijskiProgram->id,
+            'godinaStudija_id' => $godinaStudija->id,
             'skolskaGodinaUpisa_id' => $this->skolskaGodina->id,
             'statusUpisa_id' => $enrolledStatus->id,
             'imeKandidata' => 'Bob',
@@ -460,6 +476,109 @@ class PrisustvoControllerTest extends TestCase
 
         // No attendance records should be created
         $this->assertDatabaseCount('prisanstva', 0);
+    }
+
+    public function test_store_rejects_student_not_enrolled_in_subject(): void
+    {
+        $otherProgram = StudijskiProgram::factory()->create([
+            'tipStudija_id' => $this->student1->tipStudija_id,
+        ]);
+        $otherStudent = Kandidat::factory()->create([
+            'tipStudija_id' => $this->student1->tipStudija_id,
+            'studijskiProgram_id' => $otherProgram->id,
+            'godinaStudija_id' => $this->student1->godinaStudija_id,
+            'statusUpisa_id' => $this->student1->statusUpisa_id,
+        ]);
+
+        $response = $this->post(route('prisustvo.store'), [
+            'student_ids' => [$otherStudent->id],
+            'predmet_id' => $this->predmet->id,
+            'nastavna_nedelja_id' => $this->nedelja->id,
+            'status' => [$otherStudent->id => 'prisutan'],
+        ]);
+
+        $response->assertSessionHasErrors('student_ids');
+        $this->assertDatabaseMissing('prisanstva', [
+            'student_id' => $otherStudent->id,
+            'predmet_id' => $this->predmet->id,
+        ]);
+    }
+
+    public function test_store_rejects_status_outside_the_database_enum(): void
+    {
+        $response = $this->post(route('prisustvo.store'), [
+            'student_ids' => [$this->student1->id],
+            'predmet_id' => $this->predmet->id,
+            'nastavna_nedelja_id' => $this->nedelja->id,
+            'status' => [$this->student1->id => 'unknown'],
+        ]);
+
+        $response->assertSessionHasErrors('status.'.$this->student1->id);
+        $this->assertDatabaseMissing('prisanstva', [
+            'student_id' => $this->student1->id,
+            'predmet_id' => $this->predmet->id,
+        ]);
+    }
+
+    public function test_store_accepts_late_status_from_the_database_enum(): void
+    {
+        $response = $this->post(route('prisustvo.store'), [
+            'student_ids' => [$this->student1->id],
+            'predmet_id' => $this->predmet->id,
+            'nastavna_nedelja_id' => $this->nedelja->id,
+            'status' => [$this->student1->id => 'kasnio'],
+        ]);
+
+        $response->assertRedirect(route('prisustvo.index'));
+        $this->assertDatabaseHas('prisanstva', [
+            'student_id' => $this->student1->id,
+            'status' => 'kasnio',
+        ]);
+    }
+
+    public function test_professor_cannot_mark_attendance_for_an_unassigned_subject(): void
+    {
+        $this->user->update([
+            'email' => $this->profesor->mail,
+            'role' => 'professor',
+        ]);
+        $this->actingAs($this->user);
+
+        $response = $this->post(route('prisustvo.store'), [
+            'student_ids' => [$this->student1->id],
+            'predmet_id' => $this->predmet->id,
+            'nastavna_nedelja_id' => $this->nedelja->id,
+            'status' => [$this->student1->id => 'prisutan'],
+        ]);
+
+        $response->assertForbidden();
+        $this->assertDatabaseCount('prisanstva', 0);
+    }
+
+    public function test_professor_id_is_recorded_from_the_authenticated_professor_relation(): void
+    {
+        $this->user->update([
+            'email' => $this->profesor->mail,
+            'role' => 'professor',
+        ]);
+        $this->actingAs($this->user);
+        ProfesorPredmet::create([
+            'profesor_id' => $this->profesor->id,
+            'predmet_id' => $this->predmetProgram->id,
+            'indikatorAktivan' => 1,
+        ]);
+
+        $this->post(route('prisustvo.store'), [
+            'student_ids' => [$this->student1->id],
+            'predmet_id' => $this->predmet->id,
+            'nastavna_nedelja_id' => $this->nedelja->id,
+            'status' => [$this->student1->id => 'prisutan'],
+        ])->assertRedirect(route('prisustvo.index'));
+
+        $this->assertDatabaseHas('prisanstva', [
+            'student_id' => $this->student1->id,
+            'profesor_id' => $this->profesor->id,
+        ]);
     }
 
     /**

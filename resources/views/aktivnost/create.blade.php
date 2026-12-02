@@ -15,7 +15,7 @@
             <x-form-input label="Назив активности" name="naziv" type="text" required />
 
             <x-form-select label="Тип активности" name="tip" required
-                           :options="['' => '-- Изаберите тип --', 'kolokvijum' => 'Колоквијум', 'seminarski' => 'Семинарски рад', 'prisustvo' => 'Присуство', 'aktivnost' => 'Активност на часу', 'ostalo' => 'Остало']" />
+                           :options="['' => '-- Изаберите тип --', 'kolokvijum' => 'Колоквијум', 'seminarski' => 'Семинарски рад', 'projekat' => 'Пројекат', 'prakticni' => 'Практични испит', 'usmeni' => 'Усмени испит']" />
 
             <div>
                 <label for="max_bodova" class="block text-sm font-medium text-secondary-700 mb-1">Максимално бодова <span class="text-danger-600">*</span></label>

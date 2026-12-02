@@ -34,7 +34,7 @@
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-success-100 text-success-700 ring-1 ring-inset ring-success-600/20">Присутан</span>
                                             @elseif($prisanstvo->status == 'odsutan')
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-danger-100 text-danger-700 ring-1 ring-inset ring-danger-600/20">Одсутан</span>
-                                            @elseif($prisanstvo->status == 'opravdano')
+                                            @elseif($prisanstvo->status == 'opravdan')
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-warning-100 text-warning-700 ring-1 ring-inset ring-warning-600/20">Оправдано</span>
                                             @else
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-700 ring-1 ring-inset ring-primary-600/20">{{ ucfirst($prisanstvo->status) }}</span>

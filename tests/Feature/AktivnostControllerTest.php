@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\Aktivnost;
+use App\Models\GodinaStudija;
 use App\Models\Kandidat;
 use App\Models\Ocenjivanje;
 use App\Models\Predmet;
+use App\Models\PredmetProgram;
+use App\Models\Profesor;
+use App\Models\ProfesorPredmet;
 use App\Models\SkolskaGodUpisa;
 use App\Models\StatusStudiranja;
 use App\Models\StudijskiProgram;
@@ -25,6 +29,8 @@ class AktivnostControllerTest extends TestCase
     protected User $user;
 
     protected Predmet $predmet;
+
+    protected PredmetProgram $predmetProgram;
 
     protected Kandidat $student1;
 
@@ -62,7 +68,15 @@ class AktivnostControllerTest extends TestCase
         $studijskiProgram = StudijskiProgram::factory()->create([
             'tipStudija_id' => $tipStudija->id,
         ]);
+        $godinaStudija = GodinaStudija::factory()->create();
         $skolskaGodina = SkolskaGodUpisa::factory()->create();
+        $this->predmetProgram = PredmetProgram::factory()->create([
+            'studijskiProgram_id' => $studijskiProgram->id,
+            'godinaStudija_id' => $godinaStudija->id,
+            'tipStudija_id' => $tipStudija->id,
+            'predmet_id' => $this->predmet->id,
+            'skolskaGodina_id' => $skolskaGodina->id,
+        ]);
         $enrolledStatus = StatusStudiranja::factory()->create([
             'id' => 3,
             'naziv' => 'upisan',
@@ -73,6 +87,7 @@ class AktivnostControllerTest extends TestCase
         $this->student1 = /** @var Kandidat */ Kandidat::factory()->create([
             'tipStudija_id' => $tipStudija->id,
             'studijskiProgram_id' => $studijskiProgram->id,
+            'godinaStudija_id' => $godinaStudija->id,
             'skolskaGodinaUpisa_id' => $skolskaGodina->id,
             'statusUpisa_id' => $enrolledStatus->id,
             'imeKandidata' => 'John',
@@ -82,6 +97,7 @@ class AktivnostControllerTest extends TestCase
         $this->student2 = /** @var Kandidat */ Kandidat::factory()->create([
             'tipStudija_id' => $tipStudija->id,
             'studijskiProgram_id' => $studijskiProgram->id,
+            'godinaStudija_id' => $godinaStudija->id,
             'skolskaGodinaUpisa_id' => $skolskaGodina->id,
             'statusUpisa_id' => $enrolledStatus->id,
             'imeKandidata' => 'Jane',
@@ -197,6 +213,38 @@ class AktivnostControllerTest extends TestCase
             'naziv' => 'New Kolokvijum',
             'max_bodova' => 150,
         ]);
+    }
+
+    public function test_professor_cannot_create_activity_for_unassigned_subject(): void
+    {
+        $this->actAsProfessorWithoutAssignment();
+
+        $response = $this->post('/aktivnost', [
+            'predmet_id' => $this->predmet->id,
+            'naziv' => 'Unauthorized activity',
+            'tip' => 'kolokvijum',
+            'max_bodova' => 100,
+            'datum' => now()->toDateString(),
+        ]);
+
+        $response->assertForbidden();
+        $this->assertDatabaseMissing('aktivnosti', ['naziv' => 'Unauthorized activity']);
+    }
+
+    public function test_secretary_can_create_activity_without_a_professor_assignment(): void
+    {
+        $this->user->update(['role' => 'secretary']);
+
+        $response = $this->post('/aktivnost', [
+            'predmet_id' => $this->predmet->id,
+            'naziv' => 'Secretary activity',
+            'tip' => 'kolokvijum',
+            'max_bodova' => 100,
+            'datum' => now()->toDateString(),
+        ]);
+
+        $response->assertRedirect('/aktivnost');
+        $this->assertDatabaseHas('aktivnosti', ['naziv' => 'Secretary activity']);
     }
 
     public function test_show_displays_activity_with_grades(): void
@@ -548,8 +596,98 @@ class AktivnostControllerTest extends TestCase
             ->first();
 
         $this->assertNotNull($ocena);
-        // profesor_id will be null since auth()->user()->profesor_id is not defined on User model
         $this->assertNull($ocena->profesor_id);
+    }
+
+    public function test_save_ocenjivanje_rejects_points_above_activity_maximum(): void
+    {
+        $response = $this->post("/aktivnost/{$this->aktivnost->id}/ocenjivanje", [
+            'bodovi' => [$this->student1->id => 101],
+        ]);
+
+        $response->assertSessionHasErrors('bodovi.'.$this->student1->id);
+        $this->assertDatabaseMissing('ocenjivanje', [
+            'student_id' => $this->student1->id,
+            'aktivnost_id' => $this->aktivnost->id,
+        ]);
+    }
+
+    public function test_save_ocenjivanje_rejects_negative_points(): void
+    {
+        $response = $this->post("/aktivnost/{$this->aktivnost->id}/ocenjivanje", [
+            'bodovi' => [$this->student1->id => -1],
+        ]);
+
+        $response->assertSessionHasErrors('bodovi.'.$this->student1->id);
+        $this->assertDatabaseMissing('ocenjivanje', [
+            'student_id' => $this->student1->id,
+            'aktivnost_id' => $this->aktivnost->id,
+        ]);
+    }
+
+    public function test_professor_can_grade_a_student_in_an_assigned_program(): void
+    {
+        $professor = $this->actAsProfessorWithAssignment();
+
+        $response = $this->post("/aktivnost/{$this->aktivnost->id}/ocenjivanje", [
+            'bodovi' => [$this->student1->id => 80],
+        ]);
+
+        $response->assertRedirect("/aktivnost/{$this->aktivnost->id}");
+        $this->assertDatabaseHas('ocenjivanje', [
+            'student_id' => $this->student1->id,
+            'aktivnost_id' => $this->aktivnost->id,
+            'profesor_id' => $professor->id,
+        ]);
+    }
+
+    public function test_professor_cannot_grade_a_student_outside_the_assigned_program(): void
+    {
+        $professor = $this->actAsProfessorWithAssignment();
+        $otherProgram = StudijskiProgram::factory()->create([
+            'tipStudija_id' => $this->student1->tipStudija_id,
+        ]);
+        $otherStudent = Kandidat::factory()->create([
+            'tipStudija_id' => $this->student1->tipStudija_id,
+            'studijskiProgram_id' => $otherProgram->id,
+            'godinaStudija_id' => $this->student1->godinaStudija_id,
+            'statusUpisa_id' => $this->student1->statusUpisa_id,
+        ]);
+
+        $response = $this->post("/aktivnost/{$this->aktivnost->id}/ocenjivanje", [
+            'bodovi' => [$otherStudent->id => 80],
+        ]);
+
+        $response->assertSessionHasErrors('bodovi');
+        $this->assertDatabaseMissing('ocenjivanje', [
+            'student_id' => $otherStudent->id,
+            'aktivnost_id' => $this->aktivnost->id,
+        ]);
+        $this->assertDatabaseHas('profesor', ['id' => $professor->id]);
+    }
+
+    private function actAsProfessorWithoutAssignment(): Profesor
+    {
+        $professor = Profesor::factory()->create();
+        $this->user->update([
+            'email' => $professor->mail,
+            'role' => 'professor',
+        ]);
+        $this->actingAs($this->user);
+
+        return $professor;
+    }
+
+    private function actAsProfessorWithAssignment(): Profesor
+    {
+        $professor = $this->actAsProfessorWithoutAssignment();
+        ProfesorPredmet::create([
+            'profesor_id' => $professor->id,
+            'predmet_id' => $this->predmetProgram->id,
+            'indikatorAktivan' => 1,
+        ]);
+
+        return $professor;
     }
 
     public function test_rezime_aggregates_scores_across_activities(): void

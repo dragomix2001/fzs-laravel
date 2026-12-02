@@ -64,7 +64,8 @@
                                 <select name="status[{{ $student->id }}]" class="mt-1 block w-full rounded-lg border-secondary-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">
                                     <option value="prisutan">Присутан</option>
                                     <option value="odsutan">Одсутан</option>
-                                    <option value="opravdano">Оправдано</option>
+                                    <option value="opravdan">Оправдано</option>
+                                    <option value="kasnio">Каснио</option>
                                 </select>
                             </td>
                             <td class="px-4 py-3">
